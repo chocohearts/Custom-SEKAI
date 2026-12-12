@@ -149,6 +149,7 @@ namespace Sekai.CustomMusicScoreManager
 		private Button _editButton;
 		private Button _playButton;
 		private Button _autoButton;
+		private Button _exportMp4Button;
 		private Button _duplicateButton;
 		private Button _deleteButton;
 		private Button _exportButton;
@@ -256,6 +257,16 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void LateUpdate()
 		{
+			if (isActiveAndEnabled
+				&& _statusText != null
+				&& CustomMusicScoreVideoExporter.TryConsumeStatus(out string videoStatus))
+			{
+				SetStatus(videoStatus);
+			}
+#if UNITY_EDITOR || UNITY_STANDALONE
+			RefreshExportMp4Button();
+#endif
+
 			UpdateActionButtonLayout();
 			UpdateManifestFieldLayout();
 			UpdateDetailHeaderLayout();
@@ -279,7 +290,7 @@ namespace Sekai.CustomMusicScoreManager
 			RectTransform topBar = CreatePanel("TopBar", root, new Color32(31, 37, 45, 255));
 			SetStretchTop(topBar, 0f, 0f, 0f, 108f);
 
-			TextMeshProUGUI title = CreateText("Title", topBar, $"Open Sekai {Application.version}", 40, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateText("Title", topBar, $"Custom SEKAI {Application.version}", 40, FontStyles.Bold, TextAlignmentOptions.Left);
 			SetAnchor(title.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(36f, 0f), new Vector2(560f, 0f));
 
 			RectTransform toolbar = CreateRect("Toolbar", topBar);
@@ -377,6 +388,9 @@ namespace Sekai.CustomMusicScoreManager
 			_autoButton = CreateLocalizedButton("AutoButton", actionButtons, "WORD_CMS_AUTO", AutoPlaySelected, ActionButtonWidth, ActionButtonHeight);
 			_duplicateButton = CreateLocalizedButton("DuplicateButton", actionButtons, "WORD_CMS_DUPLICATE", DuplicateSelected, ActionButtonWidth, ActionButtonHeight);
 			_exportButton = CreateLocalizedButton("ExportButton", actionButtons, "WORD_CMS_EXPORT_ZIP", ExportSelected, ActionButtonWidth, ActionButtonHeight);
+#if UNITY_EDITOR || UNITY_STANDALONE
+			_exportMp4Button = CreateLocalizedButton("ExportMp4Button", actionButtons, "WORD_CMS_EXPORT_MP4", ExportMp4Selected, ActionButtonWidth, ActionButtonHeight);
+#endif
 			_deleteButton = CreateLocalizedButton("DeleteButton", actionButtons, "WORD_CMS_DELETE", DeleteSelected, ActionButtonWidth, ActionButtonHeight, new Color32(110, 49, 57, 255));
 
 			ScrollRect formScroll = CreateMaskedScrollRect("ManifestFormScroll", detailPanel, out RectTransform form);
@@ -1129,7 +1143,14 @@ namespace Sekai.CustomMusicScoreManager
 				return;
 			}
 
-			int childCount = _actionButtonsContent.childCount;
+			int childCount = 0;
+			for (int i = 0; i < _actionButtonsContent.childCount; i++)
+			{
+				if (_actionButtonsContent.GetChild(i).gameObject.activeSelf)
+				{
+					childCount++;
+				}
+			}
 			if (childCount <= 0)
 			{
 				return;
@@ -1138,9 +1159,14 @@ namespace Sekai.CustomMusicScoreManager
 			float totalSpacing = ActionButtonSpacing * Mathf.Max(0, childCount - 1);
 			float buttonWidth = Mathf.Max(1f, Mathf.Floor((availableWidth - totalSpacing) / childCount));
 			bool layoutChanged = false;
-			for (int i = 0; i < childCount; i++)
+			for (int i = 0; i < _actionButtonsContent.childCount; i++)
 			{
-				LayoutElement layoutElement = _actionButtonsContent.GetChild(i).GetComponent<LayoutElement>();
+				Transform child = _actionButtonsContent.GetChild(i);
+				if (!child.gameObject.activeSelf)
+				{
+					continue;
+				}
+				LayoutElement layoutElement = child.GetComponent<LayoutElement>();
 				if (layoutElement == null)
 				{
 					continue;
@@ -1300,6 +1326,23 @@ namespace Sekai.CustomMusicScoreManager
 			return new RowView(root, image, item);
 		}
 
+#if UNITY_EDITOR || UNITY_STANDALONE
+		private void RefreshExportMp4Button()
+		{
+			if (_exportMp4Button == null)
+			{
+				return;
+			}
+
+			bool hasSelection = _selected != null && _selected.Entry != null;
+			_exportMp4Button.gameObject.SetActive(hasSelection);
+			_exportMp4Button.interactable = hasSelection
+				&& _selected.HasScore
+				&& _selected.HasAudio
+				&& !CustomMusicScoreVideoExporter.IsBusy;
+		}
+#endif
+
 		private void UpdateSelection(CustomMusicScoreManagerItem item)
 		{
 			_selected = item;
@@ -1315,6 +1358,9 @@ namespace Sekai.CustomMusicScoreManager
 			_duplicateButton.interactable = hasSelection;
 			_deleteButton.interactable = hasSelection;
 			_exportButton.interactable = hasSelection;
+#if UNITY_EDITOR || UNITY_STANDALONE
+			RefreshExportMp4Button();
+#endif
 			_saveManifestButton.interactable = hasSelection;
 			_audioSelectButton.interactable = hasSelection;
 			_jacketSelectButton.interactable = hasSelection;
@@ -1442,6 +1488,111 @@ namespace Sekai.CustomMusicScoreManager
 		private void AutoPlaySelected()
 		{
 			PlaySelectedAsync(true).Forget();
+		}
+
+		private void ExportMp4Selected()
+		{
+			ExportMp4Async().Forget();
+		}
+
+		private async UniTask ExportMp4Async()
+		{
+			if (_selected?.Entry == null)
+			{
+				return;
+			}
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+			if (CustomMusicScoreVideoExporter.IsBusy)
+			{
+				SetStatus(L("WORD_CMS_STATUS_VIDEO_EXPORT_BUSY"));
+				return;
+			}
+			if (!CustomMusicScoreVideoExporter.TryFindFfmpeg(out _))
+			{
+				SetStatus(L("WORD_CMS_STATUS_FFMPEG_NOT_FOUND"));
+				return;
+			}
+
+			CustomMusicScoreEntry exportEntry = SaveSelectedManifestFromForm(refreshList: false)
+				?? CustomMusicScoreStorage.LoadEntry(_selected.Entry.RootDirectory);
+			if (exportEntry == null)
+			{
+				SetStatus(L("WORD_CMS_STATUS_LOAD_FAILED"));
+				return;
+			}
+			if (!File.Exists(exportEntry.ScorePath))
+			{
+				SetStatus(L("WORD_CMS_STATUS_SCORE_NOT_FOUND"));
+				return;
+			}
+			if (!File.Exists(exportEntry.AudioPath))
+			{
+				SetStatus(L("WORD_CMS_STATUS_AUDIO_NOT_FOUND"));
+				return;
+			}
+
+			MusicScoreMakerData exportScoreData = exportEntry.LoadScore();
+			if (exportScoreData == null)
+			{
+				SetStatus(L("WORD_CMS_STATUS_SCORE_LOAD_FAILED"));
+				return;
+			}
+			if (!HasPlayableNotes(exportScoreData))
+			{
+				SetStatus(L("WORD_CMS_STATUS_NO_NOTES"));
+				return;
+			}
+
+			SetStatus(L("WORD_CMS_STATUS_AUDIO_LOADING"));
+			if (!await exportEntry.RegisterAudioAsync(this.GetCancellationTokenOnDestroy()))
+			{
+				SetStatus(L("WORD_CMS_STATUS_AUDIO_LOAD_FAILED"));
+				return;
+			}
+
+			LiveBundleBuildData liveBundleBuildData = Resources.Load<LiveBundleBuildData>(LiveConfig.ConfigBundleNamePath);
+			MusicScore musicScore = exportScoreData.ToMusicScore(liveBundleBuildData);
+			if (musicScore?.NoteArray == null || musicScore.NoteArray.Length == 0)
+			{
+				SetStatus(L("WORD_CMS_STATUS_NO_NOTES"));
+				return;
+			}
+
+			string title = string.IsNullOrEmpty(exportEntry.Manifest.scoreTitle)
+				? exportEntry.Manifest.title
+				: exportEntry.Manifest.scoreTitle;
+			if (!CustomMusicScoreVideoExporter.BeginLive(exportEntry, musicScore, title))
+			{
+				return;
+			}
+
+			if (!StartLiveForExport(exportEntry, exportScoreData))
+			{
+				string message = L("WORD_CMS_STATUS_BOOT_FAILED");
+				SetStatus(message);
+				CustomMusicScoreVideoExporter.NotifyStartFailed(message);
+				return;
+			}
+			SetStatus(L("WORD_CMS_STATUS_AUTO_STARTING"));
+#else
+			SetStatus(L("WORD_CMS_STATUS_VIDEO_EXPORT_UNSUPPORTED"));
+#endif
+		}
+
+		private bool StartLiveForExport(CustomMusicScoreEntry entry, MusicScoreMakerData scoreData)
+		{
+			FreeLiveBootData bootData = CreateDirectPlayBootData(entry, scoreData, true);
+			if (bootData == null)
+			{
+				return false;
+			}
+
+			UserDataManager.Instance.FreeLiveBootData = bootData;
+			Sekai.Core.EntryPoint.PlayMode = Sekai.Core.PlayMode.SoloLive;
+			LiveTransitioner.SafeForceFinish(null);
+			ScreenManager.Instance?.PushUIScreen(MenuScreenType.LiveLoading, false);
+			return true;
 		}
 
 		private async UniTask PlaySelectedAsync(bool isAuto)

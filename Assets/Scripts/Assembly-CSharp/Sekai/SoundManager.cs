@@ -102,6 +102,8 @@ namespace Sekai
 
 		public static SoundManager Instance => instance;
 
+		public static event Action<string> IngameSePlayed;
+
 		public void Initialize()
 		{
 			if (initialized)
@@ -136,6 +138,62 @@ namespace Sekai
 		public bool IsExternalAudioRegistered(string key)
 		{
 			return TryResolveExternalAudio(key, out _);
+		}
+
+		public bool TryGetExternalAudioWavData(string key, out byte[] wavData)
+		{
+			wavData = null;
+			return TryResolveExternalAudio(key, out ExternalAudioEntry entry)
+				&& entry != null
+				&& (wavData = entry.WavData) != null;
+		}
+
+		/// <summary>
+		/// Returns the raw ACB data of a sound bundle. The custom chart MP4 export
+		/// decodes note and result SEs from these banks.
+		/// </summary>
+		public List<byte[]> GetAcbDataForBundle(string bundleName)
+		{
+			List<byte[]> result = new List<byte[]>();
+			if (string.IsNullOrEmpty(bundleName))
+			{
+				return result;
+			}
+
+			LoadSoundBundle(bundleName, true);
+			List<string> fileNames = new List<string>();
+			foreach (string candidate in GetAcbFileNameCandidates(bundleName))
+			{
+				AddAcbFileNameCandidate(fileNames, candidate);
+			}
+
+			SoundBundleBuildData buildData = GetSoundBundleBuildData(bundleName);
+			if (buildData?.AcbFiles != null)
+			{
+				for (int i = 0; i < buildData.AcbFiles.Length; i++)
+				{
+					if (buildData.AcbFiles[i] != null)
+					{
+						AddAcbFileNameCandidateWithVariants(fileNames, buildData.AcbFiles[i].AssetBundleFileName);
+					}
+				}
+			}
+
+			HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			for (int i = 0; i < fileNames.Count; i++)
+			{
+				string fileName = fileNames[i];
+				if (!seen.Add(fileName))
+				{
+					continue;
+				}
+				byte[] acbBytes = TryLoadAcbBytesFromAssetBundle(bundleName, fileName);
+				if (acbBytes != null && acbBytes.Length > 0)
+				{
+					result.Add(acbBytes);
+				}
+			}
+			return result;
 		}
 
 		public void LoadSoundBundle(string bundleName, bool isResident)
@@ -566,6 +624,7 @@ namespace Sekai
 				player.Loop(false);
 				player.SetStartTime(0L);
 				CriAtomExPlayback playback = player.Start();
+				NotifyIngameSePlayed(resolvedCueName);
 				return playback.id;
 			}
 			catch (Exception exception)
@@ -590,6 +649,24 @@ namespace Sekai
 				player.SetCue(acb, resolvedCueName);
 				player.SetVoicePriority(priority);
 				player.Start();
+				NotifyIngameSePlayed(resolvedCueName);
+			}
+			catch (Exception exception)
+			{
+				Debug.LogException(exception);
+			}
+		}
+
+		private static void NotifyIngameSePlayed(string cueName)
+		{
+			if (string.IsNullOrEmpty(cueName))
+			{
+				return;
+			}
+
+			try
+			{
+				IngameSePlayed?.Invoke(cueName);
 			}
 			catch (Exception exception)
 			{

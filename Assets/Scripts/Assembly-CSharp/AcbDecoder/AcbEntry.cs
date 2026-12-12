@@ -43,11 +43,12 @@ namespace AcbDecoder
 
     public sealed class AcbCueWaveform
     {
-        internal AcbCueWaveform(string cueName, int waveId, float volumeScale)
+        internal AcbCueWaveform(string cueName, int waveId, float volumeScale, float pitchCents)
         {
             CueName = cueName;
             WaveId = waveId;
             VolumeScale = volumeScale;
+            PitchCents = pitchCents;
         }
 
         public string CueName { get; }
@@ -55,5 +56,10 @@ namespace AcbDecoder
         public int WaveId { get; }
 
         public float VolumeScale { get; }
+
+        /// <summary>
+        /// Pitch offset in cents. The playback rate is 2^(PitchCents / 1200).
+        /// </summary>
+        public float PitchCents { get; }
     }
 }

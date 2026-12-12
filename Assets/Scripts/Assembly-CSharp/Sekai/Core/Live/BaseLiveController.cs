@@ -3,6 +3,7 @@ using System.Collections;
 using CP;
 using Cysharp.Threading.Tasks;
 using CriWare;
+using Sekai.CustomMusicScoreManager;
 using Sekai.Live;
 using Sekai.MusicScoreMaker.Common;
 using UnityEngine;
@@ -44,6 +45,8 @@ namespace Sekai.Core.Live
 		public bool JustPlayingState => state == LiveControllerState.Playing;
 
 		public bool IsPlayableState => state == LiveControllerState.Playing || state == LiveControllerState.ResumeCountDown;
+
+		public double CurrentMusicTimeSeconds => Math.Max(0L, currentMusicTimeMs) / 1000.0;
 
 		protected float currentAudioLatencyMusicTimeMs => Mathf.Max(timingAdjust + currentMusicTimeMs / 1000f, 0f);
 
@@ -228,6 +231,7 @@ namespace Sekai.Core.Live
 		{
 			SoundManager.Instance.ResumePreparedPlaybackIngame();
 			accumulateTimeApartFromPause = 0f;
+			CustomMusicScoreVideoExporter.NotifyLiveMusicStart(this);
 		}
 
 		protected virtual void OnRhythmGameStart()
@@ -241,7 +245,7 @@ namespace Sekai.Core.Live
 			currentGameTime = Time.realtimeSinceStartupAsDouble;
 			base.OnUpdate();
 
-			if (Input.GetKeyDown(KeyCode.Escape))
+			if (Input.GetKeyDown(KeyCode.Escape) && !CustomMusicScoreVideoExporter.IsCapturingLive)
 			{
 				OnBackKey();
 			}
@@ -358,6 +362,7 @@ namespace Sekai.Core.Live
 
 		protected override void OnExit()
 		{
+			CustomMusicScoreVideoExporter.NotifyLiveExit();
 			SoundManager.Instance.StopAll();
 			GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
 			Screen.sleepTimeout = SleepTimeout.SystemSetting;

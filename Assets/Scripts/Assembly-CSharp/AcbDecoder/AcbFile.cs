@@ -106,6 +106,11 @@ namespace AcbDecoder
 
         private sealed class NameResolver
         {
+            // OpenSekai: CRI compact parameter commands that hold the pitch offset
+            // in cents. The runtime adds the cue, track and waveform pitches.
+            private const ushort SequencePitchCommand = 0x0005;
+            private const ushort SynthPitchCommand = 0x0079;
+
             private readonly byte[] _data;
             private readonly CriUtfTable _header;
             private readonly Dictionary<int, string> _names = new Dictionary<int, string>();
@@ -145,7 +150,7 @@ namespace AcbDecoder
                         string.IsNullOrEmpty(cueName))
                         continue;
 
-                    ResolveCue(cueIndex, cueName, 1f, 0);
+                    ResolveCue(cueIndex, cueName, 1f, 0f, 0);
                 }
 
                 return new ResolveResult(_names, FreezeCueWaveforms());
@@ -166,7 +171,7 @@ namespace AcbDecoder
                 return result;
             }
 
-            private void ResolveCue(int index, string cueName, float volumeScale, int depth)
+            private void ResolveCue(int index, string cueName, float volumeScale, float pitchCents, int depth)
             {
                 if (_cues == null || index < 0 || index >= _cues.RowCount || depth > 8)
                     return;
@@ -177,21 +182,21 @@ namespace AcbDecoder
                 switch (referenceType)
                 {
                     case 1:
-                        ResolveWaveform(referenceIndex, cueName, volumeScale);
+                        ResolveWaveform(referenceIndex, cueName, volumeScale, pitchCents);
                         break;
                     case 2:
-                        ResolveSynth(referenceIndex, cueName, volumeScale, depth + 1);
+                        ResolveSynth(referenceIndex, cueName, volumeScale, pitchCents, depth + 1);
                         break;
                     case 3:
-                        ResolveSequence(referenceIndex, cueName, volumeScale, depth + 1);
+                        ResolveSequence(referenceIndex, cueName, volumeScale, pitchCents, depth + 1);
                         break;
                     case 8:
-                        ResolveBlockSequence(referenceIndex, cueName, volumeScale, depth + 1);
+                        ResolveBlockSequence(referenceIndex, cueName, volumeScale, pitchCents, depth + 1);
                         break;
                 }
             }
 
-            private void ResolveWaveform(int index, string cueName, float volumeScale)
+            private void ResolveWaveform(int index, string cueName, float volumeScale, float pitchCents)
             {
                 if (_waveforms == null || !TryGetWaveId(_waveforms, index, out int waveId))
                     return;
@@ -210,10 +215,10 @@ namespace AcbDecoder
                     waveforms = new List<AcbCueWaveform>();
                     _cueWaveforms.Add(cueName, waveforms);
                 }
-                waveforms.Add(new AcbCueWaveform(cueName, waveId, volumeScale));
+                waveforms.Add(new AcbCueWaveform(cueName, waveId, volumeScale, pitchCents));
             }
 
-            private void ResolveSynth(int index, string cueName, float volumeScale, int depth)
+            private void ResolveSynth(int index, string cueName, float volumeScale, float pitchCents, int depth)
             {
                 if (depth > 8)
                     return;
@@ -224,6 +229,7 @@ namespace AcbDecoder
                     return;
 
                 volumeScale *= GetCommandVolumeScale(_synths, index, "CommandIndex", ref _synthCommands, "SynthCommandTable");
+                pitchCents += GetCommandPitchCents(_synths, index, "CommandIndex", ref _synthCommands, "SynthCommandTable", SynthPitchCommand);
                 int count = size / 4;
                 for (int i = 0; i < count; i++)
                 {
@@ -235,19 +241,19 @@ namespace AcbDecoder
                         case 0:
                             return;
                         case 1:
-                            ResolveWaveform(itemIndex, cueName, volumeScale);
+                            ResolveWaveform(itemIndex, cueName, volumeScale, pitchCents);
                             break;
                         case 2:
-                            ResolveSynth(itemIndex, cueName, volumeScale, depth + 1);
+                            ResolveSynth(itemIndex, cueName, volumeScale, pitchCents, depth + 1);
                             break;
                         case 3:
-                            ResolveSequence(itemIndex, cueName, volumeScale, depth + 1);
+                            ResolveSequence(itemIndex, cueName, volumeScale, pitchCents, depth + 1);
                             break;
                     }
                 }
             }
 
-            private void ResolveSequence(int index, string cueName, float volumeScale, int depth)
+            private void ResolveSequence(int index, string cueName, float volumeScale, float pitchCents, int depth)
             {
                 if (depth > 8)
                     return;
@@ -259,12 +265,13 @@ namespace AcbDecoder
                     return;
 
                 volumeScale *= GetCommandVolumeScale(_sequences, index, "CommandIndex", ref _sequenceCommands, "SeqCommandTable");
+                pitchCents += GetCommandPitchCents(_sequences, index, "CommandIndex", ref _sequenceCommands, "SeqCommandTable", SequencePitchCommand);
                 int count = Math.Min(numTracks, size / 2);
                 for (int i = 0; i < count; i++)
-                    ResolveTrack(ReadInt16BE(offset + i * 2), cueName, volumeScale, depth + 1);
+                    ResolveTrack(ReadInt16BE(offset + i * 2), cueName, volumeScale, pitchCents, depth + 1);
             }
 
-            private void ResolveTrack(int index, string cueName, float volumeScale, int depth)
+            private void ResolveTrack(int index, string cueName, float volumeScale, float pitchCents, int depth)
             {
                 if (depth > 8)
                     return;
@@ -273,10 +280,10 @@ namespace AcbDecoder
                     return;
                 volumeScale *= GetCommandVolumeScale(_tracks, index, "CommandIndex", ref _trackParameterCommands, "TrackCommandTable");
                 if (_tracks.TryGetUInt16(index, "EventIndex", out ushort eventIndex) && eventIndex != 0xFFFF)
-                    ResolveTrackCommand(eventIndex, cueName, volumeScale, depth + 1);
+                    ResolveTrackCommand(eventIndex, cueName, volumeScale, pitchCents, depth + 1);
             }
 
-            private void ResolveTrackCommand(int index, string cueName, float volumeScale, int depth)
+            private void ResolveTrackCommand(int index, string cueName, float volumeScale, float pitchCents, int depth)
             {
                 if (depth > 8)
                     return;
@@ -301,16 +308,16 @@ namespace AcbDecoder
                         ushort type = BinaryUtil.U16BE(_data, offset + pos);
                         ushort itemIndex = BinaryUtil.U16BE(_data, offset + pos + 2);
                         if (type == 2)
-                            ResolveSynth(itemIndex, cueName, volumeScale, depth + 1);
+                            ResolveSynth(itemIndex, cueName, volumeScale, pitchCents, depth + 1);
                         else if (type == 3)
-                            ResolveSequence(itemIndex, cueName, volumeScale, depth + 1);
+                            ResolveSequence(itemIndex, cueName, volumeScale, pitchCents, depth + 1);
                     }
 
                     pos += tlvSize;
                 }
             }
 
-            private void ResolveBlockSequence(int index, string cueName, float volumeScale, int depth)
+            private void ResolveBlockSequence(int index, string cueName, float volumeScale, float pitchCents, int depth)
             {
                 if (depth > 8)
                     return;
@@ -323,7 +330,7 @@ namespace AcbDecoder
                 {
                     int count = Math.Min(numTracks, trackSize / 2);
                     for (int i = 0; i < count; i++)
-                        ResolveTrack(ReadInt16BE(trackOffset + i * 2), cueName, volumeScale, depth + 1);
+                        ResolveTrack(ReadInt16BE(trackOffset + i * 2), cueName, volumeScale, pitchCents, depth + 1);
                 }
 
                 if (_blockSequences.TryGetUInt16(index, "NumBlocks", out ushort numBlocks) &&
@@ -331,11 +338,11 @@ namespace AcbDecoder
                 {
                     int count = Math.Min(numBlocks, blockSize / 2);
                     for (int i = 0; i < count; i++)
-                        ResolveBlock(ReadInt16BE(blockOffset + i * 2), cueName, volumeScale, depth + 1);
+                        ResolveBlock(ReadInt16BE(blockOffset + i * 2), cueName, volumeScale, pitchCents, depth + 1);
                 }
             }
 
-            private void ResolveBlock(int index, string cueName, float volumeScale, int depth)
+            private void ResolveBlock(int index, string cueName, float volumeScale, float pitchCents, int depth)
             {
                 if (depth > 8)
                     return;
@@ -348,7 +355,7 @@ namespace AcbDecoder
 
                 int count = Math.Min(numTracks, size / 2);
                 for (int i = 0; i < count; i++)
-                    ResolveTrack(ReadInt16BE(offset + i * 2), cueName, volumeScale, depth + 1);
+                    ResolveTrack(ReadInt16BE(offset + i * 2), cueName, volumeScale, pitchCents, depth + 1);
             }
 
             private float GetCommandVolumeScale(CriUtfTable owner, int row, string commandIndexColumn, ref CriUtfTable? commandTable, string commandTableName)
@@ -390,6 +397,44 @@ namespace AcbDecoder
                 }
 
                 return volumeScale;
+            }
+
+            private float GetCommandPitchCents(CriUtfTable owner, int row, string commandIndexColumn, ref CriUtfTable? commandTable, string commandTableName, ushort pitchCommand)
+            {
+                if (!owner.TryGetUInt16(row, commandIndexColumn, out ushort commandIndex) || commandIndex == 0xFFFF)
+                    return 0f;
+
+                commandTable = commandTable ?? LoadTable(commandTableName);
+                if (commandTable == null || commandIndex >= commandTable.RowCount)
+                    return 0f;
+                if (!commandTable.TryGetData(commandIndex, "Command", out int offset, out int size))
+                    return 0f;
+
+                return ReadCommandPitchCents(offset, size, pitchCommand);
+            }
+
+            private float ReadCommandPitchCents(int offset, int size, ushort pitchCommand)
+            {
+                float pitchCents = 0f;
+                int pos = 0;
+                while (pos + 3 <= size)
+                {
+                    int commandOffset = offset + pos;
+                    ushort code = BinaryUtil.U16BE(_data, commandOffset);
+                    byte tlvSize = _data[commandOffset + 2];
+                    pos += 3;
+                    if (pos + tlvSize > size)
+                        break;
+
+                    if (code == pitchCommand && tlvSize >= 2)
+                    {
+                        pitchCents += unchecked((short)BinaryUtil.U16BE(_data, offset + pos));
+                    }
+
+                    pos += tlvSize;
+                }
+
+                return pitchCents;
             }
 
             private short ReadInt16BE(int offset)
