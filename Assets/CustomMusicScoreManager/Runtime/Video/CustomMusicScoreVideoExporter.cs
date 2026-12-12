@@ -1373,7 +1373,7 @@ namespace Sekai.CustomMusicScoreManager
 		// The game is not affected.
 		// TraceSePitchOffsetCents is added to the pitch from the sound bank.
 		// TraceCriticalSeTotalPitchCents replaces the bank pitch of the critical trace; use -1 for the bank pitch.
-		private const int TraceSePitchOffsetCents = -500;
+		private const int TraceSePitchOffsetCents = -300;
 
 		private const int TraceCriticalSeTotalPitchCents = 400;
 

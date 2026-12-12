@@ -13,10 +13,10 @@ MSG_PAUSE_LIVE_RETRY,Retry the song from the beginning?
 MSG_SPECIAL_TRAINING_CONFIRM,{0}
 MSG_TEST_PLAY_START_DESC,Starting test play.
 WORD_ABORT,Quit
-WORD_AUTO_PLAY,Auto play
+WORD_AUTO_PLAY,Auto Play
 WORD_BACK_TO_EDIT_SCREEN,Back to Editing
 WORD_BACK_TO_TEST_PLAY,Continue Test Play
-WORD_BAR,Time signature
+WORD_BAR,
 WORD_CANCEL,Cancel
 WORD_CHANGE_2,Change
 WORD_CHANGE_BPM,Change BPM
@@ -34,7 +34,7 @@ WORD_FROM_REPRODUCING_POSITION,From start position
 WORD_GRID,Grid
 WORD_HOME,Home
 WORD_HOW_TO_USE,How to use
-WORD_MIRROR_FLIP,Mirror flip
+WORD_MIRROR_FLIP,Mirror Flip
 WORD_MISSION_COMPLETE,Mission complete
 WORD_MSM_INVALID_PLACEMENT_GUIDE_MESH_OVERFLOW,The Guide Note draw limit for a time window is exceeded
 WORD_MSM_INVALID_PLACEMENT_JUDGMENT_NOTE_GAP,No notes with judgment for 10 seconds or more
@@ -59,10 +59,10 @@ WORD_RESET,Reset
 WORD_RETRY,Retry
 WORD_RETURN_LIVE,Continue
 WORD_SAVE,Save
-WORD_SELECT_LONG_ALL_BUTTON,Select all
-WORD_START_FROM_DISPLAY_POSITION,Start from the shown position
+WORD_SELECT_LONG_ALL_BUTTON,Select All
+WORD_START_FROM_DISPLAY_POSITION,Start From Current Position
 WORD_STOPPED_TESTPLAY,Show paused.\nReturn to test play?
 WORD_TEST_PLAY,Test Play
 WORD_TEST_PLAY_START,Start Test Play
 WORD_TIPS,TIPS
-WORD_VERTICAL_FLIP,Vertical flip
+WORD_VERTICAL_FLIP,Vertical Flip
