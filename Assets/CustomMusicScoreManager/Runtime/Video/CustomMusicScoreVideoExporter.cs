@@ -1369,6 +1369,14 @@ namespace Sekai.CustomMusicScoreManager
 	{
 		private const int OutputSampleRate = 48000;
 
+		// Export-only pitch tuning for the trace note SEs, in cents (100 cents = one semitone).
+		// The game is not affected.
+		// TraceSePitchOffsetCents is added to the pitch from the sound bank.
+		// TraceCriticalSeTotalPitchCents replaces the bank pitch of the critical trace; use -1 for the bank pitch.
+		private const int TraceSePitchOffsetCents = -500;
+
+		private const int TraceCriticalSeTotalPitchCents = 400;
+
 		private const int OutputChannels = 2;
 
 		private const int OutputBytesPerSample = 2;
@@ -1472,7 +1480,16 @@ namespace Sekai.CustomMusicScoreManager
 
 						// CRI adds the cue, track and waveform pitches, in cents. The trace
 						// note SEs rely on this, so play them at the same rate as the game.
-						double pitchRatio = Math.Pow(2.0, cueWaveform.PitchCents / 1200.0);
+						int pitchCents = (int)cueWaveform.PitchCents;
+						if (IsCriticalTraceSeCue(soundEffect.CueName) && TraceCriticalSeTotalPitchCents >= 0)
+						{
+							pitchCents = TraceCriticalSeTotalPitchCents;
+						}
+						else if (IsTraceSeCue(soundEffect.CueName))
+						{
+							pitchCents += TraceSePitchOffsetCents;
+						}
+						double pitchRatio = Math.Pow(2.0, pitchCents / 1200.0);
 						if (double.IsNaN(pitchRatio) || double.IsInfinity(pitchRatio) || pitchRatio <= 0.0)
 						{
 							pitchRatio = 1.0;
@@ -1592,6 +1609,17 @@ namespace Sekai.CustomMusicScoreManager
 				}
 			}
 			return null;
+		}
+
+		private static bool IsTraceSeCue(string cueName)
+		{
+			return string.Equals(cueName, LiveSoundDefine.SE_LIVE_TRACE, StringComparison.Ordinal)
+				|| IsCriticalTraceSeCue(cueName);
+		}
+
+		private static bool IsCriticalTraceSeCue(string cueName)
+		{
+			return string.Equals(cueName, LiveSoundDefine.SE_LIVE_FRICTION_CRITICAL, StringComparison.Ordinal);
 		}
 
 		private static bool TryReadPcm16Wav(byte[] data, out float[] samples, out int channels, out int sampleRate, out int frameCount)
