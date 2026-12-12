@@ -662,7 +662,12 @@ namespace Sekai
 				CriAtomExPlayer player = GetIngameSoundEffectPlayer();
 				player.SetCue(acb, resolvedCueName);
 				player.SetVoicePriority(priority);
-				player.Start();
+				CriAtomExPlayback playback = player.Start();
+
+				// One-shot note SEs come through here. The MP4 export needs the same start
+				// report as PlayIngameSE, but the id is not kept, because a one-shot SE is
+				// never stopped by id.
+				NotifyIngameSePlaybackStarted(resolvedCueName, playback.id);
 				NotifyIngameSePlayed(resolvedCueName);
 			}
 			catch (Exception exception)
@@ -679,6 +684,16 @@ namespace Sekai
 			}
 
 			ingameSeCueNameByPlaybackId[playbackId] = cueName;
+			NotifyIngameSePlaybackStarted(cueName, playbackId);
+		}
+
+		private static void NotifyIngameSePlaybackStarted(string cueName, uint playbackId)
+		{
+			if (playbackId == 0 || string.IsNullOrEmpty(cueName))
+			{
+				return;
+			}
+
 			try
 			{
 				IngameSePlaybackStarted?.Invoke(cueName, playbackId);
