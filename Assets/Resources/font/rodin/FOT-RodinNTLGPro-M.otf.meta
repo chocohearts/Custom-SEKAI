@@ -1,0 +1,26 @@
+fileFormatVersion: 2
+guid: 9b1e4d7c3a5f46b2a8c0d13e62f7b5a4
+timeCreated: 1781395200
+licenseType: Free
+TrueTypeFontImporter:
+  serializedVersion: 4
+  externalObjects: {}
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - FOT-RodinNTLG Pro M
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 036e8481e1e47984e8d0bc08d593567f, type: 3}
+  customCharacters:
+  fontRenderingMode: 0
+  output:
+    hasEmptyFontData: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData:
+  assetBundleName:
+  assetBundleVariant:

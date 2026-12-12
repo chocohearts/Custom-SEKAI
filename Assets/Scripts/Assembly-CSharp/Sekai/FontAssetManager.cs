@@ -15,6 +15,12 @@ namespace Sekai
 
 		private const string DynamicFontDbPath = "font/FOT-RodinNTLGPro-DB SDF_Dynamic";
 
+		private const string RodinFontDbPath = "font/rodin/FOT-RodinNTLGPro-DB";
+
+		private const string RodinFontEbPath = "font/rodin/FOT-RodinNTLGPro-EB";
+
+		private const string RodinFontMPath = "font/rodin/FOT-RodinNTLGPro-M";
+
 		private TMP_FontAsset _baseFontEB;
 
 		private TMP_FontAsset _dynamicFontEB;
@@ -22,6 +28,12 @@ namespace Sekai
 		private TMP_FontAsset _baseFontDB;
 
 		private TMP_FontAsset _dynamicFontDB;
+
+		private TMP_FontAsset _rodinFontDB;
+
+		private TMP_FontAsset _rodinFontEB;
+
+		private TMP_FontAsset _rodinFontM;
 
 		private bool _isOnDemandFontSetup;
 
@@ -47,7 +59,75 @@ namespace Sekai
 			ClearFallbackFontAsset(_baseFontDB);
 			_dynamicFontDB = Resources.Load<TMP_FontAsset>(DynamicFontDbPath);
 
+			_rodinFontDB = CreateRuntimeFontAsset(RodinFontDbPath, _dynamicFontDB);
+			_rodinFontEB = CreateRuntimeFontAsset(RodinFontEbPath, _dynamicFontEB);
+			_rodinFontM = CreateRuntimeFontAsset(RodinFontMPath, _dynamicFontDB);
+
 			_isInitialized = true;
+		}
+
+		public TMP_FontAsset RodinFontAssetDB
+		{
+			get
+			{
+				EnsureInitialized();
+				return _rodinFontDB;
+			}
+		}
+
+		public TMP_FontAsset RodinFontAssetEB
+		{
+			get
+			{
+				EnsureInitialized();
+				return _rodinFontEB;
+			}
+		}
+
+		public TMP_FontAsset RodinFontAssetM
+		{
+			get
+			{
+				EnsureInitialized();
+				return _rodinFontM;
+			}
+		}
+
+		public TMP_FontAsset MediumFontAsset
+		{
+			get
+			{
+				EnsureInitialized();
+				return _rodinFontM;
+			}
+		}
+
+		private void EnsureInitialized()
+		{
+			if (!_isInitialized)
+			{
+				OnInitialize();
+			}
+		}
+
+		private TMP_FontAsset CreateRuntimeFontAsset(string path, TMP_FontAsset cjkFallbackFontAsset)
+		{
+			Font sourceFont = Resources.Load<Font>(path);
+			if (sourceFont == null)
+			{
+				return null;
+			}
+
+			// The Rodin weights ship as OTF only, so build dynamic TMP assets from
+			// them at runtime and keep a CJK font as fallback for missing glyphs.
+			TMP_FontAsset fontAsset = TMP_FontAsset.CreateFontAsset(sourceFont);
+			if (fontAsset != null)
+			{
+				fontAsset.atlasPopulationMode = AtlasPopulationMode.Dynamic;
+				AddFallbackFontAsset(fontAsset, cjkFallbackFontAsset);
+			}
+
+			return fontAsset;
 		}
 
 		public override void OnFinalize()
@@ -69,12 +149,16 @@ namespace Sekai
 			UnloadOnDemandFontAsset();
 			ResetDynamicFontAssets();
 
+			// Rodin comes first so Latin and Japanese use the real font. The CJK
+			// font stays behind it for glyphs Rodin does not have.
 			ClearPrimaryFontAssetData(_baseFontEB);
 			ClearFallbackFontAsset(_baseFontEB);
+			AddFallbackFontAsset(_baseFontEB, _rodinFontEB);
 			AddFallbackFontAsset(_baseFontEB, _dynamicFontEB);
 
 			ClearPrimaryFontAssetData(_baseFontDB);
 			ClearFallbackFontAsset(_baseFontDB);
+			AddFallbackFontAsset(_baseFontDB, _rodinFontDB);
 			AddFallbackFontAsset(_baseFontDB, _dynamicFontDB);
 
 			_isOnDemandFontSetup = false;
@@ -111,8 +195,8 @@ namespace Sekai
 			}
 
 			// Keep the original prefab/font references intact, but make the base
-			// Rodin assets act as empty shells so text resolves through one
-			// dynamic fallback font instead of mixing Rodin and CJK glyphs.
+			// Rodin assets act as empty shells so text resolves through the
+			// dynamic fallback chain instead of the baked atlas.
 			fontAsset.ClearFontAssetData(false);
 		}
 
@@ -172,6 +256,9 @@ namespace Sekai
 		{
 			_dynamicFontEB = null;
 			_dynamicFontDB = null;
+			_rodinFontDB = null;
+			_rodinFontEB = null;
+			_rodinFontM = null;
 		}
 
 		private void UnloadOnDemandFontAsset()

@@ -8,6 +8,8 @@ MSG_MSM_INVALID_PLACEMENT_COMBO_COUNT_UNDERFLOW,The combo count is below the min
 MSG_MSM_INVALID_PLACEMENT_TAP_NOTES_UNDERFLOW,The total of normal / flick / long notes is too low ({1}/{0})
 MSG_MUSIC_SCORE_MAKER_NO_NOTES_FOR_TEST_PLAY,No notes are placed after the playback start position.\nTest play cannot start.
 MSG_PAUSE_LIVE,Show paused. \nResume play?
+MSG_PAUSE_LIVE_ABORT,Quit the show and return to home screen. \nProceed?
+MSG_PAUSE_LIVE_RETRY,Retry the song from the beginning?
 MSG_SPECIAL_TRAINING_CONFIRM,{0}
 MSG_TEST_PLAY_START_DESC,Starting test play.
 WORD_ABORT,Quit

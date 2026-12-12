@@ -258,6 +258,11 @@ namespace Sekai.UI
 			customTextMesh?.SetDefaultFontEB();
 		}
 
+		public void SetDefaultFontM()
+		{
+			customTextMesh?.SetDefaultFontM();
+		}
+
 		public void SetWordingKey(string wordingKey)
 		{
 			customTextMesh?.SetWordingKey(wordingKey);

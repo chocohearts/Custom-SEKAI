@@ -30,6 +30,8 @@ namespace Sekai.UI
 
 		void SetDefaultFontEB();
 
+		void SetDefaultFontM();
+
 		void SetText(string value, bool breakSpace = false);
 	}
 }

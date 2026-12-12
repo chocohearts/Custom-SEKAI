@@ -132,6 +132,15 @@ namespace Sekai.UI
 			}
 		}
 
+		public void SetDefaultFontM()
+		{
+			var loadedFont = Resources.Load<Font>("Font/rodin/FOT-RodinNTLGPro-M");
+			if (loadedFont != null)
+			{
+				font = loadedFont;
+			}
+		}
+
 		public void SetText(string value, bool breakSpace = false)
 		{
 			text = breakSpace ? value ?? string.Empty : UITextUtility.ChangeNonBreakingSpace(value ?? string.Empty);

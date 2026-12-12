@@ -152,6 +152,15 @@ namespace Sekai.UI
 		{
 		}
 
+		public void SetDefaultFontM()
+		{
+			TMP_FontAsset fontAsset = FontAssetManager.Instance.MediumFontAsset;
+			if (fontAsset != null)
+			{
+				font = fontAsset;
+			}
+		}
+
 		public new void SetText(string value, bool breakSpace = false)
 		{
 			text = value ?? string.Empty;

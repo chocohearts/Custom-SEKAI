@@ -1,0 +1,26 @@
+fileFormatVersion: 2
+guid: 5a06c8e3f9b24d17b0e3a72c64d1f8b9
+timeCreated: 1781395200
+licenseType: Free
+TrueTypeFontImporter:
+  serializedVersion: 4
+  externalObjects: {}
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - FOT-RodinNTLG Pro EB
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 807577f9e9b1863489725564c0549abc, type: 3}
+  customCharacters:
+  fontRenderingMode: 0
+  output:
+    hasEmptyFontData: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData:
+  assetBundleName:
+  assetBundleVariant:
