@@ -410,7 +410,8 @@ namespace Sekai.Core.Live
 			}
 
 			LiveScore score = liveLogic?.Score ?? default;
-			if (score.totalComboCount == score.perfectCount)
+			// Auto live judges every note as PERFECT, so use the score's own AP flag.
+			if (score.totalComboCount > 0 && score.IsAllPerfect)
 			{
 				return LiveResultAnimationType.AllPerfect;
 			}

@@ -107,7 +107,7 @@ namespace Sekai.Live
 				return false;
 			}
 
-			JudgeInfo = (NoteResult.Auto, NoteResultDescription.None);
+			JudgeInfo = (NoteResult.Perfect, NoteResultDescription.None);
 			State = NoteState.Done;
 			return true;
 		}

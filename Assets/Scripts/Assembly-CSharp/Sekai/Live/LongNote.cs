@@ -428,7 +428,7 @@ namespace Sekai.Live
 			}
 
 			lastInputFrame = Time.frameCount;
-			JudgeInfo = (NoteResult.Auto, NoteResultDescription.None);
+			JudgeInfo = (NoteResult.Perfect, NoteResultDescription.None);
 			State = State == NoteState.Playing || State == NoteState.Last || State == NoteState.Release ? NoteState.InputBegan : NoteState.Input;
 			OffsetJudgeTime = 0f;
 			ConnectionNoteAutoJudgment(currentFrameInfo);

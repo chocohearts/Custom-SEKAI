@@ -78,7 +78,7 @@ namespace Sekai.Live
 
 			OffsetJudgeTime = 0f;
 			Progress = 1f;
-			JudgeInfo = (NoteResult.Auto, NoteResultDescription.None);
+			JudgeInfo = (NoteResult.Perfect, NoteResultDescription.None);
 			State = NoteState.Done;
 			return true;
 		}

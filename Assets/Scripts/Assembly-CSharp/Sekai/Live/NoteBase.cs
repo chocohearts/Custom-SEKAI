@@ -521,7 +521,8 @@ namespace Sekai.Live
 				return false;
 			}
 
-			JudgeInfo = (NoteResult.Auto, NoteResultDescription.None);
+			// Auto live must look like a perfect play: show PERFECT and keep the combo.
+			JudgeInfo = (NoteResult.Perfect, NoteResultDescription.None);
 			State = NoteState.Done;
 			return true;
 		}
