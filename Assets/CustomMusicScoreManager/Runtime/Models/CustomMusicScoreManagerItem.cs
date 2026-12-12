@@ -23,21 +23,21 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				if (!HasManifest)
 				{
-					return "缺少配置";
+					return WordingManager.Get("WORD_CMS_ITEM_MISSING_MANIFEST");
 				}
 				if (!HasScore)
 				{
-					return "缺少谱面";
+					return WordingManager.Get("WORD_CMS_ITEM_MISSING_SCORE");
 				}
 				if (!HasAudio)
 				{
-					return "缺少音频";
+					return WordingManager.Get("WORD_CMS_ITEM_MISSING_AUDIO");
 				}
 				if (!HasJacket)
 				{
-					return "缺少封面";
+					return WordingManager.Get("WORD_CMS_ITEM_MISSING_JACKET");
 				}
-				return "就绪";
+				return WordingManager.Get("WORD_CMS_ITEM_READY");
 			}
 		}
 

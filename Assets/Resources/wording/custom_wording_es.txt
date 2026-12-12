@@ -1,0 +1,235 @@
+WORD_CMS_SETTINGS,Ajustes
+WORD_CMS_REFRESH,Actualizar
+WORD_CMS_NEW,Nuevo
+WORD_CMS_IMPORT,Importar
+WORD_CMS_LOCAL_SCORES,Partituras locales
+WORD_CMS_NO_LOCAL_SCORES,No hay partituras locales
+WORD_CMS_SELECT_SCORE,Selecciona una partitura
+WORD_CMS_BEST_RESULT,Mejor resultado
+WORD_CMS_NO_PLAY_RECORD,Sin registros de juego
+WORD_CMS_EDIT,Editar
+WORD_CMS_PLAY,Jugar
+WORD_CMS_AUTO,Auto
+WORD_CMS_DUPLICATE,Duplicar
+WORD_CMS_EXPORT_ZIP,Exportar ZIP
+WORD_CMS_DELETE,Eliminar
+WORD_CMS_FIELD_TITLE,Título
+WORD_CMS_FIELD_SCORE_TITLE,Título de la partitura
+WORD_CMS_FIELD_AUTHOR,Autor
+WORD_CMS_FIELD_AUDIO,Audio
+WORD_CMS_FIELD_JACKET,Portada
+WORD_CMS_FIELD_SCORE,Partitura
+WORD_CMS_FIELD_VIDEO,2DMV
+WORD_CMS_FIELD_FILLER,Silencio inicial en segundos
+WORD_CMS_FIELD_DURATION,Duración de edición en segundos
+WORD_CMS_FIELD_LEVEL,Nivel
+WORD_CMS_FIELD_COMPOSER,Compositor
+WORD_CMS_FIELD_LYRICIST,Letra
+WORD_CMS_FIELD_ARRANGER,Arreglos
+WORD_CMS_FIELD_SINGER,Voz
+WORD_CMS_FIELD_COLLABORATION,Etiqueta de colaboración
+WORD_CMS_FIELD_DESCRIPTION,Descripción
+WORD_CMS_SAVE_MANIFEST,Guardar ajustes
+WORD_CMS_FIELD_DIFFICULTY,Dificultad
+WORD_CMS_CHANGE,Cambiar
+WORD_CMS_IMPORT_FILE,Elegir
+WORD_CMS_SETTINGS_TITLE,Ajustes
+WORD_CMS_SETTING_MUSIC_VOLUME,Volumen de música
+WORD_CMS_SETTING_SE_VOLUME,Volumen de efectos
+WORD_CMS_SETTING_NOTE_SPEED,Velocidad de notas
+WORD_CMS_SETTING_TIMING_OFFSET,Ajuste de sincronía
+WORD_CMS_SETTING_NOTE_HIDE_RATE,Altura de las notas
+WORD_CMS_SETTING_NOTE_ALPHA,Opacidad de notas largas
+WORD_CMS_SETTING_GUIDE_ALPHA,Opacidad de la guía
+WORD_CMS_SETTING_NOTE_SKIN,Aspecto de notas
+WORD_CMS_SETTING_NOTE_SE,Sonido de notas
+WORD_CMS_SETTING_NOTE_EFFECT,Efecto de impacto
+WORD_CMS_SETTING_MULTI_LINE,Línea de pulsación simultánea
+WORD_CMS_SETTING_MUSIC_INFO,Vista de MusicInfo
+WORD_CMS_SETTING_LIVE_BACKGROUND,Fondo del live
+WORD_CMS_SETTING_JUDGE_DISPLAY,Vista de desfase
+WORD_CMS_SETTING_FULLSCREEN,Pantalla completa
+WORD_CMS_ON,Activado
+WORD_CMS_OFF,Desactivado
+WORD_CMS_MODE_CUSTOM_SCORE,Modo partitura propia
+WORD_CMS_MODE_NORMAL,Modo normal
+WORD_CMS_COVER,Portada
+WORD_CMS_CANCEL,Cancelar
+WORD_CMS_SAVE,Guardar
+WORD_CMS_SETTINGS_SAVED,Ajustes guardados.
+WORD_CMS_LANGUAGE,Idioma
+WORD_CMS_DETAIL_META,Título: {0}\nID: {1}\nRuta: {2}\nActualizado: {3:yyyy-MM-dd HH:mm}
+WORD_CMS_STATUS_LOADED_FORMAT,{0} partituras cargadas.
+WORD_CMS_STATUS_CREATED,Partitura creada.
+WORD_CMS_STATUS_LOAD_FAILED,No se pudo cargar la partitura.
+WORD_CMS_STATUS_SCORE_NOT_FOUND,No se encontró el archivo de partitura.
+WORD_CMS_STATUS_AUDIO_NOT_FOUND,No se encontró el archivo de audio.
+WORD_CMS_STATUS_SCORE_LOAD_FAILED,No se pudo cargar el archivo de partitura.
+WORD_CMS_STATUS_NO_NOTES,No hay notas para jugar.
+WORD_CMS_STATUS_AUDIO_LOADING,Cargando audio...
+WORD_CMS_STATUS_AUDIO_LOAD_FAILED,No se pudo cargar el archivo de audio.
+WORD_CMS_STATUS_BOOT_FAILED,No se pudieron crear los datos de juego.
+WORD_CMS_STATUS_AUTO_STARTING,Iniciando la reproducción automática...
+WORD_CMS_STATUS_PLAY_STARTING,Iniciando el juego...
+WORD_CMS_STATUS_DUPLICATED,Partitura duplicada.
+WORD_CMS_STATUS_DELETED_FORMAT,Se eliminó {0}.
+WORD_CMS_STATUS_EXPORT_FAILED,Error al exportar.
+WORD_CMS_STATUS_EXPORTED_FORMAT,Exportado: {0}
+WORD_CMS_STATUS_IMPORTED,Partitura importada.
+WORD_CMS_STATUS_IMPORT_CANCELLED,Importación cancelada o fallida.
+WORD_CMS_STATUS_RUNTIME_IMPORT_UNSUPPORTED,Esta plataforma no permite importar. Copia los archivos manualmente.
+WORD_CMS_STATUS_AUDIO_IMPORT_CANCELLED,Importación de audio cancelada.
+WORD_CMS_STATUS_AUDIO_IMPORTED,Audio importado
+WORD_CMS_STATUS_AUDIO_IMPORT_UNSUPPORTED,Esta plataforma no permite importar audio. Copia el archivo manualmente.
+WORD_CMS_STATUS_JACKET_IMPORT_CANCELLED,Importación de portada cancelada.
+WORD_CMS_STATUS_JACKET_IMPORTED,Portada importada
+WORD_CMS_STATUS_JACKET_IMPORT_UNSUPPORTED,Esta plataforma no permite importar portadas. Copia el archivo manualmente.
+WORD_CMS_STATUS_SCORE_IMPORT_CANCELLED,Importación de partitura cancelada.
+WORD_CMS_STATUS_SCORE_IMPORTED,Partitura importada
+WORD_CMS_STATUS_SCORE_IMPORT_UNSUPPORTED,Esta plataforma no permite importar partituras. Copia el archivo manualmente.
+WORD_CMS_STATUS_VIDEO_IMPORT_CANCELLED,Importación de 2DMV cancelada.
+WORD_CMS_STATUS_VIDEO_IMPORTED,2DMV importado
+WORD_CMS_STATUS_VIDEO_IMPORT_UNSUPPORTED,Esta plataforma no permite importar 2DMV. Copia el archivo manualmente.
+WORD_CMS_STATUS_PICKER_BUSY,El selector de archivos ya está abierto.
+WORD_CMS_STATUS_EXPORT_UNSUPPORTED_FORMAT,Esta plataforma no permite exportar archivos. Exportado en: {0}
+WORD_CMS_STATUS_SELECT_EXPORT_LOCATION,Elige dónde exportar...
+WORD_CMS_STATUS_EXPORT_CANCELLED,Exportación cancelada o fallida.
+WORD_CMS_STATUS_IMPORT_FAILED,Error al importar.
+WORD_CMS_STATUS_MANIFEST_SAVED,Ajustes guardados.
+WORD_CMS_STATUS_MANIFEST_SAVE_FAILED,No se pudieron guardar los ajustes.
+WORD_CMS_STATUS_SEKAI_BEST_OPEN_FAILED,No se pudo abrir la ventana de sekai.best.
+WORD_CMS_STATUS_SEKAI_BEST_FETCHED_FORMAT,Canción obtenida: {0}
+WORD_CMS_STATUS_CANCELLED,Cancelado.
+WORD_CMS_STATUS_FETCH_FAILED_FORMAT,Error al obtener: {0}
+WORD_CMS_STATUS_REPLACED_FORMAT,{0}: {1}
+WORD_CMS_DIALOG_EXPORT_SCORE,Exportar partitura propia
+WORD_CMS_DIALOG_IMPORT_SCORE_ZIP,Importar ZIP de partitura propia
+WORD_CMS_FILTER_SCORE_ZIP,ZIP de partitura propia
+WORD_CMS_DIALOG_IMPORT_SCORE_FOLDER,Importar carpeta de partitura propia
+WORD_CMS_DIALOG_IMPORT_AUDIO,Importar archivo de audio
+WORD_CMS_FILTER_AUDIO,Archivo de audio
+WORD_CMS_DIALOG_IMPORT_JACKET,Importar imagen de portada
+WORD_CMS_FILTER_IMAGE,Archivo de imagen
+WORD_CMS_DIALOG_IMPORT_SCORE_FILE,Importar archivo de partitura
+WORD_CMS_FILTER_SCORE_FILE,Archivo de partitura
+WORD_CMS_DIALOG_IMPORT_VIDEO,Importar vídeo 2DMV
+WORD_CMS_FILTER_VIDEO,Vídeo MP4
+WORD_CMS_SEKAI_BEST_TITLE,Obtener canciones de sekai.best
+WORD_CMS_CLOSE,Cerrar
+WORD_CMS_SEKAI_BEST_SEARCH_PLACEHOLDER,Buscar título · compositor · ID
+WORD_CMS_SEKAI_BEST_REFRESH,Actualizar la lista
+WORD_CMS_SEKAI_BEST_LOADING,Cargando...
+WORD_CMS_SEKAI_BEST_SELECT_SONG,Selecciona una canción
+WORD_CMS_SEKAI_BEST_VOCAL,Audio
+WORD_CMS_SEKAI_BEST_HINT,La partitura es el SUS oficial y se convertirá en una partitura local. El audio es la versión del juego. El 2DMV se elige automáticamente si está disponible.
+WORD_CMS_SEKAI_BEST_DOWNLOAD,Descargar e importar
+WORD_CMS_SEKAI_BEST_STATUS_REFRESHING,Actualizando la lista...
+WORD_CMS_SEKAI_BEST_STATUS_LOADING,Cargando la lista...
+WORD_CMS_SEKAI_BEST_STATUS_EMPTY_LIST,La lista está vacía.
+WORD_CMS_SEKAI_BEST_STATUS_COUNT_FORMAT,{0} canciones disponibles. Se muestran las {1} más recientes. Puedes buscar por palabra clave.
+WORD_CMS_SEKAI_BEST_STATUS_COUNT_SEARCH_FORMAT,{0} canciones disponibles. Puedes buscar por palabra clave.
+WORD_CMS_SEKAI_BEST_STATUS_LOAD_FAILED_FORMAT,Error al cargar: {0}
+WORD_CMS_SEKAI_BEST_STATUS_LOAD_FAILED,Error al cargar
+WORD_CMS_SEKAI_BEST_EMPTY_NO_SONG,No hay canciones disponibles
+WORD_CMS_SEKAI_BEST_EMPTY_NO_MATCH,No hay canciones que coincidan
+WORD_CMS_SEKAI_BEST_UNKNOWN_COMPOSER,Composición desconocida
+WORD_CMS_SEKAI_BEST_DETAIL_EMPTY,Los datos vienen de sekai.best. Al elegir una canción puedes descargar la partitura oficial y el audio del juego. El 2DMV se descarga si existe.
+WORD_CMS_SEKAI_BEST_DETAIL_META_FORMAT,Music ID: {0}\nComposición: {1}\nLetra: {2}\nDuración: {3}  ·  {4} pistas
+WORD_CMS_SEKAI_BEST_VIDEO,2DMV
+WORD_CMS_SEKAI_BEST_VIDEO_INCLUDED,Incluido
+WORD_CMS_SEKAI_BEST_VIDEO_EXCLUDED,No incluido
+WORD_CMS_SEKAI_BEST_VIDEO_CHECKING,Comprobando...
+WORD_CMS_SEKAI_BEST_VIDEO_NONE,Ninguno
+WORD_CMS_SEKAI_BEST_VIDEO_UNKNOWN,Desconocido
+WORD_CMS_SEKAI_BEST_STATUS_SELECT_SONG_FIRST,Primero selecciona una canción.
+WORD_CMS_SEKAI_BEST_STATUS_NO_DIFFICULTY,Esta canción no tiene dificultades disponibles.
+WORD_CMS_SEKAI_BEST_STATUS_NO_VOCAL,Esta canción no tiene pistas de audio disponibles.
+WORD_CMS_SEKAI_BEST_STATUS_CHECKING_SCORE,Comprobando la partitura...
+WORD_CMS_SEKAI_BEST_STATUS_NO_OFFICIAL_SCORE,Esta canción no tiene partitura oficial.
+WORD_CMS_SEKAI_BEST_STATUS_CHECKING_AUDIO,Comprobando el audio...
+WORD_CMS_SEKAI_BEST_STATUS_CREATING_ENTRY,Creando la partitura local...
+WORD_CMS_SEKAI_BEST_STATUS_CREATE_FAILED,No se pudo crear la partitura local.
+WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_SCORE,Descargando la partitura...
+WORD_CMS_SEKAI_BEST_STATUS_SCORE_CONVERT_FAILED,Error al convertir la partitura.
+WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_AUDIO,Descargando el audio...
+WORD_CMS_SEKAI_BEST_STATUS_AUDIO_IMPORT_FAILED,Error al importar el audio.
+WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_JACKET,Descargando la portada...
+WORD_CMS_SEKAI_BEST_STATUS_NO_JACKET,No hay portada. Se omitió.
+WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_VIDEO,Descargando el 2DMV... (archivo grande)
+WORD_CMS_SEKAI_BEST_STATUS_NO_VIDEO,No hay 2DMV. Se omitió.
+WORD_CMS_SEKAI_BEST_STATUS_COMPLETED,Completado.
+WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION,Canción oficial de Project Sekai obtenida de sekai.best. Music ID: {0}
+WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT,No se pudieron cargar los datos de sekai.best (HTTP {0})
+WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT,No se pudieron leer los datos de sekai.best: {0}
+WORD_CMS_SEKAI_BEST_STATUS_DOWNLOAD_FAILED_FORMAT,Error de descarga (HTTP {0})
+WORD_CMS_ITEM_MISSING_MANIFEST,Falta el archivo de ajustes
+WORD_CMS_ITEM_MISSING_SCORE,Falta la partitura
+WORD_CMS_ITEM_MISSING_AUDIO,Falta el audio
+WORD_CMS_ITEM_MISSING_JACKET,Falta la portada
+WORD_CMS_ITEM_READY,Listo
+WORD_CMS_UNTITLED,Sin título
+WORD_CMS_UNTITLED_SCORE,Partitura sin título
+WORD_CMS_COPY_SUFFIX, (copia)
+WORD_CMS_REJECT_OUTSIDE_ROOT,No se pueden borrar carpetas fuera de CustomMusicScores.
+WORD_CMS_UNSUPPORTED_SCORE_EXTENSION,Extensión de partitura no compatible: {0}
+WORD_CMS_UNSUPPORTED_EXTENSION,Extensión de archivo no compatible: {0}
+WORD_CMS_UNSUPPORTED_IMAGE_DATA,Datos de imagen de portada no compatibles.
+WORD_CMS_DELETE_CONFIRM,¿Eliminar la partitura?\n\n{0}\n\nEsta acción no se puede deshacer.
+WORD_MSM_OPT_SECTION_DISPLAY,Ajustes de visualización
+WORD_MSM_OPT_SECTION_OPERATION,Ajustes de control
+WORD_MSM_OPT_SECTION_AUTO_SAVE,Ajustes de autoguardado
+WORD_MSM_OPT_SECTION_DISPLAY_LINE,Ajustes de líneas
+WORD_MSM_OPT_SECTION_AUDIO,Ajustes de sonido
+WORD_MSM_OPT_SECTION_CLOCK_MENU,Ajustes del menú circular
+WORD_MSM_OPT_SECTION_SYSTEM,Sistema
+WORD_MSM_OPT_ZOOM_STEP,Paso de zoom del eje temporal
+WORD_MSM_OPT_ZOOM_MAX,Zoom máximo del eje temporal
+WORD_MSM_OPT_ZOOM_MIN,Zoom mínimo del eje temporal
+WORD_MSM_OPT_SCALE_H,Escala horizontal de la partitura
+WORD_MSM_OPT_SCALE_V,Escala vertical de la partitura
+WORD_MSM_OPT_TOOL_SCALE,Escala de los elementos de la herramienta
+WORD_MSM_OPT_LAYOUT_PATTERN,Patrón de diseño
+WORD_MSM_OPT_UNDO_LIMIT,Máximo de pasos de Undo
+WORD_MSM_OPT_FOCUS_TICKS_RATE,Proporción de Ticks seleccionados en pantalla
+WORD_MSM_OPT_SWIPE_SCROLL,Desplazamiento por arrastre
+WORD_MSM_OPT_AUTO_SAVE_ENABLED,Autoguardado ON/OFF
+WORD_MSM_OPT_AUTO_SAVE_INTERVAL,Intervalo de autoguardado en segundos
+WORD_MSM_OPT_BAR_LINES,Mostrar líneas de compás
+WORD_MSM_OPT_BEAT_LINES,Mostrar líneas de pulso
+WORD_MSM_OPT_QUANTIZE_LINES,Mostrar líneas de resolución
+WORD_MSM_OPT_PLAY_SE,Reproducir SE al reproducir la canción
+WORD_MSM_OPT_NOTE_EDGE_WIDTH,Margen de juicio del borde de nota
+WORD_MSM_OPT_INVALID_CHECK,Activar la comprobación de colocación
+WORD_MSM_OPT_AREA_PARTIAL,Permitir coincidencia parcial al seleccionar
+WORD_MSM_OPT_NOTE_Y_START,Umbral inicial de escala Y de las notas
+WORD_MSM_OPT_NOTE_Y_END,Umbral final de escala Y de las notas
+WORD_MSM_OPT_NOTE_Y_MIN,Escala Y mínima de las notas
+WORD_MSM_OPT_DRAW_SMALL_TICK_BACK,Dibujar detrás las notas con tick menor
+WORD_MSM_OPT_CLIPBOARD_MAX,Máximo de elementos en el portapapeles
+WORD_MSM_OPT_CLOCK_ADD_NORMAL,Añadir nota normal
+WORD_MSM_OPT_CLOCK_ADD_LONG,Añadir nota larga
+WORD_MSM_OPT_CLOCK_ADD_FLICK,Añadir nota deslizante
+WORD_MSM_OPT_CLOCK_ADD_TRACE,Añadir nota de arrastre
+WORD_MSM_OPT_CLOCK_ADD_TRACE_LONG,Añadir nota de arrastre larga
+WORD_MSM_OPT_CLOCK_ADD_TRACE_FLICK,Añadir nota de arrastre deslizante
+WORD_MSM_OPT_CLOCK_ADD_GUIDE,Añadir nota guía
+WORD_MSM_OPT_CLOCK_FLIP_H,Voltear horizontalmente
+WORD_MSM_OPT_CLOCK_FLIP_V,Voltear verticalmente
+WORD_MSM_OPT_CLOCK_COPY,Copiar
+WORD_MSM_OPT_CLOCK_DELETE,Eliminar
+WORD_MSM_OPT_CLOCK_EDIT_EVENT,Editar datos de evento
+WORD_MSM_OPT_CLOCK_DELETE_EVENT,Eliminar datos de evento
+WORD_MSM_OPT_CLOCK_ADD_BPM,Añadir BPM
+WORD_MSM_OPT_CLOCK_ADD_TIME_SIGNATURE,Añadir compás
+WORD_MSM_OPT_CLOCK_ADD_HIGH_SPEED,Añadir velocidad
+WORD_MSM_OPT_CLOCK_PASTE,Pegar
+WORD_MSM_OPT_SECTION_CLOCK_SECTIONS,Secciones visibles del menú circular
+WORD_MSM_OPT_CLOCK_SHOW_ADD_NOTE,Mostrar la sección de añadir notas
+WORD_MSM_OPT_CLOCK_SHOW_EDIT_NOTE,Mostrar la sección de editar notas
+WORD_MSM_OPT_CLOCK_SHOW_EDIT_EVENT,Mostrar la sección de editar eventos
+WORD_MSM_OPT_CLOCK_SHOW_ADD_MUSIC_EVENT,Mostrar la sección de añadir eventos musicales
+WORD_MSM_OPT_CLOCK_SHOW_PASTE,Mostrar la sección de pegar
+WORD_MSM_OPT_RESET_SETTINGS,Restablecer los ajustes
+WORD_MSM_OPT_CLEAR_CLIPBOARD,Borrar la caché del portapapeles
+WORD_MSM_OPT_PATTERN_NAME_FORMAT,Patrón {0}
+WORD_LANGUAGE_SECTION_TITLE,Idioma

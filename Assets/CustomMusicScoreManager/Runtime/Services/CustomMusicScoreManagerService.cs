@@ -1,14 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using Sekai.MusicScoreMaker.Common;
 using Sekai.MusicScoreMaker.Ingame.Models;
 using Sekai.MusicScoreMaker.Ingame.Utilities;
 using Sekai.SUS;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace Sekai.CustomMusicScoreManager
 {
@@ -71,8 +75,8 @@ namespace Sekai.CustomMusicScoreManager
 			CustomMusicScoreManifest manifest = new CustomMusicScoreManifest
 			{
 				id = CustomMusicScoreStorage.GenerateShortId(),
-				title = "未命名",
-				scoreTitle = "未命名谱面",
+				title = WordingManager.Get("WORD_CMS_UNTITLED"),
+				scoreTitle = WordingManager.Get("WORD_CMS_UNTITLED_SCORE"),
 				userName = Environment.UserName,
 				composer = string.Empty,
 				lyricist = string.Empty,
@@ -107,7 +111,9 @@ namespace Sekai.CustomMusicScoreManager
 
 			CustomMusicScoreManifest manifest = CloneManifest(source.Manifest);
 			manifest.id = CustomMusicScoreStorage.GenerateShortId();
-			manifest.scoreTitle = string.IsNullOrWhiteSpace(manifest.scoreTitle) ? "副本" : manifest.scoreTitle + " 副本";
+			manifest.scoreTitle = string.IsNullOrWhiteSpace(manifest.scoreTitle)
+				? WordingManager.Get("WORD_CMS_COPY_SUFFIX").Trim()
+				: manifest.scoreTitle + WordingManager.Get("WORD_CMS_COPY_SUFFIX");
 			manifest.Normalize();
 
 			string destination = GetUniqueDirectory(Path.Combine(CustomMusicScoreStorage.RootDirectory, CustomMusicScoreStorage.CreateFolderName(manifest)));
@@ -127,7 +133,7 @@ namespace Sekai.CustomMusicScoreManager
 			string target = Path.GetFullPath(entry.RootDirectory);
 			if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
 			{
-				throw new InvalidOperationException("拒绝删除 CustomMusicScores 外部的文件夹。");
+				throw new InvalidOperationException(WordingManager.Get("WORD_CMS_REJECT_OUTSIDE_ROOT"));
 			}
 
 			Directory.Delete(target, true);
@@ -192,7 +198,7 @@ namespace Sekai.CustomMusicScoreManager
 				string safeTitle = SanitizeFileName(entry.Manifest.scoreTitle);
 				if (string.IsNullOrEmpty(safeTitle))
 				{
-					safeTitle = "未命名";
+					safeTitle = WordingManager.Get("WORD_CMS_UNTITLED");
 				}
 				destinationPath = Path.Combine(exportDirectory, safeTitle + "_" + entry.Manifest.id + ".zip");
 			}
@@ -257,7 +263,7 @@ namespace Sekai.CustomMusicScoreManager
 			string extension = Path.GetExtension(sourcePath);
 			if (string.IsNullOrEmpty(extension) || !ScoreExtensions.Contains(extension))
 			{
-				throw new InvalidOperationException("不支持的谱面文件扩展名：" + extension);
+				throw new InvalidOperationException(string.Format(WordingManager.Get("WORD_CMS_UNSUPPORTED_SCORE_EXTENSION"), extension));
 			}
 
 			Directory.CreateDirectory(entry.RootDirectory);
@@ -407,7 +413,7 @@ namespace Sekai.CustomMusicScoreManager
 			string extension = ResolveSupportedExtension(sourcePath, allowedExtensions);
 			if (string.IsNullOrEmpty(extension) || !allowedExtensions.Contains(extension))
 			{
-				throw new InvalidOperationException("不支持的文件扩展名：" + extension);
+				throw new InvalidOperationException(string.Format(WordingManager.Get("WORD_CMS_UNSUPPORTED_EXTENSION"), extension));
 			}
 
 			Directory.CreateDirectory(entry.RootDirectory);
@@ -455,7 +461,7 @@ namespace Sekai.CustomMusicScoreManager
 			if (!sourceTexture.LoadImage(sourceBytes))
 			{
 				UnityEngine.Object.Destroy(sourceTexture);
-				throw new InvalidOperationException("不支持的封面图片数据。");
+				throw new InvalidOperationException(WordingManager.Get("WORD_CMS_UNSUPPORTED_IMAGE_DATA"));
 			}
 
 			RenderTexture previous = RenderTexture.active;
@@ -745,6 +751,399 @@ namespace Sekai.CustomMusicScoreManager
 		}
 
 		private static DateTime Max(DateTime left, DateTime right)
+		{
+			return left >= right ? left : right;
+		}
+	}
+
+	public sealed class SekaiBestCatalog
+	{
+		public SekaiBestMusic[] Musics { get; }
+
+		public SekaiBestDifficulty[] Difficulties { get; }
+
+		public SekaiBestVocal[] Vocals { get; }
+
+		public SekaiBestAssetVariant[] Variants { get; }
+
+		public SekaiBestCatalog(SekaiBestMusic[] musics, SekaiBestDifficulty[] difficulties, SekaiBestVocal[] vocals, SekaiBestAssetVariant[] variants)
+		{
+			Musics = musics ?? Array.Empty<SekaiBestMusic>();
+			Difficulties = difficulties ?? Array.Empty<SekaiBestDifficulty>();
+			Vocals = vocals ?? Array.Empty<SekaiBestVocal>();
+			Variants = variants ?? Array.Empty<SekaiBestAssetVariant>();
+		}
+	}
+
+	[Serializable]
+	public sealed class SekaiBestMusic
+	{
+		public int id;
+
+		public string title;
+
+		public string lyricist;
+
+		public string composer;
+
+		public string arranger;
+
+		public string assetbundleName;
+
+		public float fillerSec;
+
+		public int secForMusicScoreMaker;
+
+		public bool isAvailableForMusicScoreMaker;
+	}
+
+	[Serializable]
+	public sealed class SekaiBestDifficulty
+	{
+		public int musicId;
+
+		public string musicDifficulty;
+
+		public int playLevel;
+
+		public int totalNoteCount;
+	}
+
+	[Serializable]
+	public sealed class SekaiBestVocal
+	{
+		public int id;
+
+		public int musicId;
+
+		public string musicVocalType;
+
+		public string caption;
+
+		public string assetbundleName;
+	}
+
+	[Serializable]
+	public sealed class SekaiBestAssetVariant
+	{
+		public int musicVocalId;
+
+		public string musicAssetType;
+
+		public string assetbundleName;
+	}
+
+	public static class SekaiBestService
+	{
+		public const string MasterBaseUrl = "https://sekai-world.github.io/sekai-master-db-diff";
+
+		public const string AssetBaseUrl = "https://storage.sekai.best/sekai-jp-assets";
+
+		private const int JsonTimeoutSeconds = 60;
+
+		private const int HeadTimeoutSeconds = 20;
+
+		private static readonly Dictionary<string, string> VideoUrlCache = new Dictionary<string, string>(StringComparer.Ordinal);
+
+		private static SekaiBestCatalog _catalog;
+
+		public static SekaiBestCatalog CachedCatalog => _catalog;
+
+		public static void ClearCache()
+		{
+			_catalog = null;
+			VideoUrlCache.Clear();
+		}
+
+		public static async UniTask<SekaiBestCatalog> LoadCatalogAsync(bool forceReload, CancellationToken token)
+		{
+			if (!forceReload && _catalog != null)
+			{
+				return _catalog;
+			}
+
+			SekaiBestMusic[] musics = await GetJsonAsync<SekaiBestMusic[]>(MasterBaseUrl + "/musics.json", token);
+			SekaiBestDifficulty[] difficulties = await GetJsonAsync<SekaiBestDifficulty[]>(MasterBaseUrl + "/musicDifficulties.json", token);
+			SekaiBestVocal[] vocals = await GetJsonAsync<SekaiBestVocal[]>(MasterBaseUrl + "/musicVocals.json", token);
+			SekaiBestAssetVariant[] variants = await GetJsonAsync<SekaiBestAssetVariant[]>(MasterBaseUrl + "/musicAssetVariants.json", token);
+			_catalog = new SekaiBestCatalog(musics, difficulties, vocals, variants);
+			return _catalog;
+		}
+
+		public static string BuildChartUrl(int musicId, string difficulty)
+		{
+			string id = musicId.ToString("D4", CultureInfo.InvariantCulture);
+			string normalizedDifficulty = string.IsNullOrWhiteSpace(difficulty) ? "master" : difficulty.ToLowerInvariant();
+			return AssetBaseUrl + "/music/music_score/" + id + "_01/" + normalizedDifficulty + ".txt";
+		}
+
+		public static string BuildAudioUrl(SekaiBestVocal vocal)
+		{
+			if (vocal == null || string.IsNullOrEmpty(vocal.assetbundleName))
+			{
+				return string.Empty;
+			}
+
+			return AssetBaseUrl + "/music/long/" + vocal.assetbundleName + "/" + vocal.assetbundleName + ".mp3";
+		}
+
+		public static string BuildJacketUrl(SekaiBestMusic music)
+		{
+			if (music == null || string.IsNullOrEmpty(music.assetbundleName))
+			{
+				return string.Empty;
+			}
+
+			return AssetBaseUrl + "/music/jacket/" + music.assetbundleName + "/" + music.assetbundleName + ".png";
+		}
+
+		public static async UniTask<string> FindVideoUrlAsync(SekaiBestCatalog catalog, int musicId, int musicVocalId, CancellationToken token)
+		{
+			string cacheKey = musicId.ToString(CultureInfo.InvariantCulture) + ":" + musicVocalId.ToString(CultureInfo.InvariantCulture);
+			if (VideoUrlCache.TryGetValue(cacheKey, out string cachedUrl))
+			{
+				return string.IsNullOrEmpty(cachedUrl) ? null : cachedUrl;
+			}
+
+			HashSet<string> candidates = new HashSet<string>(StringComparer.Ordinal);
+			SekaiBestAssetVariant variant = catalog?.Variants?.FirstOrDefault(x => x != null && x.musicVocalId == musicVocalId && string.Equals(x.musicAssetType, "mv", StringComparison.Ordinal));
+			if (variant != null && !string.IsNullOrEmpty(variant.assetbundleName))
+			{
+				candidates.Add(AssetBaseUrl + "/live/2dmode/sekai_mv/" + variant.assetbundleName + "/" + variant.assetbundleName + ".mp4");
+			}
+
+			string id = musicId.ToString("D4", CultureInfo.InvariantCulture);
+			candidates.Add(AssetBaseUrl + "/live/2dmode/sekai_mv/" + id + "/" + id + ".mp4");
+			candidates.Add(AssetBaseUrl + "/live/2dmode/original_mv/" + id + "/" + id + ".mp4");
+
+			foreach (string url in candidates)
+			{
+				if (await ExistsAsync(url, token))
+				{
+					VideoUrlCache[cacheKey] = url;
+					return url;
+				}
+			}
+
+			VideoUrlCache[cacheKey] = string.Empty;
+			return null;
+		}
+
+		public static async UniTask<CustomMusicScoreEntry> ImportFromSekaiBestAsync(
+			SekaiBestMusic music,
+			SekaiBestDifficulty difficulty,
+			SekaiBestVocal vocal,
+			bool includeVideo,
+			Action<string> progress,
+			CancellationToken token)
+		{
+			if (music == null)
+			{
+				throw new InvalidOperationException(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_SELECT_SONG_FIRST"));
+			}
+			if (vocal == null || string.IsNullOrEmpty(vocal.assetbundleName))
+			{
+				throw new InvalidOperationException(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_NO_VOCAL"));
+			}
+
+			string difficultyType = string.IsNullOrWhiteSpace(difficulty?.musicDifficulty) ? "master" : difficulty.musicDifficulty;
+			string chartUrl = BuildChartUrl(music.id, difficultyType);
+			string audioUrl = BuildAudioUrl(vocal);
+			string jacketUrl = BuildJacketUrl(music);
+
+			progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_CHECKING_SCORE"));
+			if (!await ExistsAsync(chartUrl, token))
+			{
+				throw new InvalidOperationException(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_NO_OFFICIAL_SCORE"));
+			}
+
+			progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_CHECKING_AUDIO"));
+			if (!await ExistsAsync(audioUrl, token))
+			{
+				throw new InvalidOperationException(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_NO_VOCAL"));
+			}
+
+			string videoUrl = includeVideo ? await FindVideoUrlAsync(_catalog, music.id, vocal.id, token) : null;
+			string chartTemp = CreateTempPath(".sus");
+			string audioTemp = CreateTempPath(".mp3");
+			string jacketTemp = CreateTempPath(".png");
+			string videoTemp = CreateTempPath(".mp4");
+			CustomMusicScoreEntry entry = null;
+			try
+			{
+				progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_CREATING_ENTRY"));
+				entry = CustomMusicScoreManagerService.CreateNewEntry();
+				if (entry == null)
+				{
+					throw new InvalidOperationException(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_CREATE_FAILED"));
+				}
+
+				CustomMusicScoreManifest manifest = entry.Manifest;
+				manifest.title = music.title;
+				manifest.scoreTitle = music.title;
+				manifest.userName = "Project Sekai";
+				manifest.composer = music.composer ?? string.Empty;
+				manifest.lyricist = music.lyricist ?? string.Empty;
+				manifest.arranger = music.arranger ?? string.Empty;
+				manifest.singer = string.IsNullOrWhiteSpace(vocal.caption) ? vocal.musicVocalType : vocal.caption;
+				manifest.description = string.Format(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION"), music.id);
+				manifest.collaborationLabel = string.Empty;
+				manifest.musicDifficultyType = difficultyType;
+				manifest.playLevel = difficulty?.playLevel ?? 0;
+				manifest.fillerSec = MaxFloat(0f, music.fillerSec);
+				manifest.secForMusicScoreMaker = Math.Max(0, music.secForMusicScoreMaker);
+				manifest.previewStartTimeSec = 0f;
+				manifest.Normalize();
+				entry = CustomMusicScoreManagerService.SaveManifest(entry, manifest) ?? entry;
+
+				progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_SCORE"));
+				await DownloadFileAsync(chartUrl, chartTemp, token);
+				entry = CustomMusicScoreManagerService.ReplaceScoreFile(entry, chartTemp);
+				if (entry == null)
+				{
+					throw new InvalidOperationException(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_SCORE_CONVERT_FAILED"));
+				}
+
+				progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_AUDIO"));
+				await DownloadFileAsync(audioUrl, audioTemp, token);
+				entry = CustomMusicScoreManagerService.ReplaceAudioFile(entry, audioTemp);
+				if (entry == null)
+				{
+					throw new InvalidOperationException(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_AUDIO_IMPORT_FAILED"));
+				}
+
+				if (!string.IsNullOrEmpty(jacketUrl) && await ExistsAsync(jacketUrl, token))
+				{
+					progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_JACKET"));
+					await DownloadFileAsync(jacketUrl, jacketTemp, token);
+					entry = CustomMusicScoreManagerService.ReplaceJacketFile(entry, jacketTemp) ?? entry;
+				}
+				else
+				{
+					progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_NO_JACKET"));
+				}
+
+				if (!string.IsNullOrEmpty(videoUrl))
+				{
+					progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_VIDEO"));
+					await DownloadFileAsync(videoUrl, videoTemp, token);
+					entry = CustomMusicScoreManagerService.ReplaceVideoFile(entry, videoTemp) ?? entry;
+				}
+				else if (includeVideo)
+				{
+					progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_NO_VIDEO"));
+				}
+
+				progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_COMPLETED"));
+				return entry;
+			}
+			catch
+			{
+				if (entry != null)
+				{
+					try
+					{
+						CustomMusicScoreManagerService.DeleteEntry(entry);
+					}
+					catch
+					{
+					}
+				}
+				throw;
+			}
+			finally
+			{
+				DeleteTempFile(chartTemp);
+				DeleteTempFile(audioTemp);
+				DeleteTempFile(jacketTemp);
+				DeleteTempFile(videoTemp);
+			}
+		}
+
+		private static async UniTask<T> GetJsonAsync<T>(string url, CancellationToken token)
+		{
+			using UnityWebRequest request = UnityWebRequest.Get(url);
+			request.timeout = JsonTimeoutSeconds;
+			UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+			await UniTask.WaitUntil(() => operation.isDone, cancellationToken: token);
+			token.ThrowIfCancellationRequested();
+			if (request.result != UnityWebRequest.Result.Success)
+			{
+				throw new InvalidOperationException(string.Format(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT"), request.responseCode));
+			}
+
+			try
+			{
+				return JsonConvert.DeserializeObject<T>(request.downloadHandler.text);
+			}
+			catch (Exception exception)
+			{
+				throw new InvalidOperationException(string.Format(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT"), exception.Message), exception);
+			}
+		}
+
+		private static async UniTask<bool> ExistsAsync(string url, CancellationToken token)
+		{
+			if (string.IsNullOrEmpty(url))
+			{
+				return false;
+			}
+
+			using UnityWebRequest request = UnityWebRequest.Head(url);
+			request.timeout = HeadTimeoutSeconds;
+			UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+			await UniTask.WaitUntil(() => operation.isDone, cancellationToken: token);
+			token.ThrowIfCancellationRequested();
+			return request.result == UnityWebRequest.Result.Success && request.responseCode >= 200 && request.responseCode < 300;
+		}
+
+		private static async UniTask DownloadFileAsync(string url, string path, CancellationToken token)
+		{
+			string directory = Path.GetDirectoryName(path);
+			if (!string.IsNullOrEmpty(directory))
+			{
+				Directory.CreateDirectory(directory);
+			}
+			if (File.Exists(path))
+			{
+				File.Delete(path);
+			}
+
+			using UnityWebRequest request = UnityWebRequest.Get(url);
+			request.timeout = 0;
+			request.downloadHandler = new DownloadHandlerFile(path);
+			UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+			await UniTask.WaitUntil(() => operation.isDone, cancellationToken: token);
+			token.ThrowIfCancellationRequested();
+			if (request.result != UnityWebRequest.Result.Success)
+			{
+				DeleteTempFile(path);
+				throw new InvalidOperationException(string.Format(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_DOWNLOAD_FAILED_FORMAT"), request.responseCode) + ": " + url);
+			}
+		}
+
+		private static string CreateTempPath(string extension)
+		{
+			string directory = Path.Combine(Application.temporaryCachePath, "SekaiBest");
+			Directory.CreateDirectory(directory);
+			return Path.Combine(directory, Guid.NewGuid().ToString("N") + extension);
+		}
+
+		private static void DeleteTempFile(string path)
+		{
+			try
+			{
+				if (!string.IsNullOrEmpty(path) && File.Exists(path))
+				{
+					File.Delete(path);
+				}
+			}
+			catch
+			{
+			}
+		}
+
+		private static float MaxFloat(float left, float right)
 		{
 			return left >= right ? left : right;
 		}

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Sekai.UI;
@@ -8,8 +9,12 @@ namespace Sekai
 	public static class WordingManager
 	{
 		private const string REPLACE_CODE_COMMMA = "_x_COMMA_x_";
-		private const string WORDING_RESOURCE_PATH = "wording/wording_zh";
-		private const string MASTER_WORDING_RESOURCE_PATH = "wording/master_wording_zh";
+
+		private const string WORDING_RESOURCE_FORMAT = "wording/wording_{0}";
+
+		private const string MASTER_WORDING_RESOURCE_FORMAT = "wording/master_wording_{0}";
+
+		private const string CUSTOM_WORDING_RESOURCE_FORMAT = "wording/custom_wording_{0}";
 
 		private static Dictionary<string, string> dictionary;
 
@@ -17,11 +22,26 @@ namespace Sekai
 
 		private static bool initFlag;
 
+		private static bool languageInitialized;
+
+		private static Language currentLanguage;
+
+		public static event Action<Language> LanguageChanged;
+
 		public static bool DispKeyFlag
 		{
 			get
 			{
 				return dispKeyFlag;
+			}
+		}
+
+		public static Language CurrentLanguage
+		{
+			get
+			{
+				EnsureLanguageInitialized();
+				return currentLanguage;
 			}
 		}
 
@@ -44,10 +64,59 @@ namespace Sekai
 
 		public static void ForceInit()
 		{
+			EnsureLanguageInitialized();
 			dictionary.Clear();
-			LoadWordingText(WORDING_RESOURCE_PATH, overwrite: false, logMissing: true);
-			AddMasterWording();
+			// Japanese is always loaded first so every other language can leave
+			// keys out and still show the original text.
+			LoadLanguage(Language.Japanese);
+			if (currentLanguage != Language.Japanese)
+			{
+				LoadLanguage(currentLanguage);
+			}
 			initFlag = false;
+		}
+
+		public static void SetLanguage(Language language)
+		{
+			EnsureLanguageInitialized();
+			bool changed = currentLanguage != language;
+			currentLanguage = language;
+			ApplicationLocalSettings settings = ApplicationLocalSettings.LoadFromStorage();
+			settings.Language = language;
+			ApplicationLocalSettings.SaveToStorage(settings);
+			ForceInit();
+			RefreshAllTexts();
+			if (changed)
+			{
+				LanguageChanged?.Invoke(language);
+			}
+		}
+
+		public static void RefreshAllTexts()
+		{
+			foreach (CustomText customText in UnityEngine.Object.FindObjectsOfType<CustomText>(true))
+			{
+				if (customText != null)
+				{
+					customText.UpdateWordingText();
+				}
+			}
+
+			foreach (CustomTextMesh customTextMesh in UnityEngine.Object.FindObjectsOfType<CustomTextMesh>(true))
+			{
+				if (customTextMesh != null)
+				{
+					customTextMesh.UpdateWordingText();
+				}
+			}
+
+			foreach (LocalizedTMPText localizedText in UnityEngine.Object.FindObjectsOfType<LocalizedTMPText>(true))
+			{
+				if (localizedText != null)
+				{
+					localizedText.Apply();
+				}
+			}
 		}
 
 		public static void AddMasterWording()
@@ -55,7 +124,36 @@ namespace Sekai
 			// Original app reads MasterDataManager.Instance.GetWordings() from CachedMaserDataAll.
 			// OpenSekai does not load full master data yet, so this temporary restoration path
 			// reads the pre-extracted master wording table from a local Resources txt file.
-			LoadWordingText(MASTER_WORDING_RESOURCE_PATH, overwrite: true, logMissing: false);
+			LoadWordingText(GetMasterWordingResourcePath(CurrentLanguage), overwrite: true, logMissing: false);
+		}
+
+		private static void EnsureLanguageInitialized()
+		{
+			if (languageInitialized)
+			{
+				return;
+			}
+
+			languageInitialized = true;
+			currentLanguage = LanguageUtility.ResolveInitialLanguage();
+		}
+
+		private static void LoadLanguage(Language language)
+		{
+			string code = LanguageUtility.GetResourceCode(language);
+			LoadWordingText(GetWordingResourcePath(code), overwrite: true, logMissing: language == Language.Japanese);
+			LoadWordingText(GetMasterWordingResourcePath(language), overwrite: true, logMissing: false);
+			LoadWordingText(string.Format(CUSTOM_WORDING_RESOURCE_FORMAT, code), overwrite: true, logMissing: false);
+		}
+
+		private static string GetWordingResourcePath(string code)
+		{
+			return string.Format(WORDING_RESOURCE_FORMAT, code);
+		}
+
+		private static string GetMasterWordingResourcePath(Language language)
+		{
+			return string.Format(MASTER_WORDING_RESOURCE_FORMAT, LanguageUtility.GetResourceCode(language));
 		}
 
 		private static void LoadWordingText(string resourcePath, bool overwrite, bool logMissing)
@@ -65,7 +163,7 @@ namespace Sekai
 			{
 				if (logMissing)
 				{
-					Debug.LogError("wordingファイルの読み込みに失敗しました");
+					Debug.LogError("wordingファイルの読み込みに失敗しました: " + resourcePath);
 				}
 				return;
 			}
@@ -169,10 +267,7 @@ namespace Sekai
 			}
 
 			dispKeyFlag = flag;
-			foreach (var customText in Object.FindObjectsOfType<CustomText>())
-			{
-				customText.UpdateWordingText();
-			}
+			RefreshAllTexts();
 		}
 
 		static WordingManager()
@@ -180,6 +275,8 @@ namespace Sekai
 			dictionary = new Dictionary<string, string>();
 			dispKeyFlag = false;
 			initFlag = true;
+			currentLanguage = Language.Japanese;
+			languageInitialized = false;
 		}
 	}
 }

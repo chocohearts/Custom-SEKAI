@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using Sekai.Live;
 using Sekai.MusicScoreMaker.Common;
@@ -57,6 +59,8 @@ namespace Sekai.CustomMusicScoreManager
 		private const float BestResultRight = 28f;
 
 		private const float BestResultGap = 24f;
+
+		private const int SekaiBestMaxListCount = 120;
 
 		private const int NoteSkinTypeCount = 2;
 
@@ -146,6 +150,8 @@ namespace Sekai.CustomMusicScoreManager
 		private TextMeshProUGUI _settingFastLateFlickLabel;
 		private bool _settingFastLateFlickEnabled;
 		private TextMeshProUGUI _settingFullscreenLabel;
+
+		private TextMeshProUGUI _settingLanguageLabel;
 		private bool _settingFullscreenEnabled;
 		private TMP_InputField _titleInput;
 		private TMP_InputField _scoreTitleInput;
@@ -170,6 +176,34 @@ namespace Sekai.CustomMusicScoreManager
 		private IReadOnlyList<CustomMusicScoreManagerItem> _items = Array.Empty<CustomMusicScoreManagerItem>();
 		private CustomMusicScoreManagerItem _selected;
 		private Sprite _jacketSprite;
+		private RectTransform _sekaiBestOverlay;
+		private RectTransform _sekaiBestListContent;
+		private TMP_InputField _sekaiBestSearchInput;
+		private TextMeshProUGUI _sekaiBestStatusText;
+		private TextMeshProUGUI _sekaiBestEmptyText;
+		private TextMeshProUGUI _sekaiBestDetailTitle;
+		private TextMeshProUGUI _sekaiBestDetailMeta;
+		private Button _sekaiBestDifficultyButton;
+		private TextMeshProUGUI _sekaiBestDifficultyLabel;
+		private Button _sekaiBestVocalButton;
+		private TextMeshProUGUI _sekaiBestVocalLabel;
+		private Button _sekaiBestVideoButton;
+		private TextMeshProUGUI _sekaiBestVideoLabel;
+		private Button _sekaiBestFetchButton;
+		private Button _sekaiBestRefreshButton;
+		private readonly List<SekaiBestRowView> _sekaiBestRowViews = new List<SekaiBestRowView>();
+		private SekaiBestCatalog _sekaiBestCatalog;
+		private SekaiBestMusic _sekaiBestSelectedMusic;
+		private IReadOnlyList<SekaiBestDifficulty> _sekaiBestDifficulties = Array.Empty<SekaiBestDifficulty>();
+		private int _sekaiBestDifficultyIndex;
+		private IReadOnlyList<SekaiBestVocal> _sekaiBestVocals = Array.Empty<SekaiBestVocal>();
+		private int _sekaiBestVocalIndex;
+		private bool _sekaiBestHasVideo;
+		private bool _sekaiBestIncludeVideo = true;
+		private bool _sekaiBestLoading;
+		private bool _sekaiBestImporting;
+		private int _sekaiBestVideoCheckGeneration;
+		private CancellationTokenSource _sekaiBestCts;
 
 		protected override void Awake()
 		{
@@ -196,6 +230,7 @@ namespace Sekai.CustomMusicScoreManager
 
 		protected override void OnExited()
 		{
+			CloseSekaiBestDialog();
 			ClearLoadedJacket();
 			base.OnExited();
 		}
@@ -215,16 +250,17 @@ namespace Sekai.CustomMusicScoreManager
 			SetAnchor(title.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(36f, 0f), new Vector2(560f, 0f));
 
 			RectTransform toolbar = CreateRect("Toolbar", topBar);
-			SetAnchor(toolbar, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-36f, 0f), new Vector2(980f, 0f));
+			SetAnchor(toolbar, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-36f, 0f), new Vector2(1180f, 0f));
 			HorizontalLayoutGroup toolbarLayout = toolbar.gameObject.AddComponent<HorizontalLayoutGroup>();
 			toolbarLayout.childAlignment = TextAnchor.MiddleRight;
 			toolbarLayout.childControlWidth = false;
 			toolbarLayout.childControlHeight = false;
 			toolbarLayout.spacing = 14f;
-			CreateButton("SettingsButton", toolbar, "设置", OpenSettings, 150f, 56f);
-			CreateButton("RefreshButton", toolbar, "刷新", RefreshList, 150f, 56f);
-			CreateButton("NewButton", toolbar, "新建", CreateEntry, 132f, 56f);
-			CreateButton("ImportButton", toolbar, "导入", ImportEntry, 150f, 56f);
+			CreateLocalizedButton("SettingsButton", toolbar, "WORD_CMS_SETTINGS", OpenSettings, 150f, 56f);
+			CreateLocalizedButton("RefreshButton", toolbar, "WORD_CMS_REFRESH", RefreshList, 150f, 56f);
+			CreateLocalizedButton("NewButton", toolbar, "WORD_CMS_NEW", CreateEntry, 132f, 56f);
+			CreateLocalizedButton("ImportButton", toolbar, "WORD_CMS_IMPORT", ImportEntry, 150f, 56f);
+			CreateButton("SekaiBestButton", toolbar, "sekai.best", OpenSekaiBestDialog, 170f, 56f);
 
 			RectTransform body = CreateRect("Body", root);
 			SetStretchOffsets(body, 28f, 28f, 28f, 136f);
@@ -234,13 +270,13 @@ namespace Sekai.CustomMusicScoreManager
 
 			RectTransform listHeader = CreateRect("ListHeader", listPanel);
 			SetStretchTop(listHeader, 18f, 20f, 18f, 50f);
-			TextMeshProUGUI listTitle = CreateText("ListTitle", listHeader, "本地谱面", 26, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI listTitle = CreateLocalizedText("ListTitle", listHeader, "WORD_CMS_LOCAL_SCORES", 26, FontStyles.Bold, TextAlignmentOptions.Left);
 			Stretch(listTitle.rectTransform);
 
 			ScrollRect scrollRect = CreateScrollRect("ScoreScroll", listPanel, out _listContent);
 			SetStretchOffsets(scrollRect.GetComponent<RectTransform>(), 16f, 16f, 16f, 88f);
 
-			_emptyText = CreateText("EmptyText", listPanel, "暂无本地谱面", 24, FontStyles.Normal, TextAlignmentOptions.Center);
+			_emptyText = CreateLocalizedText("EmptyText", listPanel, "WORD_CMS_NO_LOCAL_SCORES", 24, FontStyles.Normal, TextAlignmentOptions.Center);
 			SetStretchOffsets(_emptyText.rectTransform, 28f, 100f, 28f, 100f);
 
 			RectTransform detailPanel = CreatePanel("DetailPanel", body, new Color32(28, 34, 42, 255));
@@ -251,7 +287,7 @@ namespace Sekai.CustomMusicScoreManager
 			SetAnchor(_jacketImage.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -28f), new Vector2(200f, 200f));
 			_jacketImage.preserveAspect = true;
 
-			_detailTitle = CreateText("DetailTitle", detailPanel, "请选择谱面", 38, FontStyles.Bold, TextAlignmentOptions.Left);
+			_detailTitle = CreateLocalizedText("DetailTitle", detailPanel, "WORD_CMS_SELECT_SCORE", 38, FontStyles.Bold, TextAlignmentOptions.Left);
 			SetStretchTop(_detailTitle.rectTransform, 252f, 30f, 30f, 54f);
 
 			_detailMeta = CreateText("DetailMeta", detailPanel, string.Empty, 22, FontStyles.Normal, TextAlignmentOptions.Left);
@@ -269,7 +305,7 @@ namespace Sekai.CustomMusicScoreManager
 			bestResultLayout.childControlHeight = true;
 			bestResultLayout.childForceExpandWidth = true;
 			bestResultLayout.childForceExpandHeight = false;
-			TextMeshProUGUI bestResultTitle = CreateText("Title", _bestResultPanel, "最佳成绩", 22, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI bestResultTitle = CreateLocalizedText("Title", _bestResultPanel, "WORD_CMS_BEST_RESULT", 22, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement bestResultTitleLayout = bestResultTitle.gameObject.AddComponent<LayoutElement>();
 			bestResultTitleLayout.minHeight = 30f;
 			bestResultTitleLayout.preferredHeight = 30f;
@@ -303,12 +339,12 @@ namespace Sekai.CustomMusicScoreManager
 			_actionButtonsLayout.childControlHeight = true;
 			_actionButtonsLayout.childForceExpandWidth = true;
 			_actionButtonsLayout.childForceExpandHeight = false;
-			_editButton = CreateButton("EditButton", actionButtons, "编辑", OpenEditor, ActionButtonWidth, ActionButtonHeight);
-			_playButton = CreateButton("PlayButton", actionButtons, "游玩", PlaySelected, ActionButtonWidth, ActionButtonHeight);
-			_autoButton = CreateButton("AutoButton", actionButtons, "自动", AutoPlaySelected, ActionButtonWidth, ActionButtonHeight);
-			_duplicateButton = CreateButton("DuplicateButton", actionButtons, "复制", DuplicateSelected, ActionButtonWidth, ActionButtonHeight);
-			_exportButton = CreateButton("ExportButton", actionButtons, "导出ZIP", ExportSelected, ActionButtonWidth, ActionButtonHeight);
-			_deleteButton = CreateButton("DeleteButton", actionButtons, "删除", DeleteSelected, ActionButtonWidth, ActionButtonHeight, new Color32(110, 49, 57, 255));
+			_editButton = CreateLocalizedButton("EditButton", actionButtons, "WORD_CMS_EDIT", OpenEditor, ActionButtonWidth, ActionButtonHeight);
+			_playButton = CreateLocalizedButton("PlayButton", actionButtons, "WORD_CMS_PLAY", PlaySelected, ActionButtonWidth, ActionButtonHeight);
+			_autoButton = CreateLocalizedButton("AutoButton", actionButtons, "WORD_CMS_AUTO", AutoPlaySelected, ActionButtonWidth, ActionButtonHeight);
+			_duplicateButton = CreateLocalizedButton("DuplicateButton", actionButtons, "WORD_CMS_DUPLICATE", DuplicateSelected, ActionButtonWidth, ActionButtonHeight);
+			_exportButton = CreateLocalizedButton("ExportButton", actionButtons, "WORD_CMS_EXPORT_ZIP", ExportSelected, ActionButtonWidth, ActionButtonHeight);
+			_deleteButton = CreateLocalizedButton("DeleteButton", actionButtons, "WORD_CMS_DELETE", DeleteSelected, ActionButtonWidth, ActionButtonHeight, new Color32(110, 49, 57, 255));
 
 			ScrollRect formScroll = CreateMaskedScrollRect("ManifestFormScroll", detailPanel, out RectTransform form);
 			_manifestFormScroll = formScroll;
@@ -332,23 +368,23 @@ namespace Sekai.CustomMusicScoreManager
 			ContentSizeFitter fieldFitter = _manifestFieldGrid.gameObject.AddComponent<ContentSizeFitter>();
 			fieldFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-			_titleInput = CreateInputField(_manifestFieldGrid, "曲名", "title");
-			_scoreTitleInput = CreateInputField(_manifestFieldGrid, "谱面标题", "scoreTitle");
-			_userInput = CreateInputField(_manifestFieldGrid, "作者", "userName");
-			_audioInput = CreateInputField(_manifestFieldGrid, "音频", "audioFileName", ReplaceSelectedAudio, out _audioSelectButton);
-			_jacketInput = CreateInputField(_manifestFieldGrid, "封面", "jacketFileName", ReplaceSelectedJacket, out _jacketSelectButton);
-			_scoreInput = CreateInputField(_manifestFieldGrid, "谱面", "scoreFileName", ReplaceSelectedScore, out _scoreSelectButton);
-			_videoInput = CreateInputField(_manifestFieldGrid, "2DMV", "videoFileName", ReplaceSelectedVideo, out _videoSelectButton);
-			_fillerInput = CreateInputField(_manifestFieldGrid, "前置空白秒", "fillerSec");
-			_durationInput = CreateInputField(_manifestFieldGrid, "编辑时长秒", "secForMusicScoreMaker");
+			_titleInput = CreateInputField(_manifestFieldGrid, "曲名", "title", "WORD_CMS_FIELD_TITLE");
+			_scoreTitleInput = CreateInputField(_manifestFieldGrid, "谱面标题", "scoreTitle", "WORD_CMS_FIELD_SCORE_TITLE");
+			_userInput = CreateInputField(_manifestFieldGrid, "作者", "userName", "WORD_CMS_FIELD_AUTHOR");
+			_audioInput = CreateInputField(_manifestFieldGrid, "音频", "audioFileName", ReplaceSelectedAudio, out _audioSelectButton, "WORD_CMS_FIELD_AUDIO");
+			_jacketInput = CreateInputField(_manifestFieldGrid, "封面", "jacketFileName", ReplaceSelectedJacket, out _jacketSelectButton, "WORD_CMS_FIELD_JACKET");
+			_scoreInput = CreateInputField(_manifestFieldGrid, "谱面", "scoreFileName", ReplaceSelectedScore, out _scoreSelectButton, "WORD_CMS_FIELD_SCORE");
+			_videoInput = CreateInputField(_manifestFieldGrid, "2DMV", "videoFileName", ReplaceSelectedVideo, out _videoSelectButton, "WORD_CMS_FIELD_VIDEO");
+			_fillerInput = CreateInputField(_manifestFieldGrid, "前置空白秒", "fillerSec", "WORD_CMS_FIELD_FILLER");
+			_durationInput = CreateInputField(_manifestFieldGrid, "编辑时长秒", "secForMusicScoreMaker", "WORD_CMS_FIELD_DURATION");
 			_difficultyButton = CreateDifficultySelector(_manifestFieldGrid);
-			_levelInput = CreateInputField(_manifestFieldGrid, "等级", "playLevel");
-			_composerInput = CreateInputField(_manifestFieldGrid, "作曲", "composer");
-			_lyricistInput = CreateInputField(_manifestFieldGrid, "作词", "lyricist");
-			_arrangerInput = CreateInputField(_manifestFieldGrid, "编曲", "arranger");
-			_singerInput = CreateInputField(_manifestFieldGrid, "歌手", "singer");
-			_collaborationLabelInput = CreateInputField(_manifestFieldGrid, "联动标签", "collaborationLabel");
-			_descriptionInput = CreateInputField(_manifestFieldGrid, "描述", "description");
+			_levelInput = CreateInputField(_manifestFieldGrid, "等级", "playLevel", "WORD_CMS_FIELD_LEVEL");
+			_composerInput = CreateInputField(_manifestFieldGrid, "作曲", "composer", "WORD_CMS_FIELD_COMPOSER");
+			_lyricistInput = CreateInputField(_manifestFieldGrid, "作词", "lyricist", "WORD_CMS_FIELD_LYRICIST");
+			_arrangerInput = CreateInputField(_manifestFieldGrid, "编曲", "arranger", "WORD_CMS_FIELD_ARRANGER");
+			_singerInput = CreateInputField(_manifestFieldGrid, "歌手", "singer", "WORD_CMS_FIELD_SINGER");
+			_collaborationLabelInput = CreateInputField(_manifestFieldGrid, "联动标签", "collaborationLabel", "WORD_CMS_FIELD_COLLABORATION");
+			_descriptionInput = CreateInputField(_manifestFieldGrid, "描述", "description", "WORD_CMS_FIELD_DESCRIPTION");
 			RectTransform saveRow = CreateRect("SaveManifestRow", detailPanel);
 			SetStretchBottom(saveRow, 28f, 28f, 28f, 64f);
 			HorizontalLayoutGroup saveRowGroup = saveRow.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -357,7 +393,7 @@ namespace Sekai.CustomMusicScoreManager
 			saveRowGroup.childForceExpandWidth = false;
 			saveRowGroup.childForceExpandHeight = false;
 			saveRowGroup.childAlignment = TextAnchor.MiddleLeft;
-			_saveManifestButton = CreateButton("SaveManifestButton", saveRow, "保存配置", SaveSelectedManifest, 230f, 58f);
+			_saveManifestButton = CreateLocalizedButton("SaveManifestButton", saveRow, "WORD_CMS_SAVE_MANIFEST", SaveSelectedManifest, 230f, 58f);
 			_statusText = CreateText("StatusText", saveRow, string.Empty, 21, FontStyles.Normal, TextAlignmentOptions.Right);
 			_statusText.raycastTarget = false;
 			LayoutElement statusLayout = _statusText.gameObject.AddComponent<LayoutElement>();
@@ -386,7 +422,7 @@ namespace Sekai.CustomMusicScoreManager
 			dialogLayout.childForceExpandWidth = true;
 			dialogLayout.childForceExpandHeight = false;
 
-			TextMeshProUGUI title = CreateText("Title", dialog, "设置", 36, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateLocalizedText("Title", dialog, "WORD_CMS_SETTINGS_TITLE", 36, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
 			titleLayout.preferredHeight = 46f;
 
@@ -407,13 +443,13 @@ namespace Sekai.CustomMusicScoreManager
 			ContentSizeFitter settingsFitter = settingsContent.gameObject.AddComponent<ContentSizeFitter>();
 			settingsFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-			_settingLiveBgmInput = CreateInputField(settingsContent, "音乐音量", "0.0 - 1.0");
-			_settingLiveSeInput = CreateInputField(settingsContent, "音效音量", "0.0 - 1.0");
-			_settingNoteSpeedInput = CreateInputField(settingsContent, "音符流速", "1.0 - 12.0");
-			_settingTimingAdjustInput = CreateInputField(settingsContent, "判定偏移", "-20.0 - 20.0");
-			_settingNoteShowRateInput = CreateInputField(settingsContent, "上隐挡板", "0 - 100");
-			_settingNoteLineAlphaInput = CreateInputField(settingsContent, "长条线不透明度", "10 - 100");
-			_settingGuideLineAlphaInput = CreateInputField(settingsContent, "Guide线不透明度", "10 - 100");
+			_settingLiveBgmInput = CreateInputField(settingsContent, "音乐音量", "0.0 - 1.0", "WORD_CMS_SETTING_MUSIC_VOLUME");
+			_settingLiveSeInput = CreateInputField(settingsContent, "音效音量", "0.0 - 1.0", "WORD_CMS_SETTING_SE_VOLUME");
+			_settingNoteSpeedInput = CreateInputField(settingsContent, "音符流速", "1.0 - 12.0", "WORD_CMS_SETTING_NOTE_SPEED");
+			_settingTimingAdjustInput = CreateInputField(settingsContent, "判定偏移", "-20.0 - 20.0", "WORD_CMS_SETTING_TIMING_OFFSET");
+			_settingNoteShowRateInput = CreateInputField(settingsContent, "上隐挡板", "0 - 100", "WORD_CMS_SETTING_NOTE_HIDE_RATE");
+			_settingNoteLineAlphaInput = CreateInputField(settingsContent, "长条线不透明度", "10 - 100", "WORD_CMS_SETTING_NOTE_ALPHA");
+			_settingGuideLineAlphaInput = CreateInputField(settingsContent, "Guide线不透明度", "10 - 100", "WORD_CMS_SETTING_GUIDE_ALPHA");
 			CreateSettingNoteSkinSelector(settingsContent);
 			CreateSettingNoteSeSelector(settingsContent);
 			CreateSettingNoteEffectSelector(settingsContent);
@@ -422,6 +458,7 @@ namespace Sekai.CustomMusicScoreManager
 			CreateSettingLiveBackgroundModeSelector(settingsContent);
 			CreateSettingFastLateFlickSelector(settingsContent);
 			CreateSettingFullscreenSelector(settingsContent);
+			CreateSettingLanguageSelector(settingsContent);
 
 			RectTransform buttonRow = CreateRect("ButtonRow", dialog);
 			LayoutElement buttonRowLayout = buttonRow.gameObject.AddComponent<LayoutElement>();
@@ -435,8 +472,8 @@ namespace Sekai.CustomMusicScoreManager
 			buttonRowGroup.childForceExpandWidth = false;
 			buttonRowGroup.childForceExpandHeight = false;
 
-			CreateButton("CancelButton", buttonRow, "取消", CloseSettings, 150f, 52f);
-			CreateButton("SaveButton", buttonRow, "保存", SaveSettings, 150f, 52f);
+			CreateLocalizedButton("CancelButton", buttonRow, "WORD_CMS_CANCEL", CloseSettings, 150f, 52f);
+			CreateLocalizedButton("SaveButton", buttonRow, "WORD_CMS_SAVE", SaveSettings, 150f, 52f);
 		}
 
 		private void OpenSettings()
@@ -542,7 +579,7 @@ namespace Sekai.CustomMusicScoreManager
 			SetSettingFastLateFlick(liveSettingData.IsFastLateFlick);
 			SetSettingFullscreen(localSettings.FullscreenEnabled ?? Screen.fullScreen);
 			CloseSettings();
-			SetStatus("设置已保存。");
+			SetStatus(L("WORD_CMS_SETTINGS_SAVED"));
 		}
 
 		private static float ParseClampedSetting(string text, float min, float max, float fallback)
@@ -574,7 +611,7 @@ namespace Sekai.CustomMusicScoreManager
 			rowGroup.childForceExpandWidth = false;
 			rowGroup.childForceExpandHeight = false;
 
-			TextMeshProUGUI title = CreateText("Label", row, "Note皮肤", 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_NOTE_SKIN", 24, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
 			titleLayout.preferredWidth = 180f;
 			titleLayout.minWidth = 180f;
@@ -615,7 +652,7 @@ namespace Sekai.CustomMusicScoreManager
 			rowGroup.childForceExpandWidth = false;
 			rowGroup.childForceExpandHeight = false;
 
-			TextMeshProUGUI title = CreateText("Label", row, "Note音效", 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_NOTE_SE", 24, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
 			titleLayout.preferredWidth = 180f;
 			titleLayout.minWidth = 180f;
@@ -656,7 +693,7 @@ namespace Sekai.CustomMusicScoreManager
 			rowGroup.childForceExpandWidth = false;
 			rowGroup.childForceExpandHeight = false;
 
-			TextMeshProUGUI title = CreateText("Label", row, "击打特效", 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_NOTE_EFFECT", 24, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
 			titleLayout.preferredWidth = 180f;
 			titleLayout.minWidth = 180f;
@@ -697,7 +734,7 @@ namespace Sekai.CustomMusicScoreManager
 			rowGroup.childForceExpandWidth = false;
 			rowGroup.childForceExpandHeight = false;
 
-			TextMeshProUGUI title = CreateText("Label", row, "多押提示线", 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_MULTI_LINE", 24, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
 			titleLayout.preferredWidth = 180f;
 			titleLayout.minWidth = 180f;
@@ -719,7 +756,7 @@ namespace Sekai.CustomMusicScoreManager
 			_settingSimultaneousLineEnabled = enabled;
 			if (_settingSimultaneousLineLabel != null)
 			{
-				_settingSimultaneousLineLabel.text = enabled ? "开启" : "关闭";
+				_settingSimultaneousLineLabel.text = enabled ? L("WORD_CMS_ON") : L("WORD_CMS_OFF");
 			}
 		}
 
@@ -738,7 +775,7 @@ namespace Sekai.CustomMusicScoreManager
 			rowGroup.childForceExpandWidth = false;
 			rowGroup.childForceExpandHeight = false;
 
-			TextMeshProUGUI title = CreateText("Label", row, "MusicInfo显示", 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_MUSIC_INFO", 24, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
 			titleLayout.preferredWidth = 180f;
 			titleLayout.minWidth = 180f;
@@ -766,8 +803,8 @@ namespace Sekai.CustomMusicScoreManager
 			if (_settingMusicInfoDisplayModeLabel != null)
 			{
 				_settingMusicInfoDisplayModeLabel.text = _settingMusicInfoDisplayMode == LiveSettingData.MusicInfoDisplayModeCustomScore
-					? "自制谱模式"
-					: "正常模式";
+					? L("WORD_CMS_MODE_CUSTOM_SCORE")
+					: L("WORD_CMS_MODE_NORMAL");
 			}
 		}
 
@@ -786,7 +823,7 @@ namespace Sekai.CustomMusicScoreManager
 			rowGroup.childForceExpandWidth = false;
 			rowGroup.childForceExpandHeight = false;
 
-			TextMeshProUGUI title = CreateText("Label", row, "Live背景", 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_LIVE_BACKGROUND", 24, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
 			titleLayout.preferredWidth = 180f;
 			titleLayout.minWidth = 180f;
@@ -815,7 +852,7 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				_settingLiveBackgroundModeLabel.text = _settingLiveBackgroundMode == LiveSettingData.CustomMusicScoreBackgroundMode2DMV
 					? "2DMV"
-					: "封面";
+					: L("WORD_CMS_COVER");
 			}
 		}
 
@@ -834,7 +871,7 @@ namespace Sekai.CustomMusicScoreManager
 			rowGroup.childForceExpandWidth = false;
 			rowGroup.childForceExpandHeight = false;
 
-			TextMeshProUGUI title = CreateText("Label", row, "判定偏差显示", 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_JUDGE_DISPLAY", 24, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
 			titleLayout.preferredWidth = 180f;
 			titleLayout.minWidth = 180f;
@@ -856,7 +893,7 @@ namespace Sekai.CustomMusicScoreManager
 			_settingFastLateFlickEnabled = enabled;
 			if (_settingFastLateFlickLabel != null)
 			{
-				_settingFastLateFlickLabel.text = enabled ? "开启" : "关闭";
+				_settingFastLateFlickLabel.text = enabled ? L("WORD_CMS_ON") : L("WORD_CMS_OFF");
 			}
 		}
 
@@ -876,7 +913,7 @@ namespace Sekai.CustomMusicScoreManager
 			rowGroup.childForceExpandWidth = false;
 			rowGroup.childForceExpandHeight = false;
 
-			TextMeshProUGUI title = CreateText("Label", row, "桌面全屏", 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_FULLSCREEN", 24, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
 			titleLayout.preferredWidth = 180f;
 			titleLayout.minWidth = 180f;
@@ -898,7 +935,57 @@ namespace Sekai.CustomMusicScoreManager
 			_settingFullscreenEnabled = enabled;
 			if (_settingFullscreenLabel != null)
 			{
-				_settingFullscreenLabel.text = enabled ? "开启" : "关闭";
+				_settingFullscreenLabel.text = enabled ? L("WORD_CMS_ON") : L("WORD_CMS_OFF");
+			}
+		}
+
+		private void CreateSettingLanguageSelector(Transform parent)
+		{
+			RectTransform row = CreateRect("LanguageSelector", parent);
+			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
+			rowLayout.preferredHeight = 58f;
+			rowLayout.minHeight = 58f;
+
+			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+			rowGroup.spacing = 16f;
+			rowGroup.childAlignment = TextAnchor.MiddleLeft;
+			rowGroup.childControlWidth = true;
+			rowGroup.childControlHeight = true;
+			rowGroup.childForceExpandWidth = false;
+			rowGroup.childForceExpandHeight = false;
+
+			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_LANGUAGE", 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
+			titleLayout.preferredWidth = 180f;
+			titleLayout.minWidth = 180f;
+			titleLayout.preferredHeight = 58f;
+			titleLayout.minHeight = 58f;
+
+			Button button = CreateButton("Button", row, LanguageUtility.GetNativeName(WordingManager.CurrentLanguage), CycleSettingLanguage, 220f, 54f);
+			_settingLanguageLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+		}
+
+		private void CycleSettingLanguage()
+		{
+			Language[] languages = LanguageUtility.SupportedLanguages;
+			int currentIndex = Array.IndexOf(languages, WordingManager.CurrentLanguage);
+			Language nextLanguage = languages[(currentIndex + 1 + languages.Length) % languages.Length];
+			WordingManager.SetLanguage(nextLanguage);
+			SetSettingLanguageLabel();
+			SetSettingSimultaneousLine(_settingSimultaneousLineEnabled);
+			SetSettingFastLateFlick(_settingFastLateFlickEnabled);
+			SetSettingFullscreen(_settingFullscreenEnabled);
+			SetSettingMusicInfoDisplayMode(_settingMusicInfoDisplayMode);
+			SetSettingLiveBackgroundMode(_settingLiveBackgroundMode);
+			RefreshList();
+			SetStatus(L("WORD_CMS_SETTINGS_SAVED"));
+		}
+
+		private void SetSettingLanguageLabel()
+		{
+			if (_settingLanguageLabel != null)
+			{
+				_settingLanguageLabel.text = LanguageUtility.GetNativeName(WordingManager.CurrentLanguage);
 			}
 		}
 
@@ -1098,7 +1185,7 @@ namespace Sekai.CustomMusicScoreManager
 				}
 			}
 			UpdateSelection(selected ?? (_items.Count > 0 ? _items[0] : null));
-			SetStatus("已加载 " + _items.Count.ToString(CultureInfo.InvariantCulture) + " 个谱面。");
+			SetStatus(string.Format(CultureInfo.InvariantCulture, L("WORD_CMS_STATUS_LOADED_FORMAT"), _items.Count));
 		}
 
 		private RowView CreateRow(RectTransform parent, CustomMusicScoreManagerItem item)
@@ -1163,7 +1250,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			if (!hasSelection)
 			{
-				_detailTitle.text = "请选择谱面";
+				_detailTitle.text = L("WORD_CMS_SELECT_SCORE");
 				_detailMeta.text = string.Empty;
 				_detailStatus.text = string.Empty;
 				SetBestResultText(null);
@@ -1176,7 +1263,7 @@ namespace Sekai.CustomMusicScoreManager
 			_detailTitle.text = manifest.scoreTitle;
 			_detailMeta.text = string.Format(
 				CultureInfo.InvariantCulture,
-				"曲名：{0}\nID：{1}\n路径：{2}\n更新：{3:yyyy-MM-dd HH:mm}",
+				L("WORD_CMS_DETAIL_META"),
 				manifest.title,
 				manifest.id,
 				item.Entry.RootDirectory,
@@ -1208,7 +1295,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			if (record == null)
 			{
-				_bestResultLeftText.text = _selected == null ? string.Empty : "暂无游玩记录";
+				_bestResultLeftText.text = _selected == null ? string.Empty : L("WORD_CMS_NO_PLAY_RECORD");
 				_bestResultRightText.text = string.Empty;
 				return;
 			}
@@ -1239,7 +1326,7 @@ namespace Sekai.CustomMusicScoreManager
 				File.Exists(entry.AudioPath),
 				File.Exists(entry.JacketPath));
 			RefreshList();
-			SetStatus("已创建谱面。");
+			SetStatus(L("WORD_CMS_STATUS_CREATED"));
 		}
 
 		private void OpenEditor()
@@ -1252,7 +1339,7 @@ namespace Sekai.CustomMusicScoreManager
 			CustomMusicScoreEntry entry = CustomMusicScoreStorage.LoadEntry(_selected.Entry.RootDirectory);
 			if (entry == null)
 			{
-				SetStatus("无法加载谱面。");
+				SetStatus(L("WORD_CMS_STATUS_LOAD_FAILED"));
 				RefreshList();
 				return;
 			}
@@ -1294,46 +1381,46 @@ namespace Sekai.CustomMusicScoreManager
 			entry ??= CustomMusicScoreStorage.LoadEntry(_selected.Entry.RootDirectory);
 			if (entry == null)
 			{
-				SetStatus("无法加载谱面。");
+				SetStatus(L("WORD_CMS_STATUS_LOAD_FAILED"));
 				RefreshList();
 				return;
 			}
 
 			if (!File.Exists(entry.ScorePath))
 			{
-				SetStatus("找不到谱面文件。");
+				SetStatus(L("WORD_CMS_STATUS_SCORE_NOT_FOUND"));
 				return;
 			}
 			if (!File.Exists(entry.AudioPath))
 			{
-				SetStatus("找不到音频文件。");
+				SetStatus(L("WORD_CMS_STATUS_AUDIO_NOT_FOUND"));
 				return;
 			}
 
 			MusicScoreMakerData scoreData = entry.LoadScore();
 			if (scoreData == null)
 			{
-				SetStatus("无法加载谱面文件。");
+				SetStatus(L("WORD_CMS_STATUS_SCORE_LOAD_FAILED"));
 				return;
 			}
 			if (!HasPlayableNotes(scoreData))
 			{
-				SetStatus("没有可游玩的音符。");
+				SetStatus(L("WORD_CMS_STATUS_NO_NOTES"));
 				return;
 			}
 
-			SetStatus("正在加载音频...");
+			SetStatus(L("WORD_CMS_STATUS_AUDIO_LOADING"));
 			bool audioReady = await entry.RegisterAudioAsync(this.GetCancellationTokenOnDestroy());
 			if (!audioReady)
 			{
-				SetStatus("无法加载音频文件。");
+				SetStatus(L("WORD_CMS_STATUS_AUDIO_LOAD_FAILED"));
 				return;
 			}
 
 			FreeLiveBootData bootData = CreateDirectPlayBootData(entry, scoreData, isAuto);
 			if (bootData == null)
 			{
-				SetStatus("无法创建游玩启动数据。");
+				SetStatus(L("WORD_CMS_STATUS_BOOT_FAILED"));
 				return;
 			}
 
@@ -1341,7 +1428,7 @@ namespace Sekai.CustomMusicScoreManager
 			Sekai.Core.EntryPoint.PlayMode = Sekai.Core.PlayMode.SoloLive;
 			LiveTransitioner.SafeForceFinish(null);
 			ScreenManager.Instance?.PushUIScreen(MenuScreenType.LiveLoading, false);
-			SetStatus(isAuto ? "正在开始自动游玩..." : "正在开始游玩...");
+			SetStatus(isAuto ? L("WORD_CMS_STATUS_AUTO_STARTING") : L("WORD_CMS_STATUS_PLAY_STARTING"));
 		}
 
 		private static bool HasPlayableNotes(MusicScoreMakerData data)
@@ -1475,7 +1562,7 @@ namespace Sekai.CustomMusicScoreManager
 			CustomMusicScoreEntry entry = CustomMusicScoreManagerService.DuplicateEntry(_selected.Entry);
 			_selected = entry == null ? null : new CustomMusicScoreManagerItem(entry, DateTime.Now, true, File.Exists(entry.ScorePath), File.Exists(entry.AudioPath), File.Exists(entry.JacketPath));
 			RefreshList();
-			SetStatus("已复制谱面。");
+			SetStatus(L("WORD_CMS_STATUS_DUPLICATED"));
 		}
 
 		private void DeleteSelected()
@@ -1499,7 +1586,7 @@ namespace Sekai.CustomMusicScoreManager
 				true);
 			if (dialog != null)
 			{
-				dialog.SetMessageBodyText("确定要删除谱面吗？\n\n" + title + "\n\n这个操作无法撤销。");
+				dialog.SetMessageBodyText(string.Format(L("WORD_CMS_DELETE_CONFIRM"), title));
 				return;
 			}
 
@@ -1520,7 +1607,7 @@ namespace Sekai.CustomMusicScoreManager
 				_selected = null;
 			}
 			RefreshList();
-			SetStatus("已删除 " + title + "。");
+			SetStatus(string.Format(L("WORD_CMS_STATUS_DELETED_FORMAT"), title));
 		}
 
 		private void ExportSelected()
@@ -1532,19 +1619,19 @@ namespace Sekai.CustomMusicScoreManager
 
 #if UNITY_EDITOR || UNITY_STANDALONE
 			string defaultName = _selected.Entry.Manifest.scoreTitle + "_" + _selected.Entry.Manifest.id;
-			string destination = SaveStandaloneFile("导出自制谱", CustomMusicScoreStorage.RootDirectory, defaultName, "zip");
+			string destination = SaveStandaloneFile(L("WORD_CMS_DIALOG_EXPORT_SCORE"), CustomMusicScoreStorage.RootDirectory, defaultName, "zip");
 			if (string.IsNullOrEmpty(destination))
 			{
 				return;
 			}
 
 			string path = CustomMusicScoreManagerService.ExportZip(_selected.Entry, destination);
-			SetStatus(string.IsNullOrEmpty(path) ? "导出失败。" : "已导出：" + path);
+			SetStatus(string.IsNullOrEmpty(path) ? L("WORD_CMS_STATUS_EXPORT_FAILED") : string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path));
 #elif UNITY_ANDROID || UNITY_IOS
 			ExportSelectedNative();
 #else
 			string path = CustomMusicScoreManagerService.ExportZip(_selected.Entry);
-			SetStatus(string.IsNullOrEmpty(path) ? "导出失败。" : "已导出：" + path);
+			SetStatus(string.IsNullOrEmpty(path) ? L("WORD_CMS_STATUS_EXPORT_FAILED") : string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path));
 #endif
 		}
 
@@ -1553,16 +1640,16 @@ namespace Sekai.CustomMusicScoreManager
 #if UNITY_EDITOR || UNITY_STANDALONE
 			CustomMusicScoreEntry entry = null;
 			string path = PickStandaloneFile(
-				"导入自制谱ZIP",
+				L("WORD_CMS_DIALOG_IMPORT_SCORE_ZIP"),
 				string.Empty,
-				new ExtensionFilter("自制谱ZIP", "zip"));
+				new ExtensionFilter(L("WORD_CMS_FILTER_SCORE_ZIP"), "zip"));
 			if (!string.IsNullOrEmpty(path))
 			{
 				entry = CustomMusicScoreManagerService.ImportZip(path);
 			}
 			else
 			{
-				string folder = PickStandaloneFolder("导入自制谱文件夹", string.Empty);
+				string folder = PickStandaloneFolder(L("WORD_CMS_DIALOG_IMPORT_SCORE_FOLDER"), string.Empty);
 				if (!string.IsNullOrEmpty(folder))
 				{
 					entry = CustomMusicScoreManagerService.ImportFolder(folder);
@@ -1571,13 +1658,13 @@ namespace Sekai.CustomMusicScoreManager
 			ApplyImportedEntry(entry);
 #elif UNITY_ANDROID || UNITY_IOS
 			PickNativeFile(
-				"导入自制谱ZIP",
-				"导入已取消或失败。",
+				L("WORD_CMS_DIALOG_IMPORT_SCORE_ZIP"),
+				L("WORD_CMS_STATUS_IMPORT_CANCELLED"),
 				path => ApplyImportedEntry(CustomMusicScoreManagerService.ImportZip(path)),
 				"zip");
 			return;
 #else
-			SetStatus("当前平台暂不支持运行时导入，请手动复制谱面。");
+			SetStatus(L("WORD_CMS_STATUS_RUNTIME_IMPORT_UNSUPPORTED"));
 			return;
 #endif
         }
@@ -1588,11 +1675,11 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				_selected = new CustomMusicScoreManagerItem(entry, DateTime.Now, true, File.Exists(entry.ScorePath), File.Exists(entry.AudioPath), File.Exists(entry.JacketPath));
 				RefreshList();
-				SetStatus("已导入谱面。");
+				SetStatus(L("WORD_CMS_STATUS_IMPORTED"));
 			}
 			else
 			{
-				SetStatus("导入已取消或失败。");
+				SetStatus(L("WORD_CMS_STATUS_IMPORT_CANCELLED"));
 			}
 		}
 
@@ -1605,26 +1692,26 @@ namespace Sekai.CustomMusicScoreManager
 
 #if UNITY_EDITOR || UNITY_STANDALONE
 			string path = PickStandaloneFile(
-				"导入音频文件",
+				L("WORD_CMS_DIALOG_IMPORT_AUDIO"),
 				string.Empty,
-				new ExtensionFilter("音频文件", "ogg", "mp3", "wav"));
+				new ExtensionFilter(L("WORD_CMS_FILTER_AUDIO"), "ogg", "mp3", "wav"));
 			if (string.IsNullOrEmpty(path))
 			{
-				SetStatus("已取消导入音频。");
+				SetStatus(L("WORD_CMS_STATUS_AUDIO_IMPORT_CANCELLED"));
 				return;
 			}
 
-			ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceAudioFile, "已导入音频");
+			ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceAudioFile, L("WORD_CMS_STATUS_AUDIO_IMPORTED"));
 #elif UNITY_ANDROID || UNITY_IOS
 			PickNativeFile(
-				"导入音频文件",
-				"已取消导入音频。",
-				path => ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceAudioFile, "已导入音频"),
+				L("WORD_CMS_DIALOG_IMPORT_AUDIO"),
+				L("WORD_CMS_STATUS_AUDIO_IMPORT_CANCELLED"),
+				path => ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceAudioFile, L("WORD_CMS_STATUS_AUDIO_IMPORTED")),
 				"ogg",
 				"mp3",
 				"wav");
 #else
-			SetStatus("当前平台暂不支持导入音频文件，请手动复制。");
+			SetStatus(L("WORD_CMS_STATUS_AUDIO_IMPORT_UNSUPPORTED"));
 #endif
 		}
 
@@ -1637,26 +1724,26 @@ namespace Sekai.CustomMusicScoreManager
 
 #if UNITY_EDITOR || UNITY_STANDALONE
 			string path = PickStandaloneFile(
-				"导入封面文件",
+				L("WORD_CMS_DIALOG_IMPORT_JACKET"),
 				string.Empty,
-				new ExtensionFilter("图片文件", "png", "jpg", "jpeg"));
+				new ExtensionFilter(L("WORD_CMS_FILTER_IMAGE"), "png", "jpg", "jpeg"));
 			if (string.IsNullOrEmpty(path))
 			{
-				SetStatus("已取消导入封面。");
+				SetStatus(L("WORD_CMS_STATUS_JACKET_IMPORT_CANCELLED"));
 				return;
 			}
 
-			ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceJacketFile, "已导入封面");
+			ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceJacketFile, L("WORD_CMS_STATUS_JACKET_IMPORTED"));
 #elif UNITY_ANDROID || UNITY_IOS
 			PickNativeFile(
-				"导入封面文件",
-				"已取消导入封面。",
-				path => ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceJacketFile, "已导入封面"),
+				L("WORD_CMS_DIALOG_IMPORT_JACKET"),
+				L("WORD_CMS_STATUS_JACKET_IMPORT_CANCELLED"),
+				path => ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceJacketFile, L("WORD_CMS_STATUS_JACKET_IMPORTED")),
 				"png",
 				"jpg",
 				"jpeg");
 #else
-			SetStatus("当前平台暂不支持导入封面文件，请手动复制。");
+			SetStatus(L("WORD_CMS_STATUS_JACKET_IMPORT_UNSUPPORTED"));
 #endif
 		}
 
@@ -1669,26 +1756,26 @@ namespace Sekai.CustomMusicScoreManager
 
 #if UNITY_EDITOR || UNITY_STANDALONE
 			string path = PickStandaloneFile(
-				"导入谱面文件",
+				L("WORD_CMS_DIALOG_IMPORT_SCORE_FILE"),
 				string.Empty,
-				new ExtensionFilter("谱面文件", "json", "txt", "sus"));
+				new ExtensionFilter(L("WORD_CMS_FILTER_SCORE_FILE"), "json", "txt", "sus"));
 			if (string.IsNullOrEmpty(path))
 			{
-				SetStatus("已取消导入谱面。");
+				SetStatus(L("WORD_CMS_STATUS_SCORE_IMPORT_CANCELLED"));
 				return;
 			}
 
-			ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceScoreFile, "已导入谱面");
+			ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceScoreFile, L("WORD_CMS_STATUS_SCORE_IMPORTED"));
 #elif UNITY_ANDROID || UNITY_IOS
 			PickNativeFile(
-				"导入谱面文件",
-				"已取消导入谱面。",
-				path => ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceScoreFile, "已导入谱面"),
+				L("WORD_CMS_DIALOG_IMPORT_SCORE_FILE"),
+				L("WORD_CMS_STATUS_SCORE_IMPORT_CANCELLED"),
+				path => ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceScoreFile, L("WORD_CMS_STATUS_SCORE_IMPORTED")),
 				"json",
 				"txt",
 				"sus");
 #else
-			SetStatus("当前平台暂不支持导入谱面文件，请手动复制。");
+			SetStatus(L("WORD_CMS_STATUS_SCORE_IMPORT_UNSUPPORTED"));
 #endif
 		}
 
@@ -1701,24 +1788,24 @@ namespace Sekai.CustomMusicScoreManager
 
 #if UNITY_EDITOR || UNITY_STANDALONE
 			string path = PickStandaloneFile(
-				"导入2DMV视频",
+				L("WORD_CMS_DIALOG_IMPORT_VIDEO"),
 				string.Empty,
-				new ExtensionFilter("MP4视频", "mp4"));
+				new ExtensionFilter(L("WORD_CMS_FILTER_VIDEO"), "mp4"));
 			if (string.IsNullOrEmpty(path))
 			{
-				SetStatus("已取消导入2DMV。");
+				SetStatus(L("WORD_CMS_STATUS_VIDEO_IMPORT_CANCELLED"));
 				return;
 			}
 
-			ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceVideoFile, "已导入2DMV");
+			ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceVideoFile, L("WORD_CMS_STATUS_VIDEO_IMPORTED"));
 #elif UNITY_ANDROID || UNITY_IOS
 			PickNativeFile(
-				"导入2DMV视频",
-				"已取消导入2DMV。",
-				path => ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceVideoFile, "已导入2DMV"),
+				L("WORD_CMS_DIALOG_IMPORT_VIDEO"),
+				L("WORD_CMS_STATUS_VIDEO_IMPORT_CANCELLED"),
+				path => ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceVideoFile, L("WORD_CMS_STATUS_VIDEO_IMPORTED")),
 				"mp4");
 #else
-			SetStatus("当前平台暂不支持导入2DMV视频，请手动复制。");
+			SetStatus(L("WORD_CMS_STATUS_VIDEO_IMPORT_UNSUPPORTED"));
 #endif
 		}
 
@@ -1746,24 +1833,24 @@ namespace Sekai.CustomMusicScoreManager
 		{
 			if (NativeFilePicker.IsFilePickerBusy())
 			{
-				SetStatus("文件选择器已经打开。");
+				SetStatus(L("WORD_CMS_STATUS_PICKER_BUSY"));
 				return;
 			}
 
 			string path = CustomMusicScoreManagerService.ExportZip(_selected.Entry);
 			if (string.IsNullOrEmpty(path))
 			{
-				SetStatus("导出失败。");
+				SetStatus(L("WORD_CMS_STATUS_EXPORT_FAILED"));
 				return;
 			}
 
 			if (!NativeFilePicker.CanExportFiles())
 			{
-				SetStatus("当前平台不支持文件导出，已导出到：" + path);
+				SetStatus(string.Format(L("WORD_CMS_STATUS_EXPORT_UNSUPPORTED_FORMAT"), path));
 				return;
 			}
 
-			SetStatus("请选择导出位置...");
+			SetStatus(L("WORD_CMS_STATUS_SELECT_EXPORT_LOCATION"));
 			NativeFilePicker.ExportFile(path, success =>
 			{
 				if (this == null)
@@ -1771,7 +1858,7 @@ namespace Sekai.CustomMusicScoreManager
 					return;
 				}
 
-				SetStatus(success ? "已导出：" + path : "导出已取消或失败。");
+				SetStatus(success ? string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path) : L("WORD_CMS_STATUS_EXPORT_CANCELLED"));
 			});
 		}
 
@@ -1779,7 +1866,7 @@ namespace Sekai.CustomMusicScoreManager
 		{
 			if (NativeFilePicker.IsFilePickerBusy())
 			{
-				SetStatus("文件选择器已经打开。");
+				SetStatus(L("WORD_CMS_STATUS_PICKER_BUSY"));
 				return;
 			}
 
@@ -1869,7 +1956,7 @@ namespace Sekai.CustomMusicScoreManager
 				CustomMusicScoreEntry entry = replaceFile(_selected.Entry, sourcePath);
 				if (entry == null)
 				{
-					SetStatus("导入失败。");
+					SetStatus(L("WORD_CMS_STATUS_IMPORT_FAILED"));
 					return;
 				}
 
@@ -1881,7 +1968,7 @@ namespace Sekai.CustomMusicScoreManager
 					File.Exists(entry.AudioPath),
 					File.Exists(entry.JacketPath));
 				RefreshList();
-				SetStatus(successStatus + ": " + Path.GetFileName(sourcePath));
+				SetStatus(string.Format(L("WORD_CMS_STATUS_REPLACED_FORMAT"), successStatus, Path.GetFileName(sourcePath)));
 			}
 			catch (Exception ex)
 			{
@@ -1892,7 +1979,7 @@ namespace Sekai.CustomMusicScoreManager
 		private void SaveSelectedManifest()
 		{
 			CustomMusicScoreEntry savedEntry = SaveSelectedManifestFromForm(refreshList: true);
-			SetStatus(savedEntry != null ? "配置已保存。" : "保存配置失败。");
+			SetStatus(savedEntry != null ? L("WORD_CMS_STATUS_MANIFEST_SAVED") : L("WORD_CMS_STATUS_MANIFEST_SAVE_FAILED"));
 		}
 
 		private CustomMusicScoreEntry SaveSelectedManifestFromForm(bool refreshList)
@@ -2080,10 +2167,687 @@ namespace Sekai.CustomMusicScoreManager
 			}
 		}
 
-		private static TMP_InputField CreateInputField(Transform parent, string label, string placeholder)
+		private void OpenSekaiBestDialog()
+		{
+			EnsureSekaiBestOverlay();
+			if (_sekaiBestOverlay == null)
+			{
+				SetStatus(L("WORD_CMS_STATUS_SEKAI_BEST_OPEN_FAILED"));
+				return;
+			}
+
+			_sekaiBestOverlay.gameObject.SetActive(true);
+			_sekaiBestOverlay.SetAsLastSibling();
+			_sekaiBestCts?.Cancel();
+			_sekaiBestCts?.Dispose();
+			_sekaiBestCts = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
+			if (_sekaiBestCatalog == null)
+			{
+				LoadSekaiBestCatalogAsync(false, _sekaiBestCts.Token).Forget();
+			}
+			else
+			{
+				RefreshSekaiBestSongList();
+				SetSekaiBestStatus(string.Format(L("WORD_CMS_SEKAI_BEST_STATUS_COUNT_SEARCH_FORMAT"), _sekaiBestCatalog.Musics.Count(x => x != null && (x.isAvailableForMusicScoreMaker || x.secForMusicScoreMaker > 0))));
+			}
+			UpdateSekaiBestButtons();
+		}
+
+		private void CloseSekaiBestDialog()
+		{
+			_sekaiBestVideoCheckGeneration++;
+			_sekaiBestCts?.Cancel();
+			_sekaiBestCts?.Dispose();
+			_sekaiBestCts = null;
+			if (_sekaiBestOverlay != null)
+			{
+				_sekaiBestOverlay.gameObject.SetActive(false);
+			}
+		}
+
+		private void EnsureSekaiBestOverlay()
+		{
+			if (_sekaiBestOverlay != null)
+			{
+				return;
+			}
+
+			RectTransform root = GetComponent<RectTransform>();
+			if (root == null)
+			{
+				return;
+			}
+
+			RectTransform overlay = CreatePanel("SekaiBestOverlay", root, new Color32(0, 0, 0, 190));
+			Stretch(overlay);
+			_sekaiBestOverlay = overlay;
+
+			RectTransform dialog = CreatePanel("SekaiBestDialog", overlay, new Color32(31, 37, 45, 255));
+			SetAnchor(dialog, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320f, 860f));
+
+			TextMeshProUGUI title = CreateLocalizedText("Title", dialog, "WORD_CMS_SEKAI_BEST_TITLE", 36, FontStyles.Bold, TextAlignmentOptions.Left);
+			SetStretchTop(title.rectTransform, 32f, 24f, 240f, 52f);
+
+			Button closeButton = CreateLocalizedButton("CloseButton", dialog, "WORD_CMS_CLOSE", CloseSekaiBestDialog, 130f, 52f);
+			SetAnchor(closeButton.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -24f), new Vector2(130f, 52f));
+
+			Image searchBox = CreateImage("SearchBox", dialog, new Color32(22, 26, 32, 255));
+			SetStretchTop(searchBox.rectTransform, 32f, 96f, 270f, 60f);
+			RectTransform searchTextArea = CreateRect("TextArea", searchBox.rectTransform);
+			searchTextArea.gameObject.AddComponent<RectMask2D>();
+			SetStretchOffsets(searchTextArea, 16f, 6f, 16f, 6f);
+
+			TextMeshProUGUI searchText = CreateText("Text", searchTextArea, string.Empty, 24, FontStyles.Normal, TextAlignmentOptions.Left);
+			SetStretchOffsets(searchText.rectTransform, 4f, 0f, 4f, 0f);
+			searchText.raycastTarget = false;
+			TextMeshProUGUI searchPlaceholder = CreateLocalizedText("Placeholder", searchTextArea, "WORD_CMS_SEKAI_BEST_SEARCH_PLACEHOLDER", 24, FontStyles.Normal, TextAlignmentOptions.Left);
+			SetStretchOffsets(searchPlaceholder.rectTransform, 4f, 0f, 4f, 0f);
+			searchPlaceholder.color = new Color32(136, 146, 158, 180);
+			searchPlaceholder.raycastTarget = false;
+
+			_sekaiBestSearchInput = searchBox.gameObject.AddComponent<TMP_InputField>();
+			_sekaiBestSearchInput.textViewport = searchTextArea;
+			_sekaiBestSearchInput.textComponent = searchText;
+			_sekaiBestSearchInput.placeholder = searchPlaceholder;
+			_sekaiBestSearchInput.targetGraphic = searchBox;
+			_sekaiBestSearchInput.onValueChanged.AddListener(value => RefreshSekaiBestSongList());
+
+			_sekaiBestRefreshButton = CreateLocalizedButton("RefreshButton", dialog, "WORD_CMS_SEKAI_BEST_REFRESH", RefreshSekaiBestCatalog, 220f, 60f);
+			SetAnchor(_sekaiBestRefreshButton.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-32f, -96f), new Vector2(220f, 60f));
+
+			ScrollRect listScroll = CreateScrollRect("SekaiBestSongScroll", dialog, out _sekaiBestListContent);
+			SetStretchOffsets(listScroll.GetComponent<RectTransform>(), 32f, 96f, 540f, 178f);
+
+			_sekaiBestEmptyText = CreateLocalizedText("EmptyText", dialog, "WORD_CMS_SEKAI_BEST_LOADING", 24, FontStyles.Normal, TextAlignmentOptions.Center);
+			_sekaiBestEmptyText.raycastTarget = false;
+			SetStretchOffsets(_sekaiBestEmptyText.rectTransform, 32f, 96f, 540f, 178f);
+
+			RectTransform detail = CreatePanel("SekaiBestDetail", dialog, new Color32(28, 34, 42, 255));
+			SetStretchOffsets(detail, 800f, 96f, 32f, 178f);
+			VerticalLayoutGroup detailLayout = detail.gameObject.AddComponent<VerticalLayoutGroup>();
+			detailLayout.padding = new RectOffset(24, 24, 22, 22);
+			detailLayout.spacing = 12f;
+			detailLayout.childControlWidth = true;
+			detailLayout.childControlHeight = true;
+			detailLayout.childForceExpandWidth = true;
+			detailLayout.childForceExpandHeight = false;
+
+			_sekaiBestDetailTitle = CreateLocalizedText("SongTitle", detail, "WORD_CMS_SEKAI_BEST_SELECT_SONG", 30, FontStyles.Bold, TextAlignmentOptions.Left);
+			LayoutElement detailTitleLayout = _sekaiBestDetailTitle.gameObject.AddComponent<LayoutElement>();
+			detailTitleLayout.minHeight = 84f;
+			detailTitleLayout.preferredHeight = 84f;
+			_sekaiBestDetailTitle.enableWordWrapping = true;
+			_sekaiBestDetailTitle.overflowMode = TextOverflowModes.Ellipsis;
+
+			_sekaiBestDetailMeta = CreateText("SongMeta", detail, string.Empty, 20, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+			LayoutElement detailMetaLayout = _sekaiBestDetailMeta.gameObject.AddComponent<LayoutElement>();
+			detailMetaLayout.minHeight = 118f;
+			detailMetaLayout.preferredHeight = 118f;
+			_sekaiBestDetailMeta.enableWordWrapping = true;
+			_sekaiBestDetailMeta.overflowMode = TextOverflowModes.Ellipsis;
+
+			_sekaiBestDifficultyButton = CreateSekaiBestSelector(detail, "WORD_CMS_FIELD_DIFFICULTY", CycleSekaiBestDifficulty, out _sekaiBestDifficultyLabel);
+			_sekaiBestVocalButton = CreateSekaiBestSelector(detail, "WORD_CMS_SEKAI_BEST_VOCAL", CycleSekaiBestVocal, out _sekaiBestVocalLabel);
+			_sekaiBestVideoButton = CreateSekaiBestSelector(detail, "WORD_CMS_SEKAI_BEST_VIDEO", ToggleSekaiBestVideo, out _sekaiBestVideoLabel);
+
+			TextMeshProUGUI hint = CreateLocalizedText("Hint", detail, "WORD_CMS_SEKAI_BEST_HINT", 18, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+			hint.enableWordWrapping = true;
+			hint.overflowMode = TextOverflowModes.Ellipsis;
+			hint.color = new Color32(136, 146, 158, 255);
+			LayoutElement hintLayout = hint.gameObject.AddComponent<LayoutElement>();
+			hintLayout.minHeight = 70f;
+			hintLayout.preferredHeight = 70f;
+
+			RectTransform spacer = CreateRect("Spacer", detail);
+			LayoutElement spacerLayout = spacer.gameObject.AddComponent<LayoutElement>();
+			spacerLayout.minHeight = 1f;
+			spacerLayout.flexibleHeight = 1f;
+
+			_sekaiBestStatusText = CreateText("StatusText", dialog, string.Empty, 20, FontStyles.Normal, TextAlignmentOptions.Left);
+			_sekaiBestStatusText.enableWordWrapping = true;
+			_sekaiBestStatusText.overflowMode = TextOverflowModes.Ellipsis;
+			_sekaiBestStatusText.color = new Color32(160, 172, 184, 255);
+			_sekaiBestStatusText.raycastTarget = false;
+			SetStretchBottom(_sekaiBestStatusText.rectTransform, 32f, 24f, 420f, 48f);
+
+			_sekaiBestFetchButton = CreateLocalizedButton("FetchButton", dialog, "WORD_CMS_SEKAI_BEST_DOWNLOAD", StartSekaiBestImport, 360f, 60f);
+			SetAnchor(_sekaiBestFetchButton.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-32f, 24f), new Vector2(360f, 60f));
+
+			_sekaiBestOverlay.gameObject.SetActive(false);
+		}
+
+		private Button CreateSekaiBestSelector(Transform parent, string wordingKey, UnityEngine.Events.UnityAction onClick, out TextMeshProUGUI valueLabel)
+		{
+			RectTransform row = CreateRect(wordingKey + "Row", parent);
+			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
+			rowLayout.minHeight = 58f;
+			rowLayout.preferredHeight = 58f;
+			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+			rowGroup.spacing = 12f;
+			rowGroup.childAlignment = TextAnchor.MiddleLeft;
+			rowGroup.childControlWidth = true;
+			rowGroup.childControlHeight = true;
+			rowGroup.childForceExpandWidth = false;
+			rowGroup.childForceExpandHeight = false;
+
+			TextMeshProUGUI title = CreateLocalizedText("Label", row, wordingKey, 22, FontStyles.Bold, TextAlignmentOptions.Left);
+			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
+			titleLayout.minWidth = 96f;
+			titleLayout.preferredWidth = 96f;
+			titleLayout.minHeight = 58f;
+			titleLayout.preferredHeight = 58f;
+
+			Button button = CreateButton("Button", row, "—", onClick, 320f, 58f);
+			LayoutElement buttonLayout = button.GetComponent<LayoutElement>();
+			buttonLayout.minWidth = 0f;
+			buttonLayout.flexibleWidth = 1f;
+			valueLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+			return button;
+		}
+
+		private void RefreshSekaiBestCatalog()
+		{
+			if (_sekaiBestLoading || _sekaiBestImporting)
+			{
+				return;
+			}
+			CancellationToken token = _sekaiBestCts?.Token ?? this.GetCancellationTokenOnDestroy();
+			LoadSekaiBestCatalogAsync(true, token).Forget();
+		}
+
+		private async UniTask LoadSekaiBestCatalogAsync(bool forceReload, CancellationToken token)
+		{
+			_sekaiBestLoading = true;
+			UpdateSekaiBestButtons();
+			SetSekaiBestStatus(forceReload ? L("WORD_CMS_SEKAI_BEST_STATUS_REFRESHING") : L("WORD_CMS_SEKAI_BEST_STATUS_LOADING"));
+			try
+			{
+				SekaiBestCatalog catalog = await SekaiBestService.LoadCatalogAsync(forceReload, token);
+				if (catalog == null)
+				{
+					throw new InvalidOperationException(L("WORD_CMS_SEKAI_BEST_STATUS_EMPTY_LIST"));
+				}
+				_sekaiBestCatalog = catalog;
+				RefreshSekaiBestSongList();
+				int playableCount = catalog.Musics.Count(x => x != null && (x.isAvailableForMusicScoreMaker || x.secForMusicScoreMaker > 0));
+				SetSekaiBestStatus(string.Format(L("WORD_CMS_SEKAI_BEST_STATUS_COUNT_FORMAT"), playableCount, Math.Min(playableCount, SekaiBestMaxListCount)));
+			}
+			catch (OperationCanceledException)
+			{
+			}
+			catch (Exception exception)
+			{
+				SetSekaiBestStatus(string.Format(L("WORD_CMS_SEKAI_BEST_STATUS_LOAD_FAILED_FORMAT"), exception.Message));
+				if (_sekaiBestEmptyText != null)
+				{
+					_sekaiBestEmptyText.text = L("WORD_CMS_SEKAI_BEST_STATUS_LOAD_FAILED");
+					_sekaiBestEmptyText.gameObject.SetActive(true);
+				}
+			}
+			finally
+			{
+				_sekaiBestLoading = false;
+				UpdateSekaiBestButtons();
+			}
+		}
+
+		private void RefreshSekaiBestSongList()
+		{
+			foreach (SekaiBestRowView row in _sekaiBestRowViews)
+			{
+				if (row.Root != null)
+				{
+					row.Root.SetActive(false);
+					Destroy(row.Root);
+				}
+			}
+			_sekaiBestRowViews.Clear();
+
+			if (_sekaiBestCatalog == null || _sekaiBestListContent == null)
+			{
+				if (_sekaiBestEmptyText != null)
+				{
+					_sekaiBestEmptyText.text = L("WORD_CMS_SEKAI_BEST_LOADING");
+					_sekaiBestEmptyText.gameObject.SetActive(true);
+				}
+				return;
+			}
+
+			string query = _sekaiBestSearchInput != null ? (_sekaiBestSearchInput.text ?? string.Empty).Trim() : string.Empty;
+			IEnumerable<SekaiBestMusic> source = _sekaiBestCatalog.Musics.Where(x => x != null && (x.isAvailableForMusicScoreMaker || x.secForMusicScoreMaker > 0));
+			if (!string.IsNullOrEmpty(query))
+			{
+				source = source.Where(x => MatchesSekaiBestQuery(x, query));
+			}
+
+			List<SekaiBestMusic> items = source.OrderByDescending(x => x.id).Take(SekaiBestMaxListCount).ToList();
+			foreach (SekaiBestMusic music in items)
+			{
+				_sekaiBestRowViews.Add(CreateSekaiBestRow(music));
+			}
+
+			if (_sekaiBestEmptyText != null)
+			{
+				_sekaiBestEmptyText.text = string.IsNullOrEmpty(query) ? L("WORD_CMS_SEKAI_BEST_EMPTY_NO_SONG") : L("WORD_CMS_SEKAI_BEST_EMPTY_NO_MATCH");
+				_sekaiBestEmptyText.gameObject.SetActive(items.Count == 0);
+			}
+
+			if (_sekaiBestSelectedMusic == null && items.Count > 0)
+			{
+				SelectSekaiBestMusic(items[0]);
+			}
+			else
+			{
+				UpdateSekaiBestRowSelection();
+			}
+		}
+
+		private static bool MatchesSekaiBestQuery(SekaiBestMusic music, string query)
+		{
+			if (ContainsSekaiBestText(music.title, query) || ContainsSekaiBestText(music.composer, query) || ContainsSekaiBestText(music.lyricist, query))
+			{
+				return true;
+			}
+			return music.id.ToString(CultureInfo.InvariantCulture).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+		}
+
+		private static bool ContainsSekaiBestText(string value, string query)
+		{
+			return !string.IsNullOrEmpty(value) && value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+		}
+
+		private SekaiBestRowView CreateSekaiBestRow(SekaiBestMusic music)
+		{
+			GameObject root = new GameObject("SongCell", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+			root.transform.SetParent(_sekaiBestListContent, false);
+			LayoutElement layout = root.GetComponent<LayoutElement>();
+			layout.preferredHeight = 92f;
+			layout.minHeight = 92f;
+
+			Image image = root.GetComponent<Image>();
+			image.color = new Color32(39, 46, 55, 255);
+			Button button = root.GetComponent<Button>();
+			button.targetGraphic = image;
+			button.transition = Selectable.Transition.ColorTint;
+			ColorBlock colors = button.colors;
+			colors.normalColor = Color.white;
+			colors.highlightedColor = new Color32(220, 238, 255, 255);
+			colors.pressedColor = new Color32(180, 213, 242, 255);
+			button.colors = colors;
+			button.onClick.AddListener(() => SelectSekaiBestMusic(music));
+
+			TextMeshProUGUI title = CreateText("Title", root.transform, music.title, 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			SetStretchTop(title.rectTransform, 18f, 10f, 18f, 36f);
+
+			string composer = string.IsNullOrWhiteSpace(music.composer) ? L("WORD_CMS_SEKAI_BEST_UNKNOWN_COMPOSER") : music.composer;
+			TextMeshProUGUI meta = CreateText("Meta", root.transform, "#" + music.id.ToString(CultureInfo.InvariantCulture) + "  ·  " + composer + "  ·  " + FormatSekaiBestSeconds(music.secForMusicScoreMaker), 18, FontStyles.Normal, TextAlignmentOptions.Left);
+			meta.color = new Color32(160, 172, 184, 255);
+			SetStretchTop(meta.rectTransform, 18f, 48f, 18f, 30f);
+			return new SekaiBestRowView(root, image, music);
+		}
+
+		private void UpdateSekaiBestRowSelection()
+		{
+			foreach (SekaiBestRowView row in _sekaiBestRowViews)
+			{
+				if (row.Background != null)
+				{
+					row.Background.color = row.Music == _sekaiBestSelectedMusic ? new Color32(52, 91, 112, 255) : new Color32(39, 46, 55, 255);
+				}
+			}
+		}
+
+		private void SelectSekaiBestMusic(SekaiBestMusic music)
+		{
+			_sekaiBestSelectedMusic = music;
+			UpdateSekaiBestRowSelection();
+			if (music == null || _sekaiBestCatalog == null)
+			{
+				_sekaiBestDifficulties = Array.Empty<SekaiBestDifficulty>();
+				_sekaiBestVocals = Array.Empty<SekaiBestVocal>();
+				_sekaiBestDifficultyIndex = 0;
+				_sekaiBestVocalIndex = 0;
+				_sekaiBestHasVideo = false;
+				_sekaiBestIncludeVideo = false;
+				UpdateSekaiBestDetail();
+				UpdateSekaiBestButtons();
+				return;
+			}
+
+			_sekaiBestDifficulties = _sekaiBestCatalog.Difficulties
+				.Where(x => x != null && x.musicId == music.id)
+				.OrderBy(x => GetSekaiBestDifficultyOrder(x.musicDifficulty))
+				.ToArray();
+			_sekaiBestDifficultyIndex = Math.Max(0, _sekaiBestDifficulties.Count - 1);
+			for (int i = 0; i < _sekaiBestDifficulties.Count; i++)
+			{
+				if (string.Equals(_sekaiBestDifficulties[i].musicDifficulty, "master", StringComparison.OrdinalIgnoreCase))
+				{
+					_sekaiBestDifficultyIndex = i;
+					break;
+				}
+			}
+
+			_sekaiBestVocals = _sekaiBestCatalog.Vocals
+				.Where(x => x != null && x.musicId == music.id && !string.IsNullOrEmpty(x.assetbundleName))
+				.OrderBy(x => GetSekaiBestVocalOrder(x.musicVocalType))
+				.ToArray();
+			_sekaiBestVocalIndex = 0;
+			_sekaiBestHasVideo = false;
+			_sekaiBestIncludeVideo = true;
+			BeginSekaiBestVideoCheck();
+			UpdateSekaiBestDetail();
+			UpdateSekaiBestButtons();
+		}
+
+		private static int GetSekaiBestDifficultyOrder(string difficulty)
+		{
+			switch ((difficulty ?? string.Empty).ToLowerInvariant())
+			{
+				case "easy":
+					return 0;
+				case "normal":
+					return 1;
+				case "hard":
+					return 2;
+				case "expert":
+					return 3;
+				case "master":
+					return 4;
+				case "append":
+					return 5;
+				default:
+					return 6;
+			}
+		}
+
+		private static int GetSekaiBestVocalOrder(string vocalType)
+		{
+			switch ((vocalType ?? string.Empty).ToLowerInvariant())
+			{
+				case "original_song":
+					return 0;
+				case "sekai":
+					return 1;
+				case "virtual_singer":
+					return 2;
+				case "another_vocal":
+					return 3;
+				default:
+					return 4;
+			}
+		}
+
+		private void UpdateSekaiBestDetail()
+		{
+			if (_sekaiBestDetailTitle == null)
+			{
+				return;
+			}
+
+			if (_sekaiBestSelectedMusic == null)
+			{
+				_sekaiBestDetailTitle.text = L("WORD_CMS_SEKAI_BEST_SELECT_SONG");
+				_sekaiBestDetailMeta.text = L("WORD_CMS_SEKAI_BEST_DETAIL_EMPTY");
+				if (_sekaiBestDifficultyLabel != null)
+				{
+					_sekaiBestDifficultyLabel.text = "—";
+				}
+				if (_sekaiBestVocalLabel != null)
+				{
+					_sekaiBestVocalLabel.text = "—";
+				}
+				SetSekaiBestVideoText("—");
+				return;
+			}
+
+			SekaiBestMusic music = _sekaiBestSelectedMusic;
+			_sekaiBestDetailTitle.text = music.title;
+			_sekaiBestDetailMeta.text = string.Format(L("WORD_CMS_SEKAI_BEST_DETAIL_META_FORMAT"), music.id, DisplaySekaiBestText(music.composer), DisplaySekaiBestText(music.lyricist), FormatSekaiBestSeconds(music.secForMusicScoreMaker), _sekaiBestVocals.Count);
+			RefreshSekaiBestDifficultyLabel();
+			RefreshSekaiBestVocalLabel();
+		}
+
+		private static string DisplaySekaiBestText(string value)
+		{
+			return string.IsNullOrWhiteSpace(value) ? "—" : value;
+		}
+
+		private static string FormatSekaiBestSeconds(int seconds)
+		{
+			if (seconds <= 0)
+			{
+				return "--:--";
+			}
+			return (seconds / 60).ToString(CultureInfo.InvariantCulture) + ":" + (seconds % 60).ToString("D2", CultureInfo.InvariantCulture);
+		}
+
+		private SekaiBestDifficulty GetSekaiBestDifficulty()
+		{
+			if (_sekaiBestDifficultyIndex < 0 || _sekaiBestDifficultyIndex >= _sekaiBestDifficulties.Count)
+			{
+				return null;
+			}
+			return _sekaiBestDifficulties[_sekaiBestDifficultyIndex];
+		}
+
+		private SekaiBestVocal GetSekaiBestVocal()
+		{
+			if (_sekaiBestVocalIndex < 0 || _sekaiBestVocalIndex >= _sekaiBestVocals.Count)
+			{
+				return null;
+			}
+			return _sekaiBestVocals[_sekaiBestVocalIndex];
+		}
+
+		private void RefreshSekaiBestDifficultyLabel()
+		{
+			if (_sekaiBestDifficultyLabel == null)
+			{
+				return;
+			}
+			SekaiBestDifficulty difficulty = GetSekaiBestDifficulty();
+			_sekaiBestDifficultyLabel.text = difficulty == null ? "—" : (difficulty.musicDifficulty ?? "master").ToUpperInvariant() + "  Lv." + difficulty.playLevel.ToString(CultureInfo.InvariantCulture);
+		}
+
+		private void RefreshSekaiBestVocalLabel()
+		{
+			if (_sekaiBestVocalLabel == null)
+			{
+				return;
+			}
+			SekaiBestVocal vocal = GetSekaiBestVocal();
+			if (vocal == null)
+			{
+				_sekaiBestVocalLabel.text = "—";
+				return;
+			}
+			_sekaiBestVocalLabel.text = string.IsNullOrWhiteSpace(vocal.caption) ? vocal.musicVocalType : vocal.musicVocalType + "  ·  " + vocal.caption;
+		}
+
+		private void SetSekaiBestVideoText(string text)
+		{
+			if (_sekaiBestVideoLabel != null)
+			{
+				_sekaiBestVideoLabel.text = string.Format("{0}: {1}", L("WORD_CMS_SEKAI_BEST_VIDEO"), text);
+			}
+		}
+
+		private void CycleSekaiBestDifficulty()
+		{
+			if (_sekaiBestDifficulties.Count == 0)
+			{
+				return;
+			}
+			_sekaiBestDifficultyIndex = (_sekaiBestDifficultyIndex + 1) % _sekaiBestDifficulties.Count;
+			RefreshSekaiBestDifficultyLabel();
+		}
+
+		private void CycleSekaiBestVocal()
+		{
+			if (_sekaiBestVocals.Count == 0)
+			{
+				return;
+			}
+			_sekaiBestVocalIndex = (_sekaiBestVocalIndex + 1) % _sekaiBestVocals.Count;
+			RefreshSekaiBestVocalLabel();
+			BeginSekaiBestVideoCheck();
+		}
+
+		private void ToggleSekaiBestVideo()
+		{
+			if (!_sekaiBestHasVideo)
+			{
+				return;
+			}
+			_sekaiBestIncludeVideo = !_sekaiBestIncludeVideo;
+			SetSekaiBestVideoText(_sekaiBestIncludeVideo ? L("WORD_CMS_SEKAI_BEST_VIDEO_INCLUDED") : L("WORD_CMS_SEKAI_BEST_VIDEO_EXCLUDED"));
+		}
+
+		private void BeginSekaiBestVideoCheck()
+		{
+			int generation = ++_sekaiBestVideoCheckGeneration;
+			SekaiBestMusic music = _sekaiBestSelectedMusic;
+			SekaiBestVocal vocal = GetSekaiBestVocal();
+			if (music == null || vocal == null)
+			{
+				_sekaiBestHasVideo = false;
+				SetSekaiBestVideoText("—");
+				UpdateSekaiBestButtons();
+				return;
+			}
+
+			_sekaiBestHasVideo = false;
+			SetSekaiBestVideoText(L("WORD_CMS_SEKAI_BEST_VIDEO_CHECKING"));
+			CheckSekaiBestVideoAsync(generation, music.id, vocal.id).Forget();
+		}
+
+		private async UniTask CheckSekaiBestVideoAsync(int generation, int musicId, int vocalId)
+		{
+			try
+			{
+				CancellationToken token = _sekaiBestCts?.Token ?? this.GetCancellationTokenOnDestroy();
+				string url = await SekaiBestService.FindVideoUrlAsync(_sekaiBestCatalog, musicId, vocalId, token);
+				if (generation != _sekaiBestVideoCheckGeneration)
+				{
+					return;
+				}
+				_sekaiBestHasVideo = !string.IsNullOrEmpty(url);
+				SetSekaiBestVideoText(_sekaiBestHasVideo ? (_sekaiBestIncludeVideo ? L("WORD_CMS_SEKAI_BEST_VIDEO_INCLUDED") : L("WORD_CMS_SEKAI_BEST_VIDEO_EXCLUDED")) : L("WORD_CMS_SEKAI_BEST_VIDEO_NONE"));
+				UpdateSekaiBestButtons();
+			}
+			catch (OperationCanceledException)
+			{
+			}
+			catch
+			{
+				if (generation == _sekaiBestVideoCheckGeneration)
+				{
+					_sekaiBestHasVideo = false;
+					SetSekaiBestVideoText(L("WORD_CMS_SEKAI_BEST_VIDEO_UNKNOWN"));
+					UpdateSekaiBestButtons();
+				}
+			}
+		}
+
+		private void UpdateSekaiBestButtons()
+		{
+			bool hasSelection = _sekaiBestSelectedMusic != null;
+			bool busy = _sekaiBestLoading || _sekaiBestImporting;
+			if (_sekaiBestFetchButton != null)
+			{
+				_sekaiBestFetchButton.interactable = hasSelection && !busy && _sekaiBestDifficulties.Count > 0 && _sekaiBestVocals.Count > 0;
+			}
+			if (_sekaiBestDifficultyButton != null)
+			{
+				_sekaiBestDifficultyButton.interactable = hasSelection && !busy && _sekaiBestDifficulties.Count > 1;
+			}
+			if (_sekaiBestVocalButton != null)
+			{
+				_sekaiBestVocalButton.interactable = hasSelection && !busy && _sekaiBestVocals.Count > 1;
+			}
+			if (_sekaiBestVideoButton != null)
+			{
+				_sekaiBestVideoButton.interactable = hasSelection && !busy && _sekaiBestHasVideo;
+			}
+			if (_sekaiBestRefreshButton != null)
+			{
+				_sekaiBestRefreshButton.interactable = !busy;
+			}
+			if (_sekaiBestSearchInput != null)
+			{
+				_sekaiBestSearchInput.interactable = !_sekaiBestImporting;
+			}
+		}
+
+		private void SetSekaiBestStatus(string message)
+		{
+			if (_sekaiBestStatusText != null)
+			{
+				_sekaiBestStatusText.text = message ?? string.Empty;
+			}
+		}
+
+		private void StartSekaiBestImport()
+		{
+			if (_sekaiBestImporting)
+			{
+				return;
+			}
+			if (_sekaiBestSelectedMusic == null)
+			{
+				SetSekaiBestStatus(L("WORD_CMS_SEKAI_BEST_STATUS_SELECT_SONG_FIRST"));
+				return;
+			}
+			if (GetSekaiBestDifficulty() == null)
+			{
+				SetSekaiBestStatus(L("WORD_CMS_SEKAI_BEST_STATUS_NO_DIFFICULTY"));
+				return;
+			}
+			if (GetSekaiBestVocal() == null)
+			{
+				SetSekaiBestStatus(L("WORD_CMS_SEKAI_BEST_STATUS_NO_VOCAL"));
+				return;
+			}
+			ImportSekaiBestAsync().Forget();
+		}
+
+		private async UniTask ImportSekaiBestAsync()
+		{
+			SekaiBestMusic music = _sekaiBestSelectedMusic;
+			SekaiBestDifficulty difficulty = GetSekaiBestDifficulty();
+			SekaiBestVocal vocal = GetSekaiBestVocal();
+			bool includeVideo = _sekaiBestHasVideo && _sekaiBestIncludeVideo;
+			_sekaiBestImporting = true;
+			UpdateSekaiBestButtons();
+			try
+			{
+				CancellationToken token = _sekaiBestCts?.Token ?? this.GetCancellationTokenOnDestroy();
+				CustomMusicScoreEntry entry = await SekaiBestService.ImportFromSekaiBestAsync(music, difficulty, vocal, includeVideo, SetSekaiBestStatus, token);
+				CloseSekaiBestDialog();
+				_selected = new CustomMusicScoreManagerItem(entry, DateTime.Now, File.Exists(entry.ManifestPath), File.Exists(entry.ScorePath), File.Exists(entry.AudioPath), File.Exists(entry.JacketPath));
+				RefreshList();
+				SetStatus(string.Format(L("WORD_CMS_STATUS_SEKAI_BEST_FETCHED_FORMAT"), music.title));
+			}
+			catch (OperationCanceledException)
+			{
+				SetSekaiBestStatus(L("WORD_CMS_STATUS_CANCELLED"));
+			}
+			catch (Exception exception)
+			{
+				SetSekaiBestStatus(string.Format(L("WORD_CMS_STATUS_FETCH_FAILED_FORMAT"), exception.Message));
+			}
+			finally
+			{
+				_sekaiBestImporting = false;
+				UpdateSekaiBestButtons();
+			}
+		}
+
+		private static TMP_InputField CreateInputField(Transform parent, string label, string placeholder, string wordingKey)
 		{
 			Button actionButton;
-			return CreateInputField(parent, label, placeholder, null, out actionButton);
+			return CreateInputField(parent, label, placeholder, null, out actionButton, wordingKey);
 		}
 
 		private Button CreateDifficultySelector(Transform parent)
@@ -2099,7 +2863,7 @@ namespace Sekai.CustomMusicScoreManager
 			vertical.childControlWidth = true;
 			vertical.childControlHeight = false;
 
-			TextMeshProUGUI labelText = CreateText("Label", root.transform, "难度", 23, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI labelText = CreateLocalizedText("Label", root.transform, "WORD_CMS_FIELD_DIFFICULTY", 23, FontStyles.Bold, TextAlignmentOptions.Left);
 			labelText.rectTransform.sizeDelta = new Vector2(0f, 30f);
 
 			GameObject fieldObject = new GameObject("Field", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -2124,7 +2888,7 @@ namespace Sekai.CustomMusicScoreManager
 			_difficultyLabel.raycastTarget = false;
 			SetStretchOffsets(_difficultyLabel.rectTransform, 18f, 0f, 124f, 0f);
 
-			TextMeshProUGUI hint = CreateText("Hint", _difficultyFieldRect, "切换", 19, FontStyles.Bold, TextAlignmentOptions.Center);
+			TextMeshProUGUI hint = CreateLocalizedText("Hint", _difficultyFieldRect, "WORD_CMS_CHANGE", 19, FontStyles.Bold, TextAlignmentOptions.Center);
 			hint.raycastTarget = false;
 			SetAnchor(hint.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-14f, 0f), new Vector2(104f, 0f));
 			SetDifficultyDropdownValue("master");
@@ -2142,7 +2906,8 @@ namespace Sekai.CustomMusicScoreManager
 			string label,
 			string placeholder,
 			UnityEngine.Events.UnityAction onClick,
-			out Button actionButton)
+			out Button actionButton,
+			string wordingKey)
 		{
 			actionButton = null;
 			GameObject root = new GameObject(label + "Input", typeof(RectTransform));
@@ -2155,7 +2920,9 @@ namespace Sekai.CustomMusicScoreManager
 			vertical.childControlWidth = true;
 			vertical.childControlHeight = false;
 
-			TextMeshProUGUI labelText = CreateText("Label", root.transform, label, 23, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI labelText = string.IsNullOrEmpty(wordingKey)
+				? CreateText("Label", root.transform, label, 23, FontStyles.Bold, TextAlignmentOptions.Left)
+				: CreateLocalizedText("Label", root.transform, wordingKey, 23, FontStyles.Bold, TextAlignmentOptions.Left);
 			labelText.rectTransform.sizeDelta = new Vector2(0f, 30f);
 
 			GameObject fieldObject = new GameObject("Field", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
@@ -2197,7 +2964,7 @@ namespace Sekai.CustomMusicScoreManager
 				actionButton.colors = colors;
 				actionButton.onClick.AddListener(onClick);
 
-				TextMeshProUGUI actionLabel = CreateText("Label", actionRect, "导入", 20, FontStyles.Bold, TextAlignmentOptions.Center);
+				TextMeshProUGUI actionLabel = CreateLocalizedText("Label", actionRect, "WORD_CMS_IMPORT_FILE", 20, FontStyles.Bold, TextAlignmentOptions.Center);
 				actionLabel.enableWordWrapping = false;
 				actionLabel.overflowMode = TextOverflowModes.Ellipsis;
 				Stretch(actionLabel.rectTransform);
@@ -2383,6 +3150,29 @@ namespace Sekai.CustomMusicScoreManager
 			return image;
 		}
 
+		private static string L(string key)
+		{
+			return WordingManager.Get(key);
+		}
+
+		private static TextMeshProUGUI CreateLocalizedText(string name, Transform parent, string key, float fontSize, FontStyles style, TextAlignmentOptions alignment)
+		{
+			TextMeshProUGUI text = CreateText(name, parent, L(key), fontSize, style, alignment);
+			text.gameObject.AddComponent<LocalizedTMPText>().SetKey(key);
+			return text;
+		}
+
+		private static Button CreateLocalizedButton(string name, Transform parent, string key, UnityEngine.Events.UnityAction onClick, float width, float height, Color32? color = null)
+		{
+			Button button = CreateButton(name, parent, L(key), onClick, width, height, color);
+			TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+			if (label != null)
+			{
+				label.gameObject.AddComponent<LocalizedTMPText>().SetKey(key);
+			}
+			return button;
+		}
+
 		private static TextMeshProUGUI CreateText(string name, Transform parent, string text, float fontSize, FontStyles style, TextAlignmentOptions alignment)
 		{
 			GameObject go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -2489,6 +3279,22 @@ namespace Sekai.CustomMusicScoreManager
 			rect.pivot = pivot;
 			rect.anchoredPosition = anchoredPosition;
 			rect.sizeDelta = sizeDelta;
+		}
+
+		private sealed class SekaiBestRowView
+		{
+			public GameObject Root { get; }
+
+			public Image Background { get; }
+
+			public SekaiBestMusic Music { get; }
+
+			public SekaiBestRowView(GameObject root, Image background, SekaiBestMusic music)
+			{
+				Root = root;
+				Background = background;
+				Music = music;
+			}
 		}
 
 		private sealed class RowView

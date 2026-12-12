@@ -1,0 +1,66 @@
+MSG_CUSTOM_QUANTIZE_DIALOG,Set the number of grid divisions in one bar.\nYou can set it based on quarter notes.
+MSG_DATA_DOWNLOADING,Downloading data
+MSG_FRIEND_INVITE_APPROVE,The invitation was approved.
+MSG_FRIEND_INVITE_REJECT,The invitation was rejected.
+MSG_LOADING_WARNING,* Use a stable connection. Downloading may take a while depending on your connection.
+MSG_MSM_INVALID_PLACEMENT_COMBO_COUNT_OVERFLOW,The max combo count is exceeded ({1}/{0})
+MSG_MSM_INVALID_PLACEMENT_COMBO_COUNT_UNDERFLOW,The combo count is below the minimum ({1}/{0})
+MSG_MSM_INVALID_PLACEMENT_TAP_NOTES_UNDERFLOW,The total of normal / flick / long notes is too low ({1}/{0})
+MSG_MUSIC_SCORE_MAKER_NO_NOTES_FOR_TEST_PLAY,No notes are placed after the playback start position.\nTest play cannot start.
+MSG_PAUSE_LIVE,Show paused. \nResume play?
+MSG_SPECIAL_TRAINING_CONFIRM,{0}
+MSG_TEST_PLAY_START_DESC,Starting test play.
+WORD_ABORT,Quit
+WORD_AUTO_PLAY,Auto play
+WORD_BACK_TO_EDIT_SCREEN,Back to Editing
+WORD_BACK_TO_TEST_PLAY,Continue Test Play
+WORD_BAR,Time signature
+WORD_CANCEL,Cancel
+WORD_CHANGE_2,Change
+WORD_CHANGE_BPM,Change BPM
+WORD_CHANGE_HIGH_SPEED,Change Hi-Speed
+WORD_CHANGE_TIME_SIGNATURE,Change Time Signature
+WORD_COPY,Copy
+WORD_CRITICAL,Critical
+WORD_CUSTOM,Custom
+WORD_DELETE,Delete
+WORD_EVENT_EXCHANGE_SHOP,Exchange shop
+WORD_EX,EX
+WORD_FRIEND_NOTICE_APPROVE,Friend request approved.
+WORD_FRIEND_NOTICE_REJECT,Friend request rejected.
+WORD_FROM_REPRODUCING_POSITION,From start position
+WORD_GRID,Grid
+WORD_HOME,Home
+WORD_HOW_TO_USE,How to use
+WORD_MIRROR_FLIP,Mirror flip
+WORD_MISSION_COMPLETE,Mission complete
+WORD_MSM_INVALID_PLACEMENT_GUIDE_MESH_OVERFLOW,The Guide Note draw limit for a time window is exceeded
+WORD_MSM_INVALID_PLACEMENT_JUDGMENT_NOTE_GAP,No notes with judgment for 10 seconds or more
+WORD_MSM_INVALID_PLACEMENT_LANE_OVERLAP,Notes overlap
+WORD_MSM_INVALID_PLACEMENT_LONG_NOTE_MESH_OVERFLOW,The Long Note draw limit for a time window is exceeded
+WORD_MSM_INVALID_PLACEMENT_NOTE_DENSITY_OVERFLOW,{1} or more notes are placed within {0} seconds
+WORD_MSM_INVALID_PLACEMENT_TIME_SIGNATURE_OFFSET,The time signature is not set at the start of a bar
+WORD_MUSIC_SCORE_MAKER_SAVE_DRAFT,Save Draft
+WORD_NOTES_COMBO_COUNT,Note Statistics
+WORD_OFF,OFF
+WORD_OK,OK
+WORD_ON,ON
+WORD_OPTION,Options
+WORD_PAID_CHARGE,Paid
+WORD_PLAYER_ID,Player ID
+WORD_POSTS,Posts
+WORD_QUANTIZE_FORMAT,1/{0} note
+WORD_QUANTIZE_RESULT_FORMAT,1/{0}
+WORD_RANK,Rank
+WORD_REMOVING_ASSET,Removing unused data
+WORD_RESET,Reset
+WORD_RETRY,Retry
+WORD_RETURN_LIVE,Continue
+WORD_SAVE,Save
+WORD_SELECT_LONG_ALL_BUTTON,Select all
+WORD_START_FROM_DISPLAY_POSITION,Start from the shown position
+WORD_STOPPED_TESTPLAY,Show paused.\nReturn to test play?
+WORD_TEST_PLAY,Test Play
+WORD_TEST_PLAY_START,Start Test Play
+WORD_TIPS,TIPS
+WORD_VERTICAL_FLIP,Vertical flip

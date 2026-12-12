@@ -21,6 +21,7 @@ namespace Sekai
 		public VolumeSettings SystemVolume = new VolumeSettings();
 		public VolumeSettings LiveVolume;
 		public bool? FullscreenEnabled;
+		public Language? Language;
 
 		public static ApplicationLocalSettings LoadFromStorage()
 		{
