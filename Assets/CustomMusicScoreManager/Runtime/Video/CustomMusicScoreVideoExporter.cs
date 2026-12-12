@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Threading;
 using AcbDecoder;
 using Cysharp.Threading.Tasks;
 using Sekai.Core.Live;
@@ -465,9 +466,13 @@ namespace Sekai.CustomMusicScoreManager
 	{
 		private const float StartTimeoutSeconds = 90f;
 
-		private const double MinimumFrameInterval = 1.0 / (CustomMusicScoreVideoExporter.Fps + 1.0);
+		// Sample a little faster than the output rate when the display allows it, so the writer
+		// always finds a frame that is close to each 1/60 s slot instead of holding one.
+		private const double MinimumFrameInterval = 1.0 / (CustomMusicScoreVideoExporter.Fps + 12.0);
 
-		private const double MaximumFrameInterval = 10.0;
+		private const int MaxReadbacksInFlight = 3;
+
+		private const int MaxQueuedFrames = 5;
 
 		private static readonly HashSet<string> RecordedCueNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 		{
@@ -484,9 +489,24 @@ namespace Sekai.CustomMusicScoreManager
 			LiveSoundDefine.SE_LIVE_ALL_PERFECT
 		};
 
-		private readonly List<CustomMusicScoreVideoFrame> _frames = new List<CustomMusicScoreVideoFrame>();
+		// These cues are held while a long note is active and stopped at its tail.
+		private static readonly HashSet<string> HeldCueNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+		{
+			LiveSoundDefine.SE_LIVE_LONG,
+			LiveSoundDefine.SE_LIVE_LONG_CRITICAL
+		};
+
+		private CustomMusicScoreVideoFrameWriter _frameWriter;
+
+		private int _capturedFrameCount;
+
+		private int _readbacksInFlight;
 
 		private readonly List<CustomMusicScoreVideoSeEvent> _seEvents = new List<CustomMusicScoreVideoSeEvent>();
+
+		// Long note SEs play until the note tail. The playback id links the start event
+		// to the stop request that the live scene sends at that tail.
+		private readonly Dictionary<uint, CustomMusicScoreVideoSeEvent> _activeHeldSePlaybacks = new Dictionary<uint, CustomMusicScoreVideoSeEvent>();
 
 		private byte[] _musicWavData;
 
@@ -578,20 +598,18 @@ namespace Sekai.CustomMusicScoreManager
 				RenderTexture.active = previous;
 			}
 
-			_frameTexture = new Texture2D(
+			_expectedDurationSeconds = expectedDurationSeconds;
+			_frameWriter = new CustomMusicScoreVideoFrameWriter(
+				_frameDirectory,
+				CustomMusicScoreVideoExporter.Fps,
 				CustomMusicScoreVideoExporter.VideoWidth,
 				CustomMusicScoreVideoExporter.VideoHeight,
-				TextureFormat.RGB24,
-				false)
-			{
-				name = "CustomMusicScoreLiveFrame"
-			};
-
-			_expectedDurationSeconds = expectedDurationSeconds;
+				CustomMusicScoreVideoExporter.JpegQuality);
 			_fontBold = LoadFont("font/FOT-RodinNTLGPro-EB SDF_Base", "font/FOT-RodinNTLGPro-EB SDF_Dynamic");
 			_fontNormal = LoadFont("font/FOT-RodinNTLGPro-DB SDF_Base", "font/FOT-RodinNTLGPro-DB SDF_Dynamic");
 			BuildModal();
-			SoundManager.IngameSePlayed += OnIngameSePlayed;
+			SoundManager.IngameSePlaybackStarted += OnIngameSePlaybackStarted;
+			SoundManager.IngameSePlaybackStopped += OnIngameSePlaybackStopped;
 			_subscribedToSe = true;
 			_createdRealtime = Time.realtimeSinceStartup;
 			SetStatus(L("WORD_CMS_STATUS_VIDEO_PREPARING", "Preparing video export..."));
@@ -661,7 +679,7 @@ namespace Sekai.CustomMusicScoreManager
 				CleanupCanceled();
 				return;
 			}
-			if (_frames.Count < 2)
+			if (_frameWriter == null || _frameWriter.CapturedCount < 2)
 			{
 				FailAndStop(L("WORD_CMS_STATUS_VIDEO_NO_FRAMES", "No video frames were recorded."));
 				return;
@@ -731,7 +749,7 @@ namespace Sekai.CustomMusicScoreManager
 			return Math.Max(audioTime, controllerTime);
 		}
 
-		private void OnIngameSePlayed(string cueName)
+		private void OnIngameSePlaybackStarted(string cueName, uint playbackId)
 		{
 			if (!_musicStarted || _finished || _cancelRequested || _liveController == null)
 			{
@@ -747,7 +765,29 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				return;
 			}
-			_seEvents.Add(new CustomMusicScoreVideoSeEvent(cueName, time));
+			CustomMusicScoreVideoSeEvent soundEffect = new CustomMusicScoreVideoSeEvent(cueName, time);
+			_seEvents.Add(soundEffect);
+			if (playbackId != 0 && HeldCueNames.Contains(cueName))
+			{
+				_activeHeldSePlaybacks[playbackId] = soundEffect;
+			}
+		}
+
+		private void OnIngameSePlaybackStopped(string cueName, uint playbackId)
+		{
+			if (_cancelRequested)
+			{
+				return;
+			}
+			if (!_activeHeldSePlaybacks.TryGetValue(playbackId, out CustomMusicScoreVideoSeEvent soundEffect))
+			{
+				return;
+			}
+			_activeHeldSePlaybacks.Remove(playbackId);
+
+			// Cut the held SE where the live scene released the long note.
+			double time = GetLiveTimeSeconds();
+			soundEffect.EndMusicTime = Math.Max(soundEffect.MusicTime, time);
 		}
 
 		private IEnumerator CaptureLoop()
@@ -760,12 +800,20 @@ namespace Sekai.CustomMusicScoreManager
 					yield break;
 				}
 
+				if (_frameWriter == null || _frameWriter.HasError)
+				{
+					BaseLiveController failedController = _liveController;
+					FailAndStop(L("WORD_CMS_STATUS_VIDEO_NO_FRAMES", "No video frames were recorded."));
+					failedController?.Exit();
+					yield break;
+				}
+
 				double time = GetLiveTimeSeconds();
 				if (time <= 0.0)
 				{
 					continue;
 				}
-				if (_frames.Count > 0 && time - _lastCapturedTime < MinimumFrameInterval)
+				if (_lastCapturedTime >= 0.0 && time - _lastCapturedTime < MinimumFrameInterval)
 				{
 					continue;
 				}
@@ -778,9 +826,11 @@ namespace Sekai.CustomMusicScoreManager
 					yield break;
 				}
 
+				_lastCapturedTime = time;
+				_capturedFrameCount++;
 				float progress = Mathf.Clamp01((float)(time / _expectedDurationSeconds));
 				SetProgress(0.05f + progress * 0.90f);
-				if ((_frames.Count % 3) == 0)
+				if ((_capturedFrameCount % 3) == 0)
 				{
 					SetStatus(string.Format(
 						CultureInfo.InvariantCulture,
@@ -790,10 +840,65 @@ namespace Sekai.CustomMusicScoreManager
 			}
 		}
 
+		// Hands the finished frame to the background writer, which puts every frame on an exact
+		// 1/60 s timeline. The readback and the JPEG encode stay off the main thread, so the live
+		// scene keeps rendering at full speed while it is recorded.
 		private bool CaptureLiveFrame(double time)
+		{
+			if (SystemInfo.supportsAsyncGPUReadback)
+			{
+				if (_frameWriter.QueueLength >= MaxQueuedFrames || _readbacksInFlight >= MaxReadbacksInFlight)
+				{
+					return true;
+				}
+
+				_readbacksInFlight++;
+				UnityEngine.Rendering.AsyncGPUReadback.Request(
+					_liveTexture,
+					0,
+					TextureFormat.RGBA32,
+					request => OnReadbackCompleted(request, time));
+				return true;
+			}
+
+			return CaptureLiveFrameSynchronously(time);
+		}
+
+		private void OnReadbackCompleted(UnityEngine.Rendering.AsyncGPUReadbackRequest request, double time)
+		{
+			_readbacksInFlight = Mathf.Max(0, _readbacksInFlight - 1);
+			if (_finished || _cancelRequested || _frameWriter == null)
+			{
+				return;
+			}
+			if (request.hasError)
+			{
+				Debug.LogWarning("Custom chart live frame readback failed.");
+				return;
+			}
+
+			byte[] buffer = _frameWriter.RentRawBuffer(
+				CustomMusicScoreVideoExporter.VideoWidth * CustomMusicScoreVideoExporter.VideoHeight * 4);
+			request.GetData<byte>().CopyTo(buffer);
+			_frameWriter.EnqueueRawFrame(time, buffer);
+		}
+
+		private bool CaptureLiveFrameSynchronously(double time)
 		{
 			try
 			{
+				if (_frameTexture == null)
+				{
+					_frameTexture = new Texture2D(
+						CustomMusicScoreVideoExporter.VideoWidth,
+						CustomMusicScoreVideoExporter.VideoHeight,
+						TextureFormat.RGB24,
+						false)
+					{
+						name = "CustomMusicScoreLiveFrame"
+					};
+				}
+
 				RenderTexture previous = RenderTexture.active;
 				RenderTexture.active = _liveTexture;
 				try
@@ -816,10 +921,7 @@ namespace Sekai.CustomMusicScoreManager
 					return false;
 				}
 
-				string fileName = "frame_" + _frames.Count.ToString("D6", CultureInfo.InvariantCulture) + ".jpg";
-				File.WriteAllBytes(Path.Combine(_frameDirectory, fileName), jpeg);
-				_frames.Add(new CustomMusicScoreVideoFrame(fileName, time));
-				_lastCapturedTime = time;
+				_frameWriter.EnqueueJpegFrame(time, jpeg);
 				return true;
 			}
 			catch (Exception exception)
@@ -862,7 +964,9 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				return;
 			}
-			SoundManager.IngameSePlayed -= OnIngameSePlayed;
+			SoundManager.IngameSePlaybackStarted -= OnIngameSePlaybackStarted;
+			SoundManager.IngameSePlaybackStopped -= OnIngameSePlaybackStopped;
+			_activeHeldSePlaybacks.Clear();
 			_subscribedToSe = false;
 		}
 
@@ -911,9 +1015,11 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				_cancelButton.gameObject.SetActive(false);
 			}
+
+			CustomMusicScoreVideoFrameWriter writer = _frameWriter;
 			try
 			{
-				if (_frames.Count < 2)
+				if (writer == null)
 				{
 					FailAndStop(L("WORD_CMS_STATUS_VIDEO_NO_FRAMES", "No video frames were recorded."));
 					return;
@@ -924,24 +1030,46 @@ namespace Sekai.CustomMusicScoreManager
 					return;
 				}
 
-				string concatPath = Path.Combine(_tempDirectory, "frames.txt");
 				string audioPath = Path.Combine(_tempDirectory, "audio.wav");
-				WriteConcatFile(concatPath);
-				SetProgress(0.96f);
+				SetProgress(0.94f);
 				SetStatus(L("WORD_CMS_STATUS_VIDEO_ENCODING", "Encoding MP4 with ffmpeg..."));
+
+				// Wait until every frame of the fixed frame rate sequence is written.
+				int frameCount = 0;
+				double firstFrameOffset = 0.0;
+				string writerError = null;
+				await UniTask.RunOnThreadPool(() =>
+				{
+					writer.Complete();
+					frameCount = writer.FrameCount;
+					firstFrameOffset = writer.FirstFrameTime;
+					writerError = writer.Error;
+				});
+				if (!string.IsNullOrEmpty(writerError))
+				{
+					FailAndStop(string.Format(
+						CultureInfo.InvariantCulture,
+						L("WORD_CMS_STATUS_VIDEO_EXPORT_FAILED", "MP4 export failed: {0}"),
+						writerError));
+					return;
+				}
+				if (frameCount < 2)
+				{
+					FailAndStop(L("WORD_CMS_STATUS_VIDEO_NO_FRAMES", "No video frames were recorded."));
+					return;
+				}
 
 				ApplicationLocalSettings localSettings = ApplicationLocalSettings.LoadFromStorage();
 				ApplicationLocalSettings.VolumeSettings liveVolume = localSettings.LiveVolume ?? localSettings.SetupLiveVolume();
 				List<CustomMusicScoreVideoSeEvent> events = new List<CustomMusicScoreVideoSeEvent>(_seEvents);
-				List<CustomMusicScoreVideoFrame> frames = new List<CustomMusicScoreVideoFrame>(_frames);
-				double firstFrameOffset = frames[0].Time;
+				double videoDurationSeconds = frameCount / (double)CustomMusicScoreVideoExporter.Fps;
 				bool audioReady = await UniTask.RunOnThreadPool(() => CustomMusicScoreVideoAudioMixer.Build(
 					audioPath,
 					_musicWavData,
 					_seBundles,
 					events,
-					frames,
 					firstFrameOffset,
+					videoDurationSeconds,
 					Mathf.Clamp01(liveVolume.Bgm),
 					Mathf.Clamp01(liveVolume.Se)));
 				if (!audioReady)
@@ -952,7 +1080,7 @@ namespace Sekai.CustomMusicScoreManager
 				}
 
 				SetProgress(0.98f);
-				bool encoded = await EncodeAsync(ffmpegPath, concatPath, audioPath);
+				bool encoded = await EncodeAsync(ffmpegPath, audioPath);
 				if (!encoded || !File.Exists(_outputPath))
 				{
 					string message = string.Format(
@@ -988,44 +1116,15 @@ namespace Sekai.CustomMusicScoreManager
 			}
 		}
 
-		private void WriteConcatFile(string path)
+		private async UniTask<bool> EncodeAsync(string ffmpegPath, string audioPath)
 		{
-			StringBuilder builder = new StringBuilder();
-			builder.AppendLine("ffconcat version 1.0");
-			double averageInterval = 1.0 / CustomMusicScoreVideoExporter.Fps;
-			if (_frames.Count > 1)
-			{
-				double total = _frames[_frames.Count - 1].Time - _frames[0].Time;
-				if (total > 0.0)
-				{
-					averageInterval = total / (_frames.Count - 1);
-				}
-			}
-			string frameDirectoryName = Path.GetFileName(_frameDirectory);
-			for (int i = 0; i < _frames.Count; i++)
-			{
-				double duration;
-				if (i + 1 < _frames.Count)
-				{
-					duration = _frames[i + 1].Time - _frames[i].Time;
-				}
-				else
-				{
-					duration = averageInterval;
-				}
-				duration = Math.Max(0.001, Math.Min(duration, MaximumFrameInterval));
-				builder.Append("file '").Append(frameDirectoryName).Append('/').Append(_frames[i].FileName).AppendLine("'");
-				builder.Append("duration ").AppendLine(duration.ToString("0.######", CultureInfo.InvariantCulture));
-			}
-			File.WriteAllText(path, builder.ToString());
-		}
-
-		private async UniTask<bool> EncodeAsync(string ffmpegPath, string concatPath, string audioPath)
-		{
+			// The frame directory holds one JPEG per 1/60 s of music time, so the image sequence
+			// input gives a constant 60 fps video without any duplicate or dropped frame.
 			string arguments = string.Format(
 				CultureInfo.InvariantCulture,
-				"-y -hide_banner -loglevel error -f concat -safe 0 -i \"{0}\" -i \"{1}\" -vf \"fps=60\" -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest \"{2}\"",
-				Path.GetFileName(concatPath),
+				"-y -hide_banner -loglevel error -framerate {0} -start_number 0 -i \"{1}\" -i \"{2}\" -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -shortest -r {0} \"{3}\"",
+				CustomMusicScoreVideoExporter.Fps,
+				Path.GetFileName(_frameDirectory) + "/frame_%06d.jpg",
 				Path.GetFileName(audioPath),
 				_outputPath);
 
@@ -1316,6 +1415,14 @@ namespace Sekai.CustomMusicScoreManager
 		{
 			try
 			{
+				_frameWriter?.Abort();
+			}
+			catch (Exception exception)
+			{
+				Debug.LogWarning("Could not stop the video frame writer: " + exception.Message);
+			}
+			try
+			{
 				if (Directory.Exists(_tempDirectory))
 				{
 					Directory.Delete(_tempDirectory, true);
@@ -1339,17 +1446,409 @@ namespace Sekai.CustomMusicScoreManager
 		}
 	}
 
-	internal sealed class CustomMusicScoreVideoFrame
+	/// <summary>
+	/// Turns the captured live frames into one JPEG per 1/60 s of music time.
+	/// The encode runs on its own thread, and the frame timeline is rebuilt on a fixed grid so
+	/// the captured frames can never drift away from the audio track.
+	/// </summary>
+	internal sealed class CustomMusicScoreVideoFrameWriter
 	{
-		public CustomMusicScoreVideoFrame(string fileName, double time)
+		private sealed class QueuedFrame
 		{
-			FileName = fileName;
-			Time = time;
+			public double Time;
+
+			public byte[] Data;
+
+			public bool IsJpeg;
 		}
 
-		public string FileName { get; }
+		private readonly object _gate = new object();
 
-		public double Time { get; }
+		private readonly Queue<QueuedFrame> _queue = new Queue<QueuedFrame>();
+
+		private readonly Stack<byte[]> _rawBuffers = new Stack<byte[]>();
+
+		private readonly string _directory;
+
+		private readonly int _fps;
+
+		private readonly int _width;
+
+		private readonly int _height;
+
+		private readonly int _jpegQuality;
+
+		private readonly Thread _thread;
+
+		private bool _closing;
+
+		private bool _aborted;
+
+		private bool _stopped;
+
+		private int _capturedCount;
+
+		private int _slotCount;
+
+		private int _pendingStartSlot;
+
+		private double _origin = double.NaN;
+
+		private double _pendingTime;
+
+		private byte[] _pendingJpeg;
+
+		private string _error;
+
+		public CustomMusicScoreVideoFrameWriter(string directory, int fps, int width, int height, int jpegQuality)
+		{
+			_directory = directory;
+			_fps = Math.Max(1, fps);
+			_width = Math.Max(1, width);
+			_height = Math.Max(1, height);
+			_jpegQuality = Mathf.Clamp(jpegQuality, 1, 100);
+			_thread = new Thread(Run)
+			{
+				IsBackground = true,
+				Name = "CustomMusicScoreVideoEncoder"
+			};
+			_thread.Start();
+		}
+
+		public int QueueLength
+		{
+			get
+			{
+				lock (_gate)
+				{
+					return _queue.Count;
+				}
+			}
+		}
+
+		public bool HasError
+		{
+			get
+			{
+				lock (_gate)
+				{
+					return _error != null;
+				}
+			}
+		}
+
+		public string Error
+		{
+			get
+			{
+				lock (_gate)
+				{
+					return _error;
+				}
+			}
+		}
+
+		public int CapturedCount
+		{
+			get
+			{
+				lock (_gate)
+				{
+					return _capturedCount;
+				}
+			}
+		}
+
+		/// <summary>Number of frames on the fixed frame rate timeline. Valid after Complete.</summary>
+		public int FrameCount
+		{
+			get
+			{
+				lock (_gate)
+				{
+					return _slotCount;
+				}
+			}
+		}
+
+		/// <summary>Music time of the first written frame. Valid after Complete.</summary>
+		public double FirstFrameTime
+		{
+			get
+			{
+				lock (_gate)
+				{
+					return double.IsNaN(_origin) ? 0.0 : _origin;
+				}
+			}
+		}
+
+		public byte[] RentRawBuffer(int length)
+		{
+			lock (_gate)
+			{
+				while (_rawBuffers.Count > 0)
+				{
+					byte[] buffer = _rawBuffers.Pop();
+					if (buffer.Length == length)
+					{
+						return buffer;
+					}
+				}
+			}
+
+			return new byte[length];
+		}
+
+		public void EnqueueRawFrame(double time, byte[] rgba)
+		{
+			Enqueue(new QueuedFrame { Time = time, Data = rgba, IsJpeg = false });
+		}
+
+		public void EnqueueJpegFrame(double time, byte[] jpeg)
+		{
+			Enqueue(new QueuedFrame { Time = time, Data = jpeg, IsJpeg = true });
+		}
+
+		/// <summary>Writes the last held frame and waits until every frame file is on disk.</summary>
+		public void Complete()
+		{
+			Stop(false);
+		}
+
+		/// <summary>Drops the queued frames and waits for the writer to stop.</summary>
+		public void Abort()
+		{
+			Stop(true);
+		}
+
+		private void Stop(bool abort)
+		{
+			lock (_gate)
+			{
+				if (_stopped)
+				{
+					return;
+				}
+
+				_aborted = abort;
+				_closing = true;
+				if (abort)
+				{
+					_queue.Clear();
+				}
+				Monitor.PulseAll(_gate);
+			}
+
+			try
+			{
+				_thread.Join(TimeSpan.FromSeconds(abort ? 5.0 : 900.0));
+			}
+			catch (Exception exception)
+			{
+				Debug.LogWarning("Could not stop the video frame writer: " + exception.Message);
+			}
+
+			lock (_gate)
+			{
+				_stopped = true;
+			}
+		}
+
+		private void Enqueue(QueuedFrame frame)
+		{
+			lock (_gate)
+			{
+				if (_closing)
+				{
+					ReturnRawBuffer(frame.Data, !frame.IsJpeg);
+					return;
+				}
+
+				_queue.Enqueue(frame);
+				Monitor.PulseAll(_gate);
+			}
+		}
+
+		private void Run()
+		{
+			while (true)
+			{
+				QueuedFrame frame;
+				lock (_gate)
+				{
+					while (_queue.Count == 0 && !_closing)
+					{
+						Monitor.Wait(_gate);
+					}
+
+					if (_queue.Count == 0)
+					{
+						break;
+					}
+
+					frame = _queue.Dequeue();
+				}
+
+				try
+				{
+					Process(frame);
+				}
+				catch (Exception exception)
+				{
+					SetError(exception.Message);
+				}
+			}
+
+			try
+			{
+				bool aborted;
+				lock (_gate)
+				{
+					aborted = _aborted;
+				}
+				if (!aborted)
+				{
+					FlushLastFrame();
+				}
+			}
+			catch (Exception exception)
+			{
+				SetError(exception.Message);
+			}
+		}
+
+		private void Process(QueuedFrame frame)
+		{
+			byte[] jpeg;
+			if (frame.IsJpeg)
+			{
+				jpeg = frame.Data;
+			}
+			else
+			{
+				try
+				{
+					jpeg = ImageConversion.EncodeArrayToJPG(
+						frame.Data,
+						UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB,
+						(uint)_width,
+						(uint)_height,
+						0,
+						_jpegQuality);
+				}
+				finally
+				{
+					lock (_gate)
+					{
+						ReturnRawBuffer(frame.Data, true);
+					}
+				}
+			}
+
+			if (jpeg == null || jpeg.Length == 0)
+			{
+				throw new InvalidOperationException("Could not encode a captured frame.");
+			}
+
+			lock (_gate)
+			{
+				_capturedCount++;
+			}
+			HoldFrame(frame.Time, jpeg);
+		}
+
+		private void HoldFrame(double time, byte[] jpeg)
+		{
+			if (double.IsNaN(_origin))
+			{
+				_origin = time;
+			}
+
+			if (_pendingJpeg == null)
+			{
+				_pendingStartSlot = 0;
+				_pendingTime = time;
+				_pendingJpeg = jpeg;
+				return;
+			}
+
+			// The frame keeps its slot until the middle between it and the next captured frame.
+			// A slot then takes the frame that is nearest in time instead of always the older
+			// one, so a jitter of a few milliseconds in the capture clock does not add a
+			// duplicated frame.
+			double boundary = (_pendingTime + time) * 0.5;
+			int endSlot = SlotIndex(boundary);
+			WriteSlotRange(_pendingStartSlot, endSlot, _pendingJpeg);
+			_pendingStartSlot = Math.Max(endSlot, _slotCount);
+
+			_pendingTime = time;
+			_pendingJpeg = jpeg;
+		}
+
+		private void FlushLastFrame()
+		{
+			if (_pendingJpeg == null)
+			{
+				return;
+			}
+
+			WriteSlotRange(_pendingStartSlot, SlotIndex(_pendingTime + 0.5 / _fps), _pendingJpeg);
+			_pendingJpeg = null;
+		}
+
+		// Writes one frame into every 1/fps slot of the range. One frame per slot gives a
+		// constant frame rate video, so the encoder never has to duplicate or drop a frame and
+		// the video keeps the exact length of the music.
+		private void WriteSlotRange(int start, int end, byte[] jpeg)
+		{
+			start = Math.Max(start, _slotCount);
+			for (int slot = start; slot < end; slot++)
+			{
+				File.WriteAllBytes(Path.Combine(_directory, SlotFileName(slot)), jpeg);
+			}
+
+			if (end > _slotCount)
+			{
+				lock (_gate)
+				{
+					_slotCount = end;
+				}
+			}
+		}
+
+		private int SlotIndex(double time)
+		{
+			double step = 1.0 / _fps;
+			int index = (int)Math.Ceiling((time - _origin) / step - 1e-6);
+			return Math.Max(0, index);
+		}
+
+		private static string SlotFileName(int slot)
+		{
+			return "frame_" + slot.ToString("D6", CultureInfo.InvariantCulture) + ".jpg";
+		}
+
+		private void SetError(string message)
+		{
+			lock (_gate)
+			{
+				if (_error == null)
+				{
+					_error = message;
+				}
+			}
+		}
+
+		private void ReturnRawBuffer(byte[] buffer, bool pooled)
+		{
+			if (!pooled || buffer == null || _rawBuffers.Count >= 8)
+			{
+				return;
+			}
+
+			_rawBuffers.Push(buffer);
+		}
 	}
 
 	internal sealed class CustomMusicScoreVideoSeEvent
@@ -1363,6 +1862,9 @@ namespace Sekai.CustomMusicScoreManager
 		public string CueName { get; }
 
 		public double MusicTime { get; }
+
+		// Long note SEs are held until the note tail, so the mix must cut them there.
+		public double EndMusicTime { get; set; } = double.PositiveInfinity;
 	}
 
 	internal static class CustomMusicScoreVideoAudioMixer
@@ -1381,27 +1883,25 @@ namespace Sekai.CustomMusicScoreManager
 
 		private const int OutputBytesPerSample = 2;
 
+		// Short fade at a forced SE end, so a cut long note SE does not click.
+		private const int HeldSeFadeFrames = 480;
+
 		public static bool Build(
 			string outputPath,
 			byte[] musicWavData,
 			List<byte[]>[] seBundles,
 			List<CustomMusicScoreVideoSeEvent> soundEffects,
-			List<CustomMusicScoreVideoFrame> frames,
 			double firstFrameOffsetSeconds,
+			double videoDurationSeconds,
 			float musicVolume,
 			float seVolume)
 		{
-			if (string.IsNullOrEmpty(outputPath) || frames == null || frames.Count == 0)
+			if (string.IsNullOrEmpty(outputPath) || videoDurationSeconds <= 0.0)
 			{
 				return false;
 			}
 
-			double lastInterval = frames.Count > 1
-				? frames[frames.Count - 1].Time - frames[frames.Count - 2].Time
-				: 1.0 / 60.0;
-			lastInterval = Math.Max(0.001, Math.Min(lastInterval, 5.0));
-			double videoDuration = frames[frames.Count - 1].Time - firstFrameOffsetSeconds + lastInterval;
-			int totalSampleFrames = Math.Max(1, (int)Math.Ceiling(videoDuration * OutputSampleRate));
+			int totalSampleFrames = Math.Max(1, (int)Math.Ceiling(videoDurationSeconds * OutputSampleRate));
 			float[] mix = new float[totalSampleFrames * OutputChannels];
 
 			if (musicWavData != null
@@ -1497,6 +1997,16 @@ namespace Sekai.CustomMusicScoreManager
 						pitchRatio = Math.Max(0.25, Math.Min(pitchRatio, 4.0));
 						double step = audio.SampleRate / (double)OutputSampleRate * pitchRatio;
 						int endFrame = Math.Min(totalSampleFrames, startFrame + (int)Math.Ceiling(audio.SampleCount / step) + 2);
+						int endLimitFrame = int.MaxValue;
+						int fadeFrames = 0;
+						if (!double.IsInfinity(soundEffect.EndMusicTime))
+						{
+							// The live scene stopped this held SE at the long note tail. End the
+							// audio there instead of playing the full decoded wave.
+							endLimitFrame = Math.Max(0, (int)Math.Round((soundEffect.EndMusicTime - firstFrameOffsetSeconds) * OutputSampleRate));
+							endFrame = Math.Min(endFrame, endLimitFrame);
+							fadeFrames = Math.Min(HeldSeFadeFrames, Math.Max(0, endLimitFrame - Math.Max(0, startFrame)));
+						}
 						for (int outputFrame = Math.Max(0, startFrame); outputFrame < endFrame; outputFrame++)
 						{
 							double sourcePosition = (outputFrame - startFrame) * step;
@@ -1506,12 +2016,17 @@ namespace Sekai.CustomMusicScoreManager
 								break;
 							}
 							float fraction = (float)(sourcePosition - sourceFrame);
+							float gain = 1f;
+							if (fadeFrames > 0 && outputFrame > endLimitFrame - fadeFrames)
+							{
+								gain = Mathf.Clamp01((endLimitFrame - outputFrame) / (float)fadeFrames);
+							}
 
 							if (audio.Channels <= 1)
 							{
 								float sample = ReadSample(audio.Samples, sourceFrame, 1, 0);
 								float next = ReadSample(audio.Samples, sourceFrame + 1, 1, 0);
-								float value = Mathf.Lerp(sample, next, fraction) * volume;
+								float value = Mathf.Lerp(sample, next, fraction) * volume * gain;
 								mix[outputFrame * 2] += value;
 								mix[outputFrame * 2 + 1] += value;
 							}
@@ -1522,7 +2037,7 @@ namespace Sekai.CustomMusicScoreManager
 									int sourceChannel = Mathf.Min(channel, audio.Channels - 1);
 									float sample = ReadSample(audio.Samples, sourceFrame, audio.Channels, sourceChannel);
 									float next = ReadSample(audio.Samples, sourceFrame + 1, audio.Channels, sourceChannel);
-									mix[outputFrame * 2 + channel] += Mathf.Lerp(sample, next, fraction) * volume;
+									mix[outputFrame * 2 + channel] += Mathf.Lerp(sample, next, fraction) * volume * gain;
 								}
 							}
 						}

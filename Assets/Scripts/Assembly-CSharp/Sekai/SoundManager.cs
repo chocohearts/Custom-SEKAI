@@ -76,6 +76,7 @@ namespace Sekai
 		private readonly Dictionary<string, string> convertSeTable = new Dictionary<string, string>();
 		private readonly HashSet<string> warnedMissingBundles = new HashSet<string>();
 		private readonly HashSet<string> warnedMissingCues = new HashSet<string>();
+		private readonly Dictionary<uint, string> ingameSeCueNameByPlaybackId = new Dictionary<uint, string>();
 		private CriAtomExPlayer soundEffectPlayer;
 		private CriAtomExPlayer ingameSoundEffectPlayer;
 		private CriAtomExPlayer ingameBgmPlayer;
@@ -103,6 +104,17 @@ namespace Sekai
 		public static SoundManager Instance => instance;
 
 		public static event Action<string> IngameSePlayed;
+
+		/// <summary>
+		/// Reports a started in-game SE with its playback id, so the custom chart MP4 export
+		/// can match a later stop request to that exact playback.
+		/// </summary>
+		public static event Action<string, uint> IngameSePlaybackStarted;
+
+		/// <summary>
+		/// Reports an in-game SE playback that was stopped by id.
+		/// </summary>
+		public static event Action<string, uint> IngameSePlaybackStopped;
 
 		public void Initialize()
 		{
@@ -574,6 +586,7 @@ namespace Sekai
 				return;
 			}
 			new CriAtomExPlayback(playbackId).Stop();
+			NotifyIngameSePlaybackStopped(playbackId);
 		}
 
 		public void ResumeIngameSe()
@@ -624,6 +637,7 @@ namespace Sekai
 				player.Loop(false);
 				player.SetStartTime(0L);
 				CriAtomExPlayback playback = player.Start();
+				RecordIngameSePlayback(resolvedCueName, playback.id);
 				NotifyIngameSePlayed(resolvedCueName);
 				return playback.id;
 			}
@@ -650,6 +664,42 @@ namespace Sekai
 				player.SetVoicePriority(priority);
 				player.Start();
 				NotifyIngameSePlayed(resolvedCueName);
+			}
+			catch (Exception exception)
+			{
+				Debug.LogException(exception);
+			}
+		}
+
+		private void RecordIngameSePlayback(string cueName, uint playbackId)
+		{
+			if (playbackId == 0 || string.IsNullOrEmpty(cueName))
+			{
+				return;
+			}
+
+			ingameSeCueNameByPlaybackId[playbackId] = cueName;
+			try
+			{
+				IngameSePlaybackStarted?.Invoke(cueName, playbackId);
+			}
+			catch (Exception exception)
+			{
+				Debug.LogException(exception);
+			}
+		}
+
+		private void NotifyIngameSePlaybackStopped(uint playbackId)
+		{
+			if (!ingameSeCueNameByPlaybackId.TryGetValue(playbackId, out string cueName))
+			{
+				return;
+			}
+
+			ingameSeCueNameByPlaybackId.Remove(playbackId);
+			try
+			{
+				IngameSePlaybackStopped?.Invoke(cueName, playbackId);
 			}
 			catch (Exception exception)
 			{
