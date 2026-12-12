@@ -119,7 +119,7 @@ namespace Sekai.Live
 			SetupDeadMask();
 			ResolveChildViews();
 			lifeView?.Setup(OnPause);
-			scoreView?.Setup(controller?.BootData?.MusicData);
+			scoreView?.Setup(controller?.BootData);
 			skillView?.Setup();
 			comboView?.Setup(controller?.Settings?.UseAllPerfectEffect ?? false);
 			countdownView?.Setup();

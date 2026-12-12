@@ -112,6 +112,9 @@ namespace Sekai
 		[Key("FeverEffectTypeIndex")]
 		public int FeverEffectTypeIndex { get; set; }
 
+		[Key("TeamPower")]
+		public int? TeamPower { get; set; }
+
 		[Key("TotalPowerUpperLimit")]
 		public int? TotalPowerUpperLimit { get; set; }
 

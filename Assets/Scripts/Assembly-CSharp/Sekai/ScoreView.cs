@@ -55,7 +55,7 @@ namespace Sekai
 
 		private bool inverseScale;
 
-		public void Setup(LiveMusicData musicData)
+		public void Setup(LiveBootDataBase bootData)
 		{
 			if (scoreGauge != null)
 			{
@@ -65,7 +65,9 @@ namespace Sekai
 			SetupGaugeRankPosition(gaugeRankA, ScoreGaugeCalculator.RankRateA);
 			SetupGaugeRankPosition(gaugeRankB, ScoreGaugeCalculator.RankRateB);
 			SetupGaugeRankPosition(gaugeRankC, ScoreGaugeCalculator.RankRateC);
-			scoreGaugeCalculator = ScoreGaugeCalculator.Create(musicData?.Score);
+			// OpenSekai: the gauge and its rank marks use the same level based borders as the score logic.
+			ScoreLogic.GetRankThresholds(bootData?.MusicData?.PlayLevel ?? 0, out int rankS, out int rankA, out int rankB, out int rankC);
+			scoreGaugeCalculator = ScoreGaugeCalculator.Create(rankS, rankA, rankB, rankC);
 			inverseScale = addScoreRoot != null && addScoreRoot.localScale.y < 0f;
 			CreateAddScoreAnimation();
 			Clear();

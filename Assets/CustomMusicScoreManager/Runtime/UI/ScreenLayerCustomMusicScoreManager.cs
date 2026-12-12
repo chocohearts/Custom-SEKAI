@@ -72,6 +72,36 @@ namespace Sekai.CustomMusicScoreManager
 
 		private const float MaxVisualAlphaPercent = 100f;
 
+		private const int MinTeamPower = 1;
+
+		private const int MaxTeamPower = 999999;
+
+		private const float SettingsDialogWidth = 1250f;
+
+		private const float SettingsDialogHeight = 1000f;
+
+		private const float SettingsTabWidth = 172f;
+
+		private const float SettingsTabHeight = 44f;
+
+		private const float SettingRowHeight = 54f;
+
+		private const float SettingControlWidth = 232f;
+
+		private const float SettingFieldHeight = 44f;
+
+		private static readonly Color32 SettingsTabActiveColor = new Color32(24, 29, 36, 255);
+
+		private static readonly Color32 SettingsTabInactiveColor = new Color32(40, 47, 57, 255);
+
+		private static readonly Color32 SettingsTabActiveTextColor = new Color32(240, 245, 250, 255);
+
+		private static readonly Color32 SettingsTabInactiveTextColor = new Color32(158, 170, 183, 255);
+
+		private static readonly Color32 SettingsAccentColor = new Color32(92, 168, 255, 255);
+
+		private static readonly Color32 SettingsRowDividerColor = new Color32(52, 61, 73, 255);
+
 		private static readonly string[] DifficultyTypes =
 		{
 			"easy",
@@ -128,6 +158,8 @@ namespace Sekai.CustomMusicScoreManager
 		private Button _scoreSelectButton;
 		private Button _videoSelectButton;
 		private RectTransform _settingsOverlay;
+		private ScrollRect _settingsScroll;
+		private readonly List<SettingsTabView> _settingsTabs = new List<SettingsTabView>();
 		private TMP_InputField _settingLiveBgmInput;
 		private TMP_InputField _settingLiveSeInput;
 		private TMP_InputField _settingNoteSpeedInput;
@@ -135,6 +167,7 @@ namespace Sekai.CustomMusicScoreManager
 		private TMP_InputField _settingNoteShowRateInput;
 		private TMP_InputField _settingNoteLineAlphaInput;
 		private TMP_InputField _settingGuideLineAlphaInput;
+		private TMP_InputField _settingTeamPowerInput;
 		private TextMeshProUGUI _settingNoteSkinLabel;
 		private int _settingNoteSkinIndex;
 		private TextMeshProUGUI _settingNoteSeLabel;
@@ -412,53 +445,82 @@ namespace Sekai.CustomMusicScoreManager
 			_settingsOverlay.gameObject.SetActive(false);
 
 			RectTransform dialog = CreatePanel("SettingsDialog", _settingsOverlay, new Color32(31, 37, 45, 255));
-			SetAnchor(dialog, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 960f));
+			SetAnchor(dialog, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(SettingsDialogWidth, SettingsDialogHeight));
 
 			VerticalLayoutGroup dialogLayout = dialog.gameObject.AddComponent<VerticalLayoutGroup>();
-			dialogLayout.padding = new RectOffset(32, 32, 32, 32);
-			dialogLayout.spacing = 16f;
+			dialogLayout.padding = new RectOffset(28, 28, 24, 24);
+			dialogLayout.spacing = 12f;
 			dialogLayout.childControlWidth = true;
 			dialogLayout.childControlHeight = true;
 			dialogLayout.childForceExpandWidth = true;
 			dialogLayout.childForceExpandHeight = false;
 
-			TextMeshProUGUI title = CreateLocalizedText("Title", dialog, "WORD_CMS_SETTINGS_TITLE", 36, FontStyles.Bold, TextAlignmentOptions.Left);
+			TextMeshProUGUI title = CreateLocalizedText("Title", dialog, "WORD_CMS_SETTINGS_TITLE", 34, FontStyles.Bold, TextAlignmentOptions.Left);
 			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredHeight = 46f;
+			titleLayout.preferredHeight = 44f;
+
+			RectTransform tabBar = CreateRect("SettingsTabs", dialog);
+			LayoutElement tabBarLayout = tabBar.gameObject.AddComponent<LayoutElement>();
+			tabBarLayout.preferredHeight = SettingsTabHeight;
+			tabBarLayout.minHeight = SettingsTabHeight;
+			HorizontalLayoutGroup tabBarGroup = tabBar.gameObject.AddComponent<HorizontalLayoutGroup>();
+			tabBarGroup.spacing = 4f;
+			tabBarGroup.childAlignment = TextAnchor.MiddleLeft;
+			tabBarGroup.childControlWidth = false;
+			tabBarGroup.childControlHeight = true;
+			tabBarGroup.childForceExpandWidth = false;
+			tabBarGroup.childForceExpandHeight = false;
+			CreateSettingsTab(tabBar, "WORD_CMS_SETTINGS_TAB_GENERAL");
+			CreateSettingsTab(tabBar, "WORD_CMS_SETTINGS_TAB_GAMEPLAY");
+			CreateSettingsTab(tabBar, "WORD_CMS_SETTINGS_TAB_APPEARANCE");
 
 			ScrollRect settingsScroll = CreateMaskedScrollRect("SettingsScroll", dialog, out RectTransform settingsContent);
+			_settingsScroll = settingsScroll;
 			settingsScroll.scrollSensitivity = 48f;
 			LayoutElement settingsScrollLayout = settingsScroll.gameObject.AddComponent<LayoutElement>();
-			settingsScrollLayout.preferredHeight = 760f;
-			settingsScrollLayout.minHeight = 1f;
+			settingsScrollLayout.preferredHeight = 440f;
+			settingsScrollLayout.minHeight = 240f;
 			settingsScrollLayout.flexibleHeight = 1f;
 
 			VerticalLayoutGroup settingsLayout = settingsContent.gameObject.AddComponent<VerticalLayoutGroup>();
-			settingsLayout.padding = new RectOffset(16, 16, 16, 16);
-			settingsLayout.spacing = 16f;
+			settingsLayout.padding = new RectOffset(0, 0, 0, 0);
+			settingsLayout.spacing = 0f;
 			settingsLayout.childControlWidth = true;
-			settingsLayout.childControlHeight = true;
+			settingsLayout.childControlHeight = false;
 			settingsLayout.childForceExpandWidth = true;
 			settingsLayout.childForceExpandHeight = false;
 			ContentSizeFitter settingsFitter = settingsContent.gameObject.AddComponent<ContentSizeFitter>();
 			settingsFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-			_settingLiveBgmInput = CreateInputField(settingsContent, "音乐音量", "0.0 - 1.0", "WORD_CMS_SETTING_MUSIC_VOLUME");
-			_settingLiveSeInput = CreateInputField(settingsContent, "音效音量", "0.0 - 1.0", "WORD_CMS_SETTING_SE_VOLUME");
-			_settingNoteSpeedInput = CreateInputField(settingsContent, "音符流速", "1.0 - 12.0", "WORD_CMS_SETTING_NOTE_SPEED");
-			_settingTimingAdjustInput = CreateInputField(settingsContent, "判定偏移", "-20.0 - 20.0", "WORD_CMS_SETTING_TIMING_OFFSET");
-			_settingNoteShowRateInput = CreateInputField(settingsContent, "上隐挡板", "0 - 100", "WORD_CMS_SETTING_NOTE_HIDE_RATE");
-			_settingNoteLineAlphaInput = CreateInputField(settingsContent, "长条线不透明度", "10 - 100", "WORD_CMS_SETTING_NOTE_ALPHA");
-			_settingGuideLineAlphaInput = CreateInputField(settingsContent, "Guide线不透明度", "10 - 100", "WORD_CMS_SETTING_GUIDE_ALPHA");
-			CreateSettingNoteSkinSelector(settingsContent);
-			CreateSettingNoteSeSelector(settingsContent);
-			CreateSettingNoteEffectSelector(settingsContent);
-			CreateSettingSimultaneousLineSelector(settingsContent);
-			CreateSettingMusicInfoDisplayModeSelector(settingsContent);
-			CreateSettingLiveBackgroundModeSelector(settingsContent);
-			CreateSettingFastLateFlickSelector(settingsContent);
-			CreateSettingFullscreenSelector(settingsContent);
-			CreateSettingLanguageSelector(settingsContent);
+			RectTransform generalPage = CreateSettingsPage("GeneralPage", settingsContent, 0);
+			CreateSettingSectionHeader(generalPage, "WORD_CMS_SETTINGS_SECTION_INTERFACE");
+			CreateSettingLanguageSelector(generalPage);
+			CreateSettingFullscreenSelector(generalPage);
+			CreateSettingSectionHeader(generalPage, "WORD_CMS_SETTINGS_SECTION_AUDIO");
+			_settingLiveBgmInput = CreateSettingInputRow(generalPage, "WORD_CMS_SETTING_MUSIC_VOLUME", "0.0 - 1.0");
+			_settingLiveSeInput = CreateSettingInputRow(generalPage, "WORD_CMS_SETTING_SE_VOLUME", "0.0 - 1.0");
+
+			RectTransform gameplayPage = CreateSettingsPage("GameplayPage", settingsContent, 1);
+			CreateSettingSectionHeader(gameplayPage, "WORD_CMS_SETTINGS_SECTION_NOTES");
+			_settingNoteSpeedInput = CreateSettingInputRow(gameplayPage, "WORD_CMS_SETTING_NOTE_SPEED", "1.0 - 12.0");
+			_settingTimingAdjustInput = CreateSettingInputRow(gameplayPage, "WORD_CMS_SETTING_TIMING_OFFSET", "-20.0 - 20.0");
+			_settingNoteShowRateInput = CreateSettingInputRow(gameplayPage, "WORD_CMS_SETTING_NOTE_HIDE_RATE", "0 - 100");
+			CreateSettingSectionHeader(gameplayPage, "WORD_CMS_SETTINGS_SECTION_JUDGMENT");
+			CreateSettingSimultaneousLineSelector(gameplayPage);
+			CreateSettingFastLateFlickSelector(gameplayPage);
+			CreateSettingSectionHeader(gameplayPage, "WORD_CMS_SETTINGS_SECTION_SCORE");
+			_settingTeamPowerInput = CreateSettingInputRow(gameplayPage, "WORD_CMS_SETTING_TEAM_POWER", "1 - 999999");
+
+			RectTransform appearancePage = CreateSettingsPage("AppearancePage", settingsContent, 2);
+			CreateSettingSectionHeader(appearancePage, "WORD_CMS_SETTINGS_SECTION_NOTES");
+			CreateSettingNoteSkinSelector(appearancePage);
+			CreateSettingNoteSeSelector(appearancePage);
+			CreateSettingNoteEffectSelector(appearancePage);
+			_settingNoteLineAlphaInput = CreateSettingInputRow(appearancePage, "WORD_CMS_SETTING_NOTE_ALPHA", "10 - 100");
+			_settingGuideLineAlphaInput = CreateSettingInputRow(appearancePage, "WORD_CMS_SETTING_GUIDE_ALPHA", "10 - 100");
+			CreateSettingSectionHeader(appearancePage, "WORD_CMS_SETTINGS_SECTION_LIVE");
+			CreateSettingMusicInfoDisplayModeSelector(appearancePage);
+			CreateSettingLiveBackgroundModeSelector(appearancePage);
 
 			RectTransform buttonRow = CreateRect("ButtonRow", dialog);
 			LayoutElement buttonRowLayout = buttonRow.gameObject.AddComponent<LayoutElement>();
@@ -474,6 +536,195 @@ namespace Sekai.CustomMusicScoreManager
 
 			CreateLocalizedButton("CancelButton", buttonRow, "WORD_CMS_CANCEL", CloseSettings, 150f, 52f);
 			CreateLocalizedButton("SaveButton", buttonRow, "WORD_CMS_SAVE", SaveSettings, 150f, 52f);
+			SetSettingsTab(0);
+		}
+
+		private void CreateSettingsTab(Transform parent, string wordingKey)
+		{
+			RectTransform tab = CreateRect("Tab", parent);
+			LayoutElement tabLayout = tab.gameObject.AddComponent<LayoutElement>();
+			tabLayout.preferredWidth = SettingsTabWidth;
+			tabLayout.minWidth = SettingsTabWidth;
+			tabLayout.preferredHeight = SettingsTabHeight;
+			tabLayout.minHeight = SettingsTabHeight;
+
+			Image background = tab.gameObject.AddComponent<Image>();
+			background.color = SettingsTabInactiveColor;
+			Button button = tab.gameObject.AddComponent<Button>();
+			button.targetGraphic = background;
+			button.transition = Selectable.Transition.ColorTint;
+			ColorBlock colors = button.colors;
+			colors.normalColor = Color.white;
+			colors.highlightedColor = new Color32(226, 236, 246, 255);
+			colors.pressedColor = new Color32(198, 216, 232, 255);
+			colors.selectedColor = Color.white;
+			colors.disabledColor = new Color32(120, 126, 132, 120);
+			button.colors = colors;
+			int index = _settingsTabs.Count;
+			button.onClick.AddListener(() => SetSettingsTab(index));
+
+			TextMeshProUGUI label = CreateLocalizedText("Label", tab, wordingKey, 21, FontStyles.Bold, TextAlignmentOptions.Center);
+			label.raycastTarget = false;
+			label.color = SettingsTabInactiveTextColor;
+			Stretch(label.rectTransform);
+
+			Image underline = CreateImage("Underline", tab, SettingsAccentColor);
+			underline.raycastTarget = false;
+			SetStretchBottom(underline.rectTransform, 0f, 0f, 0f, 3f);
+
+			_settingsTabs.Add(new SettingsTabView(button, background, underline, label));
+		}
+
+		private void SetSettingsTab(int index)
+		{
+			if (_settingsTabs.Count == 0)
+			{
+				return;
+			}
+
+			index = Mathf.Clamp(index, 0, _settingsTabs.Count - 1);
+			for (int i = 0; i < _settingsTabs.Count; i++)
+			{
+				SettingsTabView tab = _settingsTabs[i];
+				bool isSelected = i == index;
+				if (tab.Background != null)
+				{
+					tab.Background.color = isSelected ? SettingsTabActiveColor : SettingsTabInactiveColor;
+				}
+				if (tab.Label != null)
+				{
+					tab.Label.color = isSelected ? SettingsTabActiveTextColor : SettingsTabInactiveTextColor;
+				}
+				if (tab.Underline != null)
+				{
+					tab.Underline.gameObject.SetActive(isSelected);
+				}
+				if (tab.Page != null)
+				{
+					tab.Page.gameObject.SetActive(isSelected);
+				}
+			}
+
+			if (_settingsScroll != null)
+			{
+				_settingsScroll.verticalNormalizedPosition = 1f;
+				if (_settingsScroll.content != null)
+				{
+					LayoutRebuilder.ForceRebuildLayoutImmediate(_settingsScroll.content);
+				}
+			}
+		}
+
+		private RectTransform CreateSettingsPage(string name, Transform parent, int tabIndex)
+		{
+			RectTransform page = CreateRect(name, parent);
+			page.anchorMin = new Vector2(0f, 1f);
+			page.anchorMax = new Vector2(1f, 1f);
+			page.pivot = new Vector2(0.5f, 1f);
+			VerticalLayoutGroup pageLayout = page.gameObject.AddComponent<VerticalLayoutGroup>();
+			pageLayout.padding = new RectOffset(0, 0, 0, 0);
+			pageLayout.spacing = 0f;
+			pageLayout.childControlWidth = true;
+			pageLayout.childControlHeight = true;
+			pageLayout.childForceExpandWidth = true;
+			pageLayout.childForceExpandHeight = false;
+			ContentSizeFitter pageFitter = page.gameObject.AddComponent<ContentSizeFitter>();
+			pageFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+			if (tabIndex >= 0 && tabIndex < _settingsTabs.Count)
+			{
+				_settingsTabs[tabIndex].Page = page;
+			}
+			return page;
+		}
+
+		private void CreateSettingSectionHeader(Transform parent, string titleKey)
+		{
+			RectTransform header = CreateRect("SectionHeader", parent);
+			LayoutElement headerLayout = header.gameObject.AddComponent<LayoutElement>();
+			headerLayout.preferredHeight = 52f;
+			headerLayout.minHeight = 52f;
+
+			TextMeshProUGUI label = CreateLocalizedText("Title", header, titleKey, 20, FontStyles.Bold, TextAlignmentOptions.BottomLeft);
+			label.color = new Color32(150, 162, 176, 255);
+			label.raycastTarget = false;
+			SetStretchOffsets(label.rectTransform, 2f, 14f, 2f, 10f);
+
+			Image line = CreateImage("Line", header, SettingsRowDividerColor);
+			line.raycastTarget = false;
+			SetStretchBottom(line.rectTransform, 0f, 0f, 0f, 1f);
+		}
+
+		private RectTransform CreateSettingRow(Transform parent, string labelKey)
+		{
+			RectTransform row = CreateRect("SettingRow", parent);
+			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
+			rowLayout.preferredHeight = SettingRowHeight;
+			rowLayout.minHeight = SettingRowHeight;
+
+			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+			rowGroup.spacing = 24f;
+			rowGroup.childAlignment = TextAnchor.MiddleLeft;
+			rowGroup.childControlWidth = true;
+			rowGroup.childControlHeight = true;
+			rowGroup.childForceExpandWidth = false;
+			rowGroup.childForceExpandHeight = false;
+
+			TextMeshProUGUI label = CreateLocalizedText("Label", row, labelKey, 23, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.raycastTarget = false;
+			LayoutElement labelLayout = label.gameObject.AddComponent<LayoutElement>();
+			labelLayout.flexibleWidth = 1f;
+			labelLayout.preferredHeight = SettingRowHeight;
+			labelLayout.minHeight = SettingRowHeight;
+
+			Image divider = CreateImage("Divider", row, SettingsRowDividerColor);
+			divider.raycastTarget = false;
+			LayoutElement dividerLayout = divider.gameObject.AddComponent<LayoutElement>();
+			dividerLayout.ignoreLayout = true;
+			SetStretchBottom(divider.rectTransform, 0f, 0f, 0f, 1f);
+			return row;
+		}
+
+		private TMP_InputField CreateSettingInputRow(Transform parent, string labelKey, string placeholder)
+		{
+			RectTransform row = CreateSettingRow(parent, labelKey);
+
+			GameObject fieldObject = new GameObject("Field", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
+			fieldObject.transform.SetParent(row, false);
+			RectTransform fieldRect = fieldObject.GetComponent<RectTransform>();
+			LayoutElement fieldLayout = fieldObject.AddComponent<LayoutElement>();
+			fieldLayout.preferredWidth = SettingControlWidth;
+			fieldLayout.minWidth = SettingControlWidth;
+			fieldLayout.preferredHeight = SettingFieldHeight;
+			fieldLayout.minHeight = SettingFieldHeight;
+			fieldObject.GetComponent<Image>().color = new Color32(22, 26, 32, 255);
+
+			RectTransform textArea = CreateRect("Text Area", fieldRect);
+			textArea.gameObject.AddComponent<RectMask2D>();
+			SetStretchOffsets(textArea, 14f, 7f, 14f, 7f);
+
+			TextMeshProUGUI text = CreateText("Text", textArea, string.Empty, 22, FontStyles.Normal, TextAlignmentOptions.Left);
+			SetStretchOffsets(text.rectTransform, 4f, 0f, 4f, 0f);
+			text.raycastTarget = false;
+
+			TextMeshProUGUI placeholderText = CreateText("Placeholder", textArea, placeholder, 22, FontStyles.Normal, TextAlignmentOptions.Left);
+			SetStretchOffsets(placeholderText.rectTransform, 4f, 0f, 4f, 0f);
+			placeholderText.color = new Color32(136, 146, 158, 180);
+			placeholderText.raycastTarget = false;
+
+			TMP_InputField input = fieldObject.GetComponent<TMP_InputField>();
+			input.textViewport = textArea;
+			input.textComponent = text;
+			input.placeholder = placeholderText;
+			input.targetGraphic = fieldObject.GetComponent<Image>();
+			return input;
+		}
+
+		private Button CreateSettingCycleRow(Transform parent, string labelKey, UnityEngine.Events.UnityAction onClick, out TextMeshProUGUI valueLabel)
+		{
+			RectTransform row = CreateSettingRow(parent, labelKey);
+			Button button = CreateButton("Button", row, string.Empty, onClick, SettingControlWidth, SettingFieldHeight);
+			valueLabel = button.GetComponentInChildren<TextMeshProUGUI>(true);
+			return button;
 		}
 
 		private void OpenSettings()
@@ -489,6 +740,7 @@ namespace Sekai.CustomMusicScoreManager
 			_settingNoteShowRateInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData._noteShowRate * 100f));
 			_settingNoteLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetNoteAlpha() * 100f));
 			_settingGuideLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetGuideAlpha() * 100f));
+			_settingTeamPowerInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.TeamPower ?? Sekai.Core.Live.ScoreLogic.DefaultTeamPower));
 			SetSettingNoteSkinIndex(liveSettingData.NoteSkinIndex);
 			SetSettingNoteSeIndex(liveSettingData.NoteSeIndex);
 			SetSettingNoteEffectIndex(liveSettingData.NoteEffect);
@@ -499,6 +751,7 @@ namespace Sekai.CustomMusicScoreManager
 			SetSettingFullscreen(localSettings.FullscreenEnabled ?? Screen.fullScreen);
 			_settingsOverlay.gameObject.SetActive(true);
 			_settingsOverlay.SetAsLastSibling();
+			SetSettingsTab(0);
 		}
 
 		private void CloseSettings()
@@ -545,6 +798,11 @@ namespace Sekai.CustomMusicScoreManager
 			liveSettingData.CustomMusicScoreMusicInfoDisplayMode = _settingMusicInfoDisplayMode;
 			liveSettingData.CustomMusicScoreLiveBackgroundMode = _settingLiveBackgroundMode;
 			liveSettingData.IsFastLateFlick = _settingFastLateFlickEnabled;
+			liveSettingData.TeamPower = Mathf.RoundToInt(ParseClampedSetting(
+				_settingTeamPowerInput.text,
+				MinTeamPower,
+				MaxTeamPower,
+				liveSettingData.TeamPower ?? Sekai.Core.Live.ScoreLogic.DefaultTeamPower));
 			if (ShouldShowDesktopFullscreenSetting())
 			{
 				localSettings.FullscreenEnabled = _settingFullscreenEnabled;
@@ -570,6 +828,7 @@ namespace Sekai.CustomMusicScoreManager
 			_settingNoteShowRateInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData._noteShowRate * 100f));
 			_settingNoteLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetNoteAlpha() * 100f));
 			_settingGuideLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetGuideAlpha() * 100f));
+			_settingTeamPowerInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.TeamPower ?? 0));
 			SetSettingNoteSkinIndex(liveSettingData.NoteSkinIndex);
 			SetSettingNoteSeIndex(liveSettingData.NoteSeIndex);
 			SetSettingNoteEffectIndex(liveSettingData.NoteEffect);
@@ -598,28 +857,7 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CreateSettingNoteSkinSelector(Transform parent)
 		{
-			RectTransform row = CreateRect("NoteSkinSelector", parent);
-			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
-			rowLayout.preferredHeight = 58f;
-			rowLayout.minHeight = 58f;
-
-			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-			rowGroup.spacing = 16f;
-			rowGroup.childAlignment = TextAnchor.MiddleLeft;
-			rowGroup.childControlWidth = true;
-			rowGroup.childControlHeight = true;
-			rowGroup.childForceExpandWidth = false;
-			rowGroup.childForceExpandHeight = false;
-
-			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_NOTE_SKIN", 24, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredWidth = 180f;
-			titleLayout.minWidth = 180f;
-			titleLayout.preferredHeight = 58f;
-			titleLayout.minHeight = 58f;
-
-			Button button = CreateButton("Button", row, string.Empty, CycleSettingNoteSkin, 220f, 54f);
-			_settingNoteSkinLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_NOTE_SKIN", CycleSettingNoteSkin, out _settingNoteSkinLabel);
 			SetSettingNoteSkinIndex(0);
 		}
 
@@ -639,28 +877,7 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CreateSettingNoteSeSelector(Transform parent)
 		{
-			RectTransform row = CreateRect("NoteSeSelector", parent);
-			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
-			rowLayout.preferredHeight = 58f;
-			rowLayout.minHeight = 58f;
-
-			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-			rowGroup.spacing = 16f;
-			rowGroup.childAlignment = TextAnchor.MiddleLeft;
-			rowGroup.childControlWidth = true;
-			rowGroup.childControlHeight = true;
-			rowGroup.childForceExpandWidth = false;
-			rowGroup.childForceExpandHeight = false;
-
-			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_NOTE_SE", 24, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredWidth = 180f;
-			titleLayout.minWidth = 180f;
-			titleLayout.preferredHeight = 58f;
-			titleLayout.minHeight = 58f;
-
-			Button button = CreateButton("Button", row, string.Empty, CycleSettingNoteSe, 220f, 54f);
-			_settingNoteSeLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_NOTE_SE", CycleSettingNoteSe, out _settingNoteSeLabel);
 			SetSettingNoteSeIndex(0);
 		}
 
@@ -680,28 +897,7 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CreateSettingNoteEffectSelector(Transform parent)
 		{
-			RectTransform row = CreateRect("NoteEffectSelector", parent);
-			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
-			rowLayout.preferredHeight = 58f;
-			rowLayout.minHeight = 58f;
-
-			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-			rowGroup.spacing = 16f;
-			rowGroup.childAlignment = TextAnchor.MiddleLeft;
-			rowGroup.childControlWidth = true;
-			rowGroup.childControlHeight = true;
-			rowGroup.childForceExpandWidth = false;
-			rowGroup.childForceExpandHeight = false;
-
-			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_NOTE_EFFECT", 24, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredWidth = 180f;
-			titleLayout.minWidth = 180f;
-			titleLayout.preferredHeight = 58f;
-			titleLayout.minHeight = 58f;
-
-			Button button = CreateButton("Button", row, string.Empty, CycleSettingNoteEffect, 220f, 54f);
-			_settingNoteEffectLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_NOTE_EFFECT", CycleSettingNoteEffect, out _settingNoteEffectLabel);
 			SetSettingNoteEffectIndex(0);
 		}
 
@@ -721,28 +917,7 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CreateSettingSimultaneousLineSelector(Transform parent)
 		{
-			RectTransform row = CreateRect("SimultaneousLineSelector", parent);
-			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
-			rowLayout.preferredHeight = 58f;
-			rowLayout.minHeight = 58f;
-
-			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-			rowGroup.spacing = 16f;
-			rowGroup.childAlignment = TextAnchor.MiddleLeft;
-			rowGroup.childControlWidth = true;
-			rowGroup.childControlHeight = true;
-			rowGroup.childForceExpandWidth = false;
-			rowGroup.childForceExpandHeight = false;
-
-			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_MULTI_LINE", 24, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredWidth = 180f;
-			titleLayout.minWidth = 180f;
-			titleLayout.preferredHeight = 58f;
-			titleLayout.minHeight = 58f;
-
-			Button button = CreateButton("Button", row, string.Empty, CycleSettingSimultaneousLine, 220f, 54f);
-			_settingSimultaneousLineLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_MULTI_LINE", CycleSettingSimultaneousLine, out _settingSimultaneousLineLabel);
 			SetSettingSimultaneousLine(true);
 		}
 
@@ -762,28 +937,7 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CreateSettingMusicInfoDisplayModeSelector(Transform parent)
 		{
-			RectTransform row = CreateRect("MusicInfoDisplayModeSelector", parent);
-			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
-			rowLayout.preferredHeight = 58f;
-			rowLayout.minHeight = 58f;
-
-			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-			rowGroup.spacing = 16f;
-			rowGroup.childAlignment = TextAnchor.MiddleLeft;
-			rowGroup.childControlWidth = true;
-			rowGroup.childControlHeight = true;
-			rowGroup.childForceExpandWidth = false;
-			rowGroup.childForceExpandHeight = false;
-
-			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_MUSIC_INFO", 24, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredWidth = 180f;
-			titleLayout.minWidth = 180f;
-			titleLayout.preferredHeight = 58f;
-			titleLayout.minHeight = 58f;
-
-			Button button = CreateButton("Button", row, string.Empty, CycleSettingMusicInfoDisplayMode, 220f, 54f);
-			_settingMusicInfoDisplayModeLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_MUSIC_INFO", CycleSettingMusicInfoDisplayMode, out _settingMusicInfoDisplayModeLabel);
 			SetSettingMusicInfoDisplayMode(LiveSettingData.MusicInfoDisplayModeCustomScore);
 		}
 
@@ -810,28 +964,7 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CreateSettingLiveBackgroundModeSelector(Transform parent)
 		{
-			RectTransform row = CreateRect("LiveBackgroundModeSelector", parent);
-			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
-			rowLayout.preferredHeight = 58f;
-			rowLayout.minHeight = 58f;
-
-			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-			rowGroup.spacing = 16f;
-			rowGroup.childAlignment = TextAnchor.MiddleLeft;
-			rowGroup.childControlWidth = true;
-			rowGroup.childControlHeight = true;
-			rowGroup.childForceExpandWidth = false;
-			rowGroup.childForceExpandHeight = false;
-
-			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_LIVE_BACKGROUND", 24, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredWidth = 180f;
-			titleLayout.minWidth = 180f;
-			titleLayout.preferredHeight = 58f;
-			titleLayout.minHeight = 58f;
-
-			Button button = CreateButton("Button", row, string.Empty, CycleSettingLiveBackgroundMode, 220f, 54f);
-			_settingLiveBackgroundModeLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_LIVE_BACKGROUND", CycleSettingLiveBackgroundMode, out _settingLiveBackgroundModeLabel);
 			SetSettingLiveBackgroundMode(LiveSettingData.CustomMusicScoreBackgroundMode2DMV);
 		}
 
@@ -858,28 +991,7 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CreateSettingFastLateFlickSelector(Transform parent)
 		{
-			RectTransform row = CreateRect("FastLateFlickSelector", parent);
-			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
-			rowLayout.preferredHeight = 58f;
-			rowLayout.minHeight = 58f;
-
-			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-			rowGroup.spacing = 16f;
-			rowGroup.childAlignment = TextAnchor.MiddleLeft;
-			rowGroup.childControlWidth = true;
-			rowGroup.childControlHeight = true;
-			rowGroup.childForceExpandWidth = false;
-			rowGroup.childForceExpandHeight = false;
-
-			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_JUDGE_DISPLAY", 24, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredWidth = 180f;
-			titleLayout.minWidth = 180f;
-			titleLayout.preferredHeight = 58f;
-			titleLayout.minHeight = 58f;
-
-			Button button = CreateButton("Button", row, string.Empty, CycleSettingFastLateFlick, 220f, 54f);
-			_settingFastLateFlickLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_JUDGE_DISPLAY", CycleSettingFastLateFlick, out _settingFastLateFlickLabel);
 			SetSettingFastLateFlick(false);
 		}
 
@@ -899,29 +1011,11 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CreateSettingFullscreenSelector(Transform parent)
 		{
-			RectTransform row = CreateRect("FullscreenSelector", parent);
-			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
-			rowLayout.preferredHeight = 58f;
-			rowLayout.minHeight = 58f;
-			row.gameObject.SetActive(ShouldShowDesktopFullscreenSetting());
-
-			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-			rowGroup.spacing = 16f;
-			rowGroup.childAlignment = TextAnchor.MiddleLeft;
-			rowGroup.childControlWidth = true;
-			rowGroup.childControlHeight = true;
-			rowGroup.childForceExpandWidth = false;
-			rowGroup.childForceExpandHeight = false;
-
-			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_FULLSCREEN", 24, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredWidth = 180f;
-			titleLayout.minWidth = 180f;
-			titleLayout.preferredHeight = 58f;
-			titleLayout.minHeight = 58f;
-
-			Button button = CreateButton("Button", row, string.Empty, CycleSettingFullscreen, 220f, 54f);
-			_settingFullscreenLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+			Button button = CreateSettingCycleRow(parent, "WORD_CMS_SETTING_FULLSCREEN", CycleSettingFullscreen, out _settingFullscreenLabel);
+			if (button != null && button.transform.parent != null)
+			{
+				button.transform.parent.gameObject.SetActive(ShouldShowDesktopFullscreenSetting());
+			}
 			SetSettingFullscreen(Screen.fullScreen);
 		}
 
@@ -941,28 +1035,8 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CreateSettingLanguageSelector(Transform parent)
 		{
-			RectTransform row = CreateRect("LanguageSelector", parent);
-			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
-			rowLayout.preferredHeight = 58f;
-			rowLayout.minHeight = 58f;
-
-			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-			rowGroup.spacing = 16f;
-			rowGroup.childAlignment = TextAnchor.MiddleLeft;
-			rowGroup.childControlWidth = true;
-			rowGroup.childControlHeight = true;
-			rowGroup.childForceExpandWidth = false;
-			rowGroup.childForceExpandHeight = false;
-
-			TextMeshProUGUI title = CreateLocalizedText("Label", row, "WORD_CMS_LANGUAGE", 24, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredWidth = 180f;
-			titleLayout.minWidth = 180f;
-			titleLayout.preferredHeight = 58f;
-			titleLayout.minHeight = 58f;
-
-			Button button = CreateButton("Button", row, LanguageUtility.GetNativeName(WordingManager.CurrentLanguage), CycleSettingLanguage, 220f, 54f);
-			_settingLanguageLabel = button.GetComponentInChildren<TextMeshProUGUI>();
+			CreateSettingCycleRow(parent, "WORD_CMS_LANGUAGE", CycleSettingLanguage, out _settingLanguageLabel);
+			SetSettingLanguageLabel();
 		}
 
 		private void CycleSettingLanguage()
@@ -3294,6 +3368,27 @@ namespace Sekai.CustomMusicScoreManager
 				Root = root;
 				Background = background;
 				Music = music;
+			}
+		}
+
+		private sealed class SettingsTabView
+		{
+			public Button Button { get; }
+
+			public Image Background { get; }
+
+			public Image Underline { get; }
+
+			public TextMeshProUGUI Label { get; }
+
+			public RectTransform Page { get; set; }
+
+			public SettingsTabView(Button button, Image background, Image underline, TextMeshProUGUI label)
+			{
+				Button = button;
+				Background = background;
+				Underline = underline;
+				Label = label;
 			}
 		}
 

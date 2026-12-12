@@ -4,14 +4,38 @@ namespace Sekai.Core.Live
 {
 	public class ScoreLogic
 	{
-		private const int DefaultTotalScore = 1000000;
+		// OpenSekai: score model ported from pjsekai-overlay (team power based scoring).
+		public const int DefaultTeamPower = 300000;
+
+		// Note weights, same values as the overlay's WEIGHT_MAP.
+		public const float TapWeight = 1f;
+		public const float CriticalTapWeight = 2f;
+		public const float FlickWeight = 1f;
+		public const float CriticalFlickWeight = 3f;
+		public const float TickWeight = 0.1f;
+		public const float CriticalTickWeight = 0.2f;
+
+		// score += (team power / weighted note count) * 4 * note weight * level * combo * skill
+		public const float PowerScoreRate = 4f;
+		public const int ComboFactorInterval = 100;
+		public const float ComboFactorStep = 0.01f;
+		public const float MaxComboFactor = 1.1f;
 
 		private readonly LiveBundleBuildData liveBundleBuildData;
-		private MasterPlayLevelScore scoreInfo;
 
 		public LiveScore score;
 
 		public int BaseNoteScore { get; set; }
+
+		public int TeamPower { get; private set; }
+
+		public float WeightedNoteCount { get; private set; }
+
+		public int PlayLevel { get; private set; }
+
+		public float LevelFactor { get; private set; }
+
+		private int scoredNoteCount;
 
 		public bool IsPerfectCombo => score.badCount == 0 && score.missCount == 0 && score.goodCount == 0;
 
@@ -22,12 +46,107 @@ namespace Sekai.Core.Live
 			liveBundleBuildData = data;
 			score.life = 1000;
 			score.rank = ScoreRank.D;
+			TeamPower = DefaultTeamPower;
+			LevelFactor = 1f;
+			WeightedNoteCount = 1f;
+		}
+
+		// Explicit setting wins, then the deck total power, then the default team power.
+		public static int ResolveTeamPower(LiveBootDataBase bootData)
+		{
+			int settingPower = bootData?.LiveSettingData?.TeamPower ?? 0;
+			if (settingPower > 0)
+			{
+				return settingPower;
+			}
+
+			int deckPower = bootData?.DeckData?.TotalPowerIncludeBuff ?? 0;
+			return deckPower > 0 ? deckPower : DefaultTeamPower;
+		}
+
+		public static int ClampPlayLevel(int playLevel)
+		{
+			return UnityEngine.Mathf.Clamp(playLevel, 5, 40);
+		}
+
+		// The overlay adds 0.5% per level above 5.
+		public static float GetLevelFactor(int playLevel)
+		{
+			return (ClampPlayLevel(playLevel) - 5) * 0.005f + 1f;
+		}
+
+		// Same rank borders as the overlay: S 1,040,000 / A 840,000 / B 400,000 / C 20,000 at level 5.
+		public static void GetRankThresholds(int playLevel, out int rankS, out int rankA, out int rankB, out int rankC)
+		{
+			int rating = ClampPlayLevel(playLevel);
+			rankS = 1040000 + (rating - 5) * 5200;
+			rankA = 840000 + (rating - 5) * 4200;
+			rankB = 400000 + (rating - 5) * 2000;
+			rankC = 20000 + (rating - 5) * 100;
+		}
+
+		public static float GetNoteWeight(NoteBase note)
+		{
+			if (note == null)
+			{
+				return 0f;
+			}
+
+			bool isCritical = note.Type == NoteType.Critical;
+			switch (note.Category)
+			{
+				case NoteCategory.Normal:
+				case NoteCategory.Long:
+				case NoteCategory.FrictionLong:
+					return isCritical ? CriticalTapWeight : TapWeight;
+				case NoteCategory.Flick:
+				case NoteCategory.FrictionFlick:
+					return isCritical ? CriticalFlickWeight : FlickWeight;
+				case NoteCategory.Connection:
+				case NoteCategory.Combo:
+				case NoteCategory.Friction:
+					return isCritical ? CriticalTickWeight : TickWeight;
+				default:
+					return 0f;
+			}
+		}
+
+		public static float CalculateWeightedNoteCount(MusicScore musicScore)
+		{
+			if (musicScore?.NoteArray == null)
+			{
+				return 0f;
+			}
+
+			float count = 0f;
+			foreach (NoteBase rootNote in musicScore.NoteArray)
+			{
+				if (rootNote?.NoteList == null)
+				{
+					continue;
+				}
+
+				foreach (NoteBase note in rootNote.NoteList)
+				{
+					if (note != null && note.HasJudgment)
+					{
+						count += GetNoteWeight(note);
+					}
+				}
+			}
+
+			return count;
+		}
+
+		public static float GetComboFactor(int noteCount)
+		{
+			int steps = UnityEngine.Mathf.Max(0, noteCount - 1) / ComboFactorInterval;
+			return UnityEngine.Mathf.Min(1f + steps * ComboFactorStep, MaxComboFactor);
 		}
 
 		public virtual void Setup(LiveBootDataBase bootData, MusicScore musicScore)
 		{
 			score = default;
-			scoreInfo = bootData?.MusicData?.Score;
 			int totalCombo = LiveUtility.CalculateTotalComboCount(musicScore);
 			if (totalCombo <= 0)
 			{
@@ -36,7 +155,13 @@ namespace Sekai.Core.Live
 			score.totalComboCount = totalCombo;
 			score.life = liveBundleBuildData != null && liveBundleBuildData.Life > 0 ? liveBundleBuildData.Life : 1000;
 			score.rank = ScoreRank.D;
-			BaseNoteScore = totalCombo > 0 ? UnityEngine.Mathf.Max(1, DefaultTotalScore / totalCombo) : 0;
+			scoredNoteCount = 0;
+			TeamPower = ResolveTeamPower(bootData);
+			PlayLevel = bootData?.MusicData?.PlayLevel ?? 0;
+			LevelFactor = GetLevelFactor(PlayLevel);
+			WeightedNoteCount = UnityEngine.Mathf.Max(1f, CalculateWeightedNoteCount(musicScore));
+			// Base score of a note with weight 1, before combo and skill factors.
+			BaseNoteScore = UnityEngine.Mathf.RoundToInt(TeamPower / WeightedNoteCount * PowerScoreRate * LevelFactor);
 		}
 
 		public virtual void ExcuteEvent(EventBase eventBase)
@@ -106,17 +231,31 @@ namespace Sekai.Core.Live
 				return 0;
 			}
 
-			int addScore = note.Result switch
+			float weight = GetNoteWeight(note);
+			if (weight <= 0f)
 			{
-				NoteResult.JustPerfect => BaseNoteScore,
-				NoteResult.Perfect => UnityEngine.Mathf.RoundToInt(BaseNoteScore * 0.9f),
-				NoteResult.Great => UnityEngine.Mathf.RoundToInt(BaseNoteScore * 0.7f),
-				NoteResult.Good => UnityEngine.Mathf.RoundToInt(BaseNoteScore * 0.5f),
-				NoteResult.Auto => BaseNoteScore,
-				NoteResult.Pass => 0,
-				_ => 0
+				return 0;
+			}
+
+			// The overlay counts every weighted note, hit or missed, for the combo factor.
+			scoredNoteCount++;
+			float judgeRate = note.Result switch
+			{
+				NoteResult.JustPerfect => 1f,
+				NoteResult.Perfect => 0.9f,
+				NoteResult.Great => 0.7f,
+				NoteResult.Good => 0.5f,
+				NoteResult.Auto => 1f,
+				_ => 0f
 			};
-			int actualAddScore = UnityEngine.Mathf.RoundToInt(addScore * factor);
+			if (judgeRate <= 0f)
+			{
+				return 0;
+			}
+
+			float comboFactor = GetComboFactor(scoredNoteCount);
+			float addScore = TeamPower / WeightedNoteCount * PowerScoreRate * weight * LevelFactor * comboFactor * factor;
+			int actualAddScore = UnityEngine.Mathf.RoundToInt(addScore);
 			score.totalScore += actualAddScore;
 			UpdateScoreRank();
 			return actualAddScore;
@@ -137,17 +276,8 @@ namespace Sekai.Core.Live
 
 		public virtual void UpdateScoreRank()
 		{
-			if (scoreInfo != null && (scoreInfo.s > 0 || scoreInfo.a > 0 || scoreInfo.b > 0 || scoreInfo.c > 0))
-			{
-				score.rank = ScoreGaugeCalculator.GetScoreRank(scoreInfo, score.totalScore);
-				return;
-			}
-
-			// OpenSekai fallback for custom scores: keep rank thresholds aligned with ScoreGaugeCalculator.Create(1000000).
-			int rankS = UnityEngine.Mathf.FloorToInt(ScoreGaugeCalculator.RankRateS * DefaultTotalScore);
-			int rankA = UnityEngine.Mathf.FloorToInt(ScoreGaugeCalculator.RankRateA * DefaultTotalScore);
-			int rankB = UnityEngine.Mathf.FloorToInt(ScoreGaugeCalculator.RankRateB * DefaultTotalScore);
-			int rankC = UnityEngine.Mathf.FloorToInt(ScoreGaugeCalculator.RankRateC * DefaultTotalScore);
+			// OpenSekai: rank borders come from the play level, same as the overlay.
+			GetRankThresholds(PlayLevel, out int rankS, out int rankA, out int rankB, out int rankC);
 			score.rank = score.totalScore >= rankS ? ScoreRank.S
 				: score.totalScore >= rankA ? ScoreRank.A
 				: score.totalScore >= rankB ? ScoreRank.B
