@@ -188,6 +188,60 @@ WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION,Official Project Sekai song fetched from 
 WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT,Could not load sekai.best data (HTTP {0})
 WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT,Could not parse sekai.best data: {0}
 WORD_CMS_SEKAI_BEST_STATUS_DOWNLOAD_FAILED_FORMAT,Download failed (HTTP {0})
+WORD_CMS_UC_TITLE,UntitledCharts browser
+WORD_CMS_UC_SEARCH_PLACEHOLDER,Search title / artist / charter
+WORD_CMS_UC_REFRESH,Refresh
+WORD_CMS_UC_SIGN_IN,Sign in with Sonolus
+WORD_CMS_UC_SIGN_OUT,Sign out
+WORD_CMS_UC_CANCEL,Cancel
+WORD_CMS_UC_MY_CHARTS,My charts
+WORD_CMS_UC_ALL_CHARTS,All charts
+WORD_CMS_UC_PREV,Prev
+WORD_CMS_UC_NEXT,Next
+WORD_CMS_UC_PAGE_FORMAT,Page {0} / {1}
+WORD_CMS_UC_DIFFICULTY_ANY,Any difficulty
+WORD_CMS_UC_SORT_NEWEST,Newest
+WORD_CMS_UC_SORT_LIKES,Most liked
+WORD_CMS_UC_SORT_RATING,Highest rating
+WORD_CMS_UC_IMPORT,Download and import
+WORD_CMS_UC_DETAIL_EMPTY,Select a chart
+WORD_CMS_UC_HINT,Charts come from the UntitledCharts Sonolus server and convert to a local score. Sign in with Sonolus to list your own charts. Audio and jacket are downloaded from UntitledCharts.
+WORD_CMS_UC_ACCOUNT_FORMAT,Signed in as {0} (#{1})
+WORD_CMS_UC_ROW_META_FORMAT,{0}  ·  {1}  ·  ♥ {2}
+WORD_CMS_UC_DETAIL_META_FORMAT,Artists: {0}\nCharter: {1}\nDifficulty: {2}\nLikes: {3}  ·  Comments: {4}\nStatus: {5}
+WORD_CMS_UC_DETAIL_TAGS_FORMAT,Tags: {0}
+WORD_CMS_UC_STATUS_LOADING,Loading charts…
+WORD_CMS_UC_STATUS_EMPTY,No charts found
+WORD_CMS_UC_STATUS_LOAD_FAILED,Load failed
+WORD_CMS_UC_STATUS_LOAD_FAILED_FORMAT,Load failed: {0}
+WORD_CMS_UC_STATUS_COUNT_FORMAT,{0} charts on this page  ·  page {1} / {2}
+WORD_CMS_UC_STATUS_SELECT_CHART_FIRST,Select a chart first.
+WORD_CMS_UC_STATUS_SIGN_IN_REQUIRED,Sign in with Sonolus to see your charts.
+WORD_CMS_UC_STATUS_SIGNED_OUT,Signed out.
+WORD_CMS_UC_STATUS_SIGN_IN_OPENED,Approve the login in Sonolus. Waiting…
+WORD_CMS_UC_STATUS_SIGN_IN_WAITING,Waiting for approval in Sonolus…
+WORD_CMS_UC_STATUS_SIGN_IN_EXPIRED,The login request expired. Try again.
+WORD_CMS_UC_STATUS_SIGN_IN_DONE_FORMAT,Signed in as {0}.
+WORD_CMS_UC_STATUS_SIGN_IN_FAILED_FORMAT,Sign in failed: {0}
+WORD_CMS_UC_STATUS_IMPORTING_FORMAT,Importing {0}…
+WORD_CMS_UC_STATUS_IMPORTED_FORMAT,Imported {0}.
+WORD_CMS_UC_STATUS_IMPORT_FAILED_FORMAT,Import failed: {0}
+WORD_CMS_UC_STATUS_CANCELLED,Cancelled.
+WORD_CMS_UC_STATUS_OPEN_FAILED,Could not open the UntitledCharts browser.
+WORD_CMS_UC_STATUS_BAD_RESPONSE,Unexpected response from UntitledCharts.
+WORD_CMS_UC_STATUS_HTTP_FORMAT,UntitledCharts returned HTTP {0}
+WORD_CMS_UC_STATUS_NETWORK_FAILED_FORMAT,Network error: {0}
+WORD_CMS_UC_STATUS_NO_CHART_FILE,This chart has no chart file.
+WORD_CMS_UC_STATUS_DOWNLOADING_CHART,Downloading the chart…
+WORD_CMS_UC_STATUS_CONVERTING_CHART,Converting the chart…
+WORD_CMS_UC_STATUS_CREATING_ENTRY,Creating a local score…
+WORD_CMS_UC_STATUS_CREATE_FAILED,Could not create the local score.
+WORD_CMS_UC_STATUS_SCORE_CONVERT_FAILED,Chart conversion failed.
+WORD_CMS_UC_STATUS_DOWNLOADING_AUDIO,Downloading the audio…
+WORD_CMS_UC_STATUS_DOWNLOADING_JACKET,Downloading the jacket…
+WORD_CMS_UC_STATUS_NO_JACKET,No jacket. Skipped.
+WORD_CMS_UC_STATUS_COMPLETED,Done.
+WORD_CMS_UC_STATUS_DOWNLOAD_FAILED_FORMAT,Download failed (HTTP {0})
 WORD_CMS_ITEM_MISSING_MANIFEST,Missing manifest
 WORD_CMS_ITEM_MISSING_SCORE,Missing score
 WORD_CMS_ITEM_MISSING_AUDIO,Missing audio

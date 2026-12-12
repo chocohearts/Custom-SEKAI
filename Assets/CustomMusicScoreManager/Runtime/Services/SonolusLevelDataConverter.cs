@@ -1,0 +1,1058 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
+namespace Sekai.CustomMusicScoreManager
+{
+	/// <summary>
+	/// Converts a Sonolus Next SEKAI / Next RUSH LevelData chart (the format UntitledCharts stores)
+	/// into PJSK SUS text. The SUS text then goes through the normal custom chart import, so the
+	/// game builds the score the same way as for an uploaded SUS file.
+	/// </summary>
+	public static class SonolusLevelDataConverter
+	{
+		private const int DefaultMeter = 4;
+
+		private const int DefaultBpm = 120;
+
+		private const int DivisionsPerBeat = 480;
+
+		private const int MaxMeter = 16;
+
+		private const double Epsilon = 1e-6;
+
+		public sealed class ConversionResult
+		{
+			public string SusText;
+
+			public double DurationSeconds;
+
+			public int NoteCount;
+		}
+
+		private sealed class LevelData
+		{
+			[JsonProperty("entities")]
+			public List<Entity> Entities;
+
+			[JsonProperty("bgmOffset")]
+			public double BgmOffset;
+
+			[JsonProperty("waveoffset")]
+			public double WaveOffset;
+		}
+
+		private sealed class Entity
+		{
+			[JsonProperty("name")]
+			public string Name;
+
+			[JsonProperty("archetype")]
+			public string Archetype;
+
+			[JsonProperty("data")]
+			public List<Field> Data;
+
+			private Dictionary<string, Field> _fields;
+
+			public bool IsNote => !string.IsNullOrEmpty(Archetype) && Archetype.EndsWith("Note", StringComparison.Ordinal);
+
+			public Field Find(string key)
+			{
+				if (Data == null)
+				{
+					return null;
+				}
+				if (_fields == null)
+				{
+					_fields = new Dictionary<string, Field>(StringComparer.Ordinal);
+					foreach (Field field in Data)
+					{
+						if (field != null && !string.IsNullOrEmpty(field.Name))
+						{
+							_fields[field.Name] = field;
+						}
+					}
+				}
+				return _fields.TryGetValue(key, out Field result) ? result : null;
+			}
+
+			public double Number(string key, double fallback = 0.0)
+			{
+				Field field = Find(key);
+				if (field?.Value == null)
+				{
+					return fallback;
+				}
+				switch (field.Value.Type)
+				{
+					case JTokenType.Integer:
+					case JTokenType.Float:
+						return field.Value.Value<double>();
+					case JTokenType.Boolean:
+						return field.Value.Value<bool>() ? 1.0 : 0.0;
+					case JTokenType.String:
+						return double.TryParse(field.Value.Value<string>(), NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed) ? parsed : fallback;
+					default:
+						return fallback;
+				}
+			}
+
+			public string Reference(string key) => Find(key)?.Reference;
+		}
+
+		private sealed class Field
+		{
+			[JsonProperty("name")]
+			public string Name;
+
+			[JsonProperty("value")]
+			public JToken Value;
+
+			[JsonProperty("ref")]
+			public string Reference;
+		}
+
+		private sealed class Bar
+		{
+			public int Index;
+
+			public double StartBeat;
+
+			public int Meter;
+		}
+
+		private sealed class BpmPoint
+		{
+			public double Beat;
+
+			public double Bpm;
+
+			public int Meter;
+		}
+
+		private sealed class NoteLine
+		{
+			public string[] Slots;
+		}
+
+		private sealed class Builder
+		{
+			public readonly Dictionary<string, NoteLine> Lines = new Dictionary<string, NoteLine>(StringComparer.Ordinal);
+
+			public readonly Dictionary<int, NoteLine> BpmLines = new Dictionary<int, NoteLine>();
+
+			public readonly Dictionary<string, string> BpmIds = new Dictionary<string, string>(StringComparer.Ordinal);
+
+			public readonly List<string> BpmDefinitions = new List<string>();
+
+			public readonly Dictionary<int, string> TimeSignatures = new Dictionary<int, string>();
+
+			public readonly Dictionary<string, HashSet<int>> Occupied = new Dictionary<string, HashSet<int>>(StringComparer.Ordinal);
+
+			public string HighSpeedLine;
+
+			public int LongNoteCounter = 1;
+
+			public int NoteCount;
+		}
+
+		public static ConversionResult Convert(byte[] chartBytes, string sourceName = "chart")
+		{
+			if (chartBytes == null || chartBytes.Length == 0)
+			{
+				throw new InvalidOperationException("The chart file is empty.");
+			}
+
+			string json = DecodeJson(chartBytes);
+			LevelData level = JsonConvert.DeserializeObject<LevelData>(json);
+			if (level?.Entities == null || level.Entities.Count == 0)
+			{
+				throw new InvalidOperationException("The chart file has no entities.");
+			}
+
+			return Convert(level);
+		}
+
+		private static string DecodeJson(byte[] chartBytes)
+		{
+			if (chartBytes.Length >= 4 && chartBytes[0] == 0x50 && chartBytes[1] == 0x4B)
+			{
+				throw new InvalidOperationException("Sonolus editor projects (.nxsp) are not supported. Use a published chart.");
+			}
+
+			byte[] data = chartBytes;
+			if (chartBytes.Length >= 2 && chartBytes[0] == 0x1F && chartBytes[1] == 0x8B)
+			{
+				using MemoryStream input = new MemoryStream(chartBytes);
+				using GZipStream gzip = new GZipStream(input, CompressionMode.Decompress);
+				using MemoryStream output = new MemoryStream();
+				gzip.CopyTo(output);
+				data = output.ToArray();
+			}
+
+			int start = 0;
+			while (start < data.Length && (data[start] == 0xEF || data[start] == 0xBB || data[start] == 0xBF || data[start] == (byte)' ' || data[start] == (byte)'\n' || data[start] == (byte)'\r' || data[start] == (byte)'\t'))
+			{
+				start++;
+			}
+			if (start >= data.Length || data[start] != (byte)'{')
+			{
+				throw new InvalidOperationException("The chart file is not a Sonolus LevelData JSON.");
+			}
+
+			return Encoding.UTF8.GetString(data, start, data.Length - start);
+		}
+
+		private static ConversionResult Convert(LevelData level)
+		{
+			Dictionary<string, Entity> byName = new Dictionary<string, Entity>(StringComparer.Ordinal);
+			foreach (Entity entity in level.Entities)
+			{
+				if (entity != null && !string.IsNullOrEmpty(entity.Name))
+				{
+					byName[entity.Name] = entity;
+				}
+			}
+
+			double maxBeat = 0.0;
+			foreach (Entity entity in level.Entities)
+			{
+				if (entity != null)
+				{
+					maxBeat = Math.Max(maxBeat, entity.Number("#BEAT", 0.0));
+				}
+			}
+
+			List<BpmPoint> bpmPoints = BuildBpmTimeline(level.Entities);
+			List<Bar> bars = BuildBars(bpmPoints, maxBeat + 8.0);
+			Builder builder = new Builder();
+
+			WriteBpm(builder, bpmPoints);
+			WriteHighSpeeds(builder, bars, level.Entities);
+			WriteTimeSignatures(builder, bars);
+			WriteEvents(builder, bars, level.Entities);
+
+			HashSet<string> used = new HashSet<string>(StringComparer.Ordinal);
+			foreach (KeyValuePair<string, List<Entity>> group in GroupSlides(level.Entities, byName))
+			{
+				WriteSlide(builder, bars, group.Value, used);
+			}
+
+			foreach (Entity entity in level.Entities)
+			{
+				if (entity == null || !entity.IsNote || used.Contains(entity.Name ?? string.Empty) || IsGuideAnchor(entity))
+				{
+					continue;
+				}
+				WriteSingleNote(builder, bars, entity);
+			}
+
+			WriteGuides(builder, bars, level.Entities, byName);
+
+			return Finish(builder, bars, bpmPoints, maxBeat);
+		}
+
+		private static List<BpmPoint> BuildBpmTimeline(List<Entity> entities)
+		{
+			List<BpmPoint> points = new List<BpmPoint>();
+			foreach (Entity entity in entities)
+			{
+				if (entity == null || !string.Equals(entity.Archetype, "#BPM_CHANGE", StringComparison.Ordinal))
+				{
+					continue;
+				}
+				double beat = Math.Max(0.0, entity.Number("#BEAT", 0.0));
+				double bpm = entity.Number("#BPM", DefaultBpm);
+				if (!(bpm > 0.0) || double.IsNaN(bpm) || double.IsInfinity(bpm))
+				{
+					bpm = DefaultBpm;
+				}
+				int meter = (int)Math.Round(entity.Number("meter", DefaultMeter));
+				if (meter < 1 || meter > MaxMeter)
+				{
+					meter = DefaultMeter;
+				}
+				points.Add(new BpmPoint { Beat = beat, Bpm = bpm, Meter = meter });
+			}
+
+			points = points.OrderBy(point => point.Beat).ToList();
+			if (points.Count == 0)
+			{
+				points.Add(new BpmPoint { Beat = 0.0, Bpm = DefaultBpm, Meter = DefaultMeter });
+			}
+			else if (points[0].Beat > Epsilon)
+			{
+				points.Insert(0, new BpmPoint { Beat = 0.0, Bpm = points[0].Bpm, Meter = points[0].Meter });
+			}
+			else
+			{
+				points[0].Beat = 0.0;
+			}
+			return points;
+		}
+
+		private static List<Bar> BuildBars(List<BpmPoint> bpmPoints, double maxBeat)
+		{
+			List<Bar> bars = new List<Bar>();
+			double beat = 0.0;
+			int index = 0;
+			while (beat <= maxBeat + Epsilon && bars.Count < 20000)
+			{
+				int meter = MeterAt(bpmPoints, beat);
+				bars.Add(new Bar { Index = index, StartBeat = beat, Meter = meter });
+				beat += meter;
+				index++;
+			}
+			if (bars.Count == 0)
+			{
+				bars.Add(new Bar { Index = 0, StartBeat = 0.0, Meter = DefaultMeter });
+			}
+			return bars;
+		}
+
+		private static int MeterAt(List<BpmPoint> bpmPoints, double beat)
+		{
+			int meter = DefaultMeter;
+			for (int i = 0; i < bpmPoints.Count; i++)
+			{
+				if (bpmPoints[i].Beat <= beat + Epsilon)
+				{
+					meter = bpmPoints[i].Meter;
+				}
+				else
+				{
+					break;
+				}
+			}
+			return meter;
+		}
+
+		private static void Position(List<Bar> bars, double beat, out Bar bar, out int index, out int divisions)
+		{
+			bar = bars[bars.Count - 1];
+			for (int i = bars.Count - 1; i >= 0; i--)
+			{
+				if (bars[i].StartBeat <= beat + Epsilon)
+				{
+					bar = bars[i];
+					break;
+				}
+			}
+
+			divisions = bar.Meter * DivisionsPerBeat;
+			double offset = Math.Max(0.0, beat - bar.StartBeat);
+			index = (int)Math.Round(offset / bar.Meter * divisions, MidpointRounding.AwayFromZero);
+			if (index >= divisions)
+			{
+				int next = bar.Index + 1;
+				if (next < bars.Count)
+				{
+					bar = bars[next];
+					index = 0;
+					divisions = bar.Meter * DivisionsPerBeat;
+				}
+				else
+				{
+					index = divisions - 1;
+				}
+			}
+			index = Math.Max(0, index);
+		}
+
+		private static void WriteBpm(Builder builder, List<BpmPoint> bpmPoints)
+		{
+			foreach (BpmPoint point in bpmPoints)
+			{
+				string value = point.Bpm.ToString("0.###", CultureInfo.InvariantCulture);
+				if (builder.BpmIds.ContainsKey(value))
+				{
+					continue;
+				}
+				string id = MakeBpmId(builder.BpmIds.Count + 1);
+				builder.BpmIds[value] = id;
+				builder.BpmDefinitions.Add("#BPM" + id + ": " + value);
+			}
+		}
+
+		private static void WriteHighSpeeds(Builder builder, List<Bar> bars, List<Entity> entities)
+		{
+			// A Next SEKAI timescale change is a PJSK hi-speed change: it changes how fast the notes
+			// move, not when they must be hit.
+			string firstGroup = null;
+			foreach (Entity entity in entities)
+			{
+				if (entity != null && string.Equals(entity.Archetype, "#TIMESCALE_GROUP", StringComparison.Ordinal))
+				{
+					firstGroup = entity.Name;
+					break;
+				}
+			}
+
+			List<BpmPoint> points = new List<BpmPoint>();
+			foreach (Entity entity in entities)
+			{
+				if (entity == null || !string.Equals(entity.Archetype, "#TIMESCALE_CHANGE", StringComparison.Ordinal))
+				{
+					continue;
+				}
+				// PJSK has one hi-speed timeline. Use the first timescale group, which is the main
+				// one; other groups are separate gimmicks and cannot share that timeline.
+				string group = entity.Reference("#TIMESCALE_GROUP");
+				if (!string.IsNullOrEmpty(group) && !string.Equals(group, firstGroup, StringComparison.Ordinal))
+				{
+					continue;
+				}
+				double speed = entity.Number("#TIMESCALE", 1.0);
+				if (double.IsNaN(speed) || double.IsInfinity(speed) || speed < 0.0)
+				{
+					continue;
+				}
+				points.Add(new BpmPoint { Beat = Math.Max(0.0, entity.Number("#BEAT", 0.0)), Bpm = speed });
+			}
+
+			if (points.Count == 0)
+			{
+				return;
+			}
+
+			points = points.OrderBy(point => point.Beat).ToList();
+
+			StringBuilder text = new StringBuilder();
+			double previous = double.NaN;
+			foreach (BpmPoint point in points)
+			{
+				if (!double.IsNaN(previous) && Math.Abs(previous - point.Bpm) < 0.0001)
+				{
+					continue;
+				}
+				previous = point.Bpm;
+				Position(bars, point.Beat, out Bar bar, out int index, out int divisions);
+				if (text.Length > 0)
+				{
+					text.Append(',');
+				}
+				text.Append(bar.Index.ToString(CultureInfo.InvariantCulture));
+				text.Append('\'');
+				text.Append(index.ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(point.Bpm.ToString("0.###", CultureInfo.InvariantCulture));
+			}
+
+			if (text.Length == 0)
+			{
+				return;
+			}
+			builder.HighSpeedLine = "#TIL00: \"" + text + "\"";
+		}
+
+		private static string MakeBpmId(int index)
+		{
+			const string chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+			return new string(new[] { chars[index / chars.Length % chars.Length], chars[index % chars.Length] });
+		}
+
+		private static void WriteTimeSignatures(Builder builder, List<Bar> bars)
+		{
+			int previous = -1;
+			foreach (Bar bar in bars)
+			{
+				if (bar.Meter == previous)
+				{
+					continue;
+				}
+				previous = bar.Meter;
+				builder.TimeSignatures[bar.Index] = bar.Meter.ToString(CultureInfo.InvariantCulture) + ".0";
+			}
+		}
+
+		private static void WriteEvents(Builder builder, List<Bar> bars, List<Entity> entities)
+		{
+			foreach (Entity entity in entities)
+			{
+				if (entity == null)
+				{
+					continue;
+				}
+				string archetype = entity.Archetype ?? string.Empty;
+				if (archetype == "Skill")
+				{
+					// SUS needs the skill note on lane 0 with width 1.
+					PutLaneEvent(builder, bars, entity.Number("#BEAT", 0.0), 1, 0, "41");
+				}
+				else if (archetype == "FeverStart")
+				{
+					PutLaneEvent(builder, bars, entity.Number("#BEAT", 0.0), 1, 13, "21");
+				}
+				else if (archetype == "FeverChance")
+				{
+					PutLaneEvent(builder, bars, entity.Number("#BEAT", 0.0), 1, 13, "11");
+				}
+			}
+		}
+
+		private static void PutLaneEvent(Builder builder, List<Bar> bars, double beat, int laneType, int lane, string value)
+		{
+			Position(bars, beat, out Bar bar, out int index, out int divisions);
+			string key = bar.Index.ToString(CultureInfo.InvariantCulture) + ":" + laneType.ToString(CultureInfo.InvariantCulture) + ":" + lane.ToString(CultureInfo.InvariantCulture) + ":-1";
+			if (!builder.Lines.TryGetValue(key, out NoteLine line))
+			{
+				line = new NoteLine { Slots = new string[divisions] };
+				builder.Lines[key] = line;
+			}
+			if (index >= 0 && index < line.Slots.Length)
+			{
+				line.Slots[index] = value;
+			}
+		}
+
+		private static void PutBpmEvent(Builder builder, List<Bar> bars, BpmPoint point, string bpmId)
+		{
+			Position(bars, point.Beat, out Bar bar, out int index, out int divisions);
+			if (!builder.BpmLines.TryGetValue(bar.Index, out NoteLine line))
+			{
+				line = new NoteLine { Slots = new string[divisions] };
+				builder.BpmLines[bar.Index] = line;
+			}
+			if (index >= 0 && index < line.Slots.Length)
+			{
+				line.Slots[index] = bpmId;
+			}
+		}
+
+		private static Dictionary<string, List<Entity>> GroupSlides(List<Entity> entities, Dictionary<string, Entity> byName)
+		{
+			Dictionary<string, List<Entity>> groups = new Dictionary<string, List<Entity>>(StringComparer.Ordinal);
+			foreach (Entity head in entities)
+		{
+				if (head == null || !head.IsNote || string.IsNullOrEmpty(head.Name) || !IsSlideHead(head))
+				{
+					continue;
+				}
+
+				List<Entity> points = new List<Entity>();
+				HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+				Entity current = head;
+				while (current != null && seen.Add(current.Name ?? string.Empty) && points.Count < 4096)
+				{
+					if (current.IsNote)
+					{
+						points.Add(current);
+					}
+					string next = current.Reference("next");
+					current = !string.IsNullOrEmpty(next) && byName.TryGetValue(next, out Entity nextEntity) ? nextEntity : null;
+				}
+
+				if (points.Count < 2)
+				{
+					continue;
+				}
+				points.Sort((left, right) => left.Number("#BEAT").CompareTo(right.Number("#BEAT")));
+				groups[head.Name] = points;
+			}
+			return groups;
+		}
+
+		private static bool IsSlideHead(Entity entity)
+		{
+			string archetype = entity.Archetype ?? string.Empty;
+			return archetype.Contains("Head") && (archetype.Contains("Tap") || archetype.Contains("Trace"));
+		}
+
+		private static void WriteSlide(Builder builder, List<Bar> bars, List<Entity> points, HashSet<string> used)
+		{
+			if (points == null || points.Count == 0)
+			{
+				return;
+			}
+
+			Entity head = points.FirstOrDefault(point => string.IsNullOrEmpty(point.Reference("activeHead"))) ?? points[0];
+			foreach (Entity point in points)
+			{
+				used.Add(point.Name ?? string.Empty);
+			}
+
+			string archetype = head.Archetype ?? string.Empty;
+			if (archetype.StartsWith("Fake", StringComparison.Ordinal))
+			{
+				return;
+			}
+
+			bool critical = archetype.StartsWith("Critical", StringComparison.Ordinal);
+			bool judgedHead = archetype.Contains("HeadTap");
+			bool traceHead = archetype.Contains("HeadTrace");
+
+			Entity tail = points.LastOrDefault(point => point != head && point.Archetype != null && point.Archetype.Contains("Tail"));
+			List<Entity> relays = points.Where(point => point != head && point != tail).OrderBy(point => point.Number("#BEAT")).ToList();
+			int longNo = builder.LongNoteCounter++ % 36;
+
+			if (tail == null && relays.Count == 0)
+			{
+				int singleCode = traceHead ? (critical ? 6 : 5) : (critical ? 2 : 1);
+				PutNote(builder, bars, head, 1, -1, singleCode, head);
+				return;
+			}
+
+			if (traceHead)
+			{
+				PutNote(builder, bars, head, 1, -1, critical ? 6 : 5, head);
+			}
+			else if (critical)
+			{
+				// The critical type of a slide comes from a critical tap on its head.
+				PutNote(builder, bars, head, 1, -1, 2, head);
+			}
+			int headEase = EaseCode(head);
+			if (headEase != 0)
+			{
+				PutNote(builder, bars, head, 5, -1, headEase, head);
+			}
+
+			PutNote(builder, bars, head, 3, longNo, 1, head);
+
+			foreach (Entity relay in relays)
+			{
+				string relayArchetype = relay.Archetype ?? string.Empty;
+				bool anchorRelay = relayArchetype == "AnchorNote";
+				bool hiddenRelay = relayArchetype.StartsWith("Transient", StringComparison.Ordinal);
+				bool attached = relay.Number("isAttached", 0.0) != 0.0 || hiddenRelay;
+				// Invisible relays do not bend the slide; anchor and hidden ticks do not draw a body.
+				PutNote(builder, bars, relay, 3, longNo, anchorRelay || hiddenRelay ? 5 : 3, relay);
+
+				int ease = EaseCode(relay);
+				if (attached)
+				{
+					// A skip note tells the game that this tick keeps the path of the slide.
+					PutNote(builder, bars, relay, 1, -1, 3, relay);
+				}
+				else if (critical && ease != 0)
+				{
+					PutNote(builder, bars, relay, 1, -1, 1, relay);
+				}
+				if (ease != 0)
+				{
+					PutNote(builder, bars, relay, 5, -1, ease, relay);
+				}
+			}
+
+			if (tail != null)
+			{
+				PutNote(builder, bars, tail, 3, longNo, 2, tail);
+				string tailArchetype = tail.Archetype ?? string.Empty;
+				bool tailCritical = tailArchetype.StartsWith("Critical", StringComparison.Ordinal);
+				bool tailTrace = tailArchetype.Contains("Trace");
+				bool tailHidden = tailArchetype.Contains("Release") || tailArchetype.Contains("Hidden");
+				int endCode = tailHidden ? 7 : (tailTrace ? 5 : 1);
+				if (tailCritical)
+				{
+					endCode++;
+				}
+				if (endCode > 1)
+				{
+					PutNote(builder, bars, tail, 1, -1, endCode, tail);
+				}
+				if (tailArchetype.Contains("Flick"))
+				{
+					PutNote(builder, bars, tail, 5, -1, FlickCode(tail), tail);
+				}
+			}
+			else if (relays.Count > 0)
+			{
+				PutNote(builder, bars, relays[relays.Count - 1], 3, longNo, 2, relays[relays.Count - 1]);
+			}
+			else
+			{
+				PutNote(builder, bars, head, 3, longNo, 2, head);
+			}
+		}
+
+		private static void WriteGuides(Builder builder, List<Bar> bars, List<Entity> entities, Dictionary<string, Entity> byName)
+		{
+			HashSet<string> hasPrevious = new HashSet<string>(StringComparer.Ordinal);
+			foreach (Entity entity in entities)
+			{
+				if (entity == null || !IsGuideAnchor(entity))
+				{
+					continue;
+				}
+				string next = entity.Reference("next");
+				if (!string.IsNullOrEmpty(next))
+				{
+					hasPrevious.Add(next);
+				}
+			}
+
+			foreach (Entity head in entities)
+			{
+				if (head == null || !IsGuideAnchor(head) || hasPrevious.Contains(head.Name ?? string.Empty))
+				{
+					continue;
+				}
+
+				List<Entity> chain = new List<Entity>();
+				Entity current = head;
+				int guard = 0;
+				while (current != null && guard++ < 4096 && IsGuideAnchor(current))
+				{
+					chain.Add(current);
+					string next = current.Reference("next");
+					current = !string.IsNullOrEmpty(next) && byName.TryGetValue(next, out Entity nextEntity) ? nextEntity : null;
+				}
+				if (chain.Count == 0)
+				{
+					continue;
+				}
+
+				int longNo = builder.LongNoteCounter++ % 36;
+				for (int i = 0; i < chain.Count; i++)
+				{
+					Entity point = chain[i];
+					bool guideCritical = (int)Math.Round(point.Number("segmentKind", 0.0)) == 105;
+					int ease = EaseCode(point);
+					if (i == 0)
+					{
+						PutNote(builder, bars, point, 9, longNo, 1, point);
+						PutNote(builder, bars, point, 1, -1, guideCritical ? 8 : 7, point);
+					}
+					else if (i == chain.Count - 1)
+					{
+						PutNote(builder, bars, point, 9, longNo, 2, point);
+						if (guideCritical)
+						{
+							PutNote(builder, bars, point, 1, -1, 8, point);
+						}
+					}
+					else
+					{
+						// Guide relays are invisible connectors in SUS.
+						PutNote(builder, bars, point, 9, longNo, 5, point);
+						if (ease != 0)
+						{
+							PutNote(builder, bars, point, 1, -1, guideCritical ? 8 : 7, point);
+						}
+					}
+					if (ease != 0)
+					{
+						PutNote(builder, bars, point, 5, -1, ease, point);
+					}
+				}
+			}
+		}
+
+		private static bool IsGuideAnchor(Entity entity)
+		{
+			if (entity == null || !string.Equals(entity.Archetype, "AnchorNote", StringComparison.Ordinal))
+			{
+				return false;
+			}
+			int kind = (int)Math.Round(entity.Number("segmentKind", 0.0));
+			return kind >= 101 && kind <= 108;
+		}
+
+		private static void WriteSingleNote(Builder builder, List<Bar> bars, Entity entity)
+		{
+			string archetype = entity.Archetype ?? string.Empty;
+			if (archetype.StartsWith("Fake", StringComparison.Ordinal) || archetype == "DamageNote")
+			{
+				return;
+			}
+
+			bool critical = archetype.StartsWith("Critical", StringComparison.Ordinal);
+			if (archetype.Contains("Flick"))
+			{
+				PutFlick(builder, bars, entity);
+				return;
+			}
+			if (archetype.Contains("Trace"))
+			{
+				WriteFriction(builder, bars, entity, critical);
+				return;
+			}
+			if (archetype.Contains("Tap"))
+			{
+				PutNote(builder, bars, entity, 1, -1, critical ? 2 : 1, entity);
+			}
+		}
+
+		private static void WriteFriction(Builder builder, List<Bar> bars, Entity entity, bool critical)
+		{
+			PutNote(builder, bars, entity, 1, -1, critical ? 6 : 5, entity);
+		}
+
+		private static void PutFlick(Builder builder, List<Bar> bars, Entity entity, bool withBase = true)
+		{
+			string archetype = entity.Archetype ?? string.Empty;
+			bool critical = archetype.StartsWith("Critical", StringComparison.Ordinal);
+			if (withBase)
+			{
+				// A SUS flick is a tap note with a directional note on the same lane.
+				PutNote(builder, bars, entity, 1, -1, critical ? 2 : 1, entity);
+			}
+			PutNote(builder, bars, entity, 5, -1, FlickCode(entity), entity);
+		}
+
+		private static int FlickCode(Entity entity)
+		{
+			int direction = (int)Math.Round(entity.Number("direction", 0.0));
+			return direction == 1 ? 3 : direction == 2 ? 4 : 1;
+		}
+
+		private static int EaseCode(Entity entity)
+		{
+			// connectorEase: 1 linear, 2 in, 3 out, 4 in-out, 5 out-in.
+			int ease = (int)Math.Round(entity.Number("connectorEase", 1.0));
+			return ease <= 1 ? 0 : (ease == 2 ? 2 : 6);
+		}
+
+		private static void PutNote(Builder builder, List<Bar> bars, Entity entity, int laneType, int longNo, int code, Entity geometry)
+		{
+			if (entity == null || geometry == null)
+			{
+				return;
+			}
+
+			Position(bars, entity.Number("#BEAT", 0.0), out Bar bar, out int index, out int divisions);
+			int laneStart = LaneStart(geometry);
+		int width = Width(geometry);
+		width = Math.Max(1, Math.Min(width, 12 - laneStart));
+
+			// PJSK merges notes that share a lane and a tick, so move such a note one tick later.
+			// Directional notes (5) are overlays and must stay on the beat of their base note.
+			if (laneType == 1 || laneType == 3)
+			{
+				string occupancyKey = bar.Index.ToString(CultureInfo.InvariantCulture) + ":" + laneStart.ToString(CultureInfo.InvariantCulture) + ":" + laneType.ToString(CultureInfo.InvariantCulture);
+				if (!builder.Occupied.TryGetValue(occupancyKey, out HashSet<int> ticks))
+				{
+					ticks = new HashSet<int>();
+					builder.Occupied[occupancyKey] = ticks;
+				}
+				while (index < divisions - 1 && !ticks.Add(index))
+				{
+					index++;
+				}
+			}
+
+			string key = bar.Index.ToString(CultureInfo.InvariantCulture) + ":" + laneType.ToString(CultureInfo.InvariantCulture) + ":" + laneStart.ToString(CultureInfo.InvariantCulture) + ":" + longNo.ToString(CultureInfo.InvariantCulture);
+			if (!builder.Lines.TryGetValue(key, out NoteLine line))
+			{
+				line = new NoteLine { Slots = new string[divisions] };
+				builder.Lines[key] = line;
+			}
+			if (index < 0 || index >= line.Slots.Length)
+			{
+				return;
+			}
+
+			line.Slots[index] = CodeChar(code).ToString() + WidthChar(width);
+			if (code == 1 || code == 2 || code == 5 || code == 6 || laneType == 5)
+			{
+				builder.NoteCount++;
+			}
+		}
+
+		private static int LaneStart(Entity entity)
+		{
+			// Next SEKAI lane: lane - size + 6, the same formula the official converter uses.
+			double lane = entity.Number("lane", 0.0);
+			double size = Math.Max(1.0, Math.Min(12.0, entity.Number("size", 1.0)));
+			int laneStart = (int)Math.Truncate(lane - size + 6.0);
+			return Math.Max(0, Math.Min(11, laneStart));
+		}
+
+		private static int Width(Entity entity)
+		{
+			// SUS widths count half lanes, so a Next SEKAI size of 2 is a width of 4.
+			double size = entity.Number("size", 1.0);
+			return Math.Max(1, Math.Min(14, (int)Math.Ceiling(size * 2.0)));
+		}
+
+		private static char CodeChar(int code)
+		{
+			return code < 10 ? (char)('0' + code) : (char)('a' + code - 10);
+		}
+
+		private static string WidthChar(int width)
+		{
+			int value = Math.Max(1, Math.Min(14, width));
+			return value < 10 ? ((char)('0' + value)).ToString() : ((char)('a' + value - 10)).ToString();
+		}
+
+		private static string LaneChar(int lane)
+		{
+			// PJSK SUS channels 2..d are lanes 0..11; f is the skill / fever channel.
+			if (lane == 13)
+			{
+				return "f";
+			}
+			int value = Math.Max(2, Math.Min(13, lane + 2));
+			return value < 10 ? ((char)('0' + value)).ToString() : ((char)('a' + value - 10)).ToString();
+		}
+
+		private static string LongNoChar(int longNo)
+		{
+			int value = Math.Max(0, longNo % 36);
+			return value < 10 ? ((char)('0' + value)).ToString() : ((char)('a' + value - 10)).ToString();
+		}
+
+		private static ConversionResult Finish(Builder builder, List<Bar> bars, List<BpmPoint> bpmPoints, double maxBeat)
+		{
+			foreach (BpmPoint point in bpmPoints)
+			{
+				string value = point.Bpm.ToString("0.###", CultureInfo.InvariantCulture);
+				if (builder.BpmIds.TryGetValue(value, out string id))
+				{
+					PutBpmEvent(builder, bars, point, id);
+				}
+			}
+
+			StringBuilder text = new StringBuilder(1 << 16);
+			text.Append("#REQUEST \"ticks_per_beat 480\"\n");
+
+			foreach (KeyValuePair<int, string> signature in builder.TimeSignatures.OrderBy(pair => pair.Key))
+			{
+				text.Append('#').Append(signature.Key.ToString("D3", CultureInfo.InvariantCulture)).Append("02: ").Append(signature.Value).Append('\n');
+			}
+
+			foreach (string definition in builder.BpmDefinitions)
+			{
+				text.Append(definition).Append('\n');
+			}
+
+			if (!string.IsNullOrEmpty(builder.HighSpeedLine))
+			{
+				text.Append(builder.HighSpeedLine).Append('\n');
+			}
+
+			foreach (KeyValuePair<int, NoteLine> pair in builder.BpmLines.OrderBy(pair => pair.Key))
+			{
+				text.Append('#').Append(pair.Key.ToString("D3", CultureInfo.InvariantCulture)).Append("08: ").Append(FormatSlots(CompressLine(pair.Value.Slots))).Append('\n');
+			}
+
+			foreach (KeyValuePair<string, NoteLine> pair in builder.Lines
+				.Select(pair => new { Pair = pair, Parts = pair.Key.Split(':') })
+				.OrderBy(item => ParseInt(item.Parts[0]))
+				.ThenBy(item => ParseInt(item.Parts[1]))
+				.ThenBy(item => ParseInt(item.Parts[2]))
+				.ThenBy(item => ParseInt(item.Parts[3]))
+				.Select(item => item.Pair))
+			{
+				string[] parts = pair.Key.Split(':');
+				int bar = ParseInt(parts[0]);
+				int laneType = ParseInt(parts[1]);
+				int lane = ParseInt(parts[2]);
+				int longNo = ParseInt(parts[3]);
+
+				text.Append('#').Append(bar.ToString("D3", CultureInfo.InvariantCulture));
+				text.Append(laneType.ToString(CultureInfo.InvariantCulture));
+				text.Append(LaneChar(lane));
+				if (longNo >= 0)
+				{
+					text.Append(LongNoChar(longNo));
+				}
+				text.Append(": ");
+				text.Append(FormatSlots(CompressLine(pair.Value.Slots)));
+				text.Append('\n');
+			}
+
+			return new ConversionResult
+			{
+				SusText = text.ToString(),
+				DurationSeconds = TimeAtBeat(bpmPoints, maxBeat),
+				NoteCount = builder.NoteCount
+			};
+		}
+
+		private static string[] CompressLine(string[] slots)
+		{
+			// SUS reads a line as one bar split into slots.Length steps, so the line only needs the
+			// common grid of its notes (the official exporter does the same with a gcd).
+			if (slots == null || slots.Length == 0)
+			{
+				return new[] { "00" };
+			}
+
+			int divisions = slots.Length;
+			int step = divisions;
+			for (int i = 0; i < divisions; i++)
+			{
+				if (!string.IsNullOrEmpty(slots[i]))
+				{
+					step = Gcd(step, i);
+				}
+			}
+			if (step <= 0)
+			{
+				step = 1;
+			}
+
+			string[] compressed = new string[divisions / step];
+			for (int i = 0; i < divisions; i++)
+			{
+				if (!string.IsNullOrEmpty(slots[i]))
+				{
+					compressed[i / step] = slots[i];
+				}
+			}
+			return compressed;
+		}
+
+		private static int Gcd(int left, int right)
+		{
+			while (right != 0)
+			{
+				int remainder = left % right;
+				left = right;
+				right = remainder;
+			}
+			return Math.Abs(left);
+		}
+
+		private static string FormatSlots(string[] slots)
+		{
+			if (slots == null || slots.Length == 0)
+			{
+				return "00";
+			}
+
+			StringBuilder builder = new StringBuilder(slots.Length * 2);
+			foreach (string value in slots)
+			{
+				builder.Append(string.IsNullOrEmpty(value) ? "00" : value);
+			}
+			return builder.ToString();
+		}
+
+		private static int ParseInt(string value)
+		{
+			return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result) ? result : 0;
+		}
+
+		private static double TimeAtBeat(List<BpmPoint> bpmPoints, double beat)
+		{
+			double time = 0.0;
+			double previousBeat = 0.0;
+			double previousBpm = bpmPoints.Count > 0 ? bpmPoints[0].Bpm : DefaultBpm;
+			foreach (BpmPoint point in bpmPoints)
+			{
+				if (point.Beat > beat)
+				{
+					break;
+				}
+				if (point.Beat > previousBeat)
+				{
+					time += (point.Beat - previousBeat) * 60.0 / previousBpm;
+					previousBeat = point.Beat;
+				}
+				previousBpm = point.Bpm;
+			}
+			time += Math.Max(0.0, beat - previousBeat) * 60.0 / previousBpm;
+			return time;
+		}
+	}
+}

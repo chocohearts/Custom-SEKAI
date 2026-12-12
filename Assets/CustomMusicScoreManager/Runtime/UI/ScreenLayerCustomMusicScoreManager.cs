@@ -16,7 +16,7 @@ using UnityEngine.UI;
 
 namespace Sekai.CustomMusicScoreManager
 {
-	public sealed class ScreenLayerCustomMusicScoreManager : ScreenLayer
+	public sealed partial class ScreenLayerCustomMusicScoreManager : ScreenLayer
 	{
 		private const string BaseFontEbPath = "font/FOT-RodinNTLGPro-EB SDF_Base";
 
@@ -275,6 +275,7 @@ namespace Sekai.CustomMusicScoreManager
 		protected override void OnExited()
 		{
 			CloseSekaiBestDialog();
+			CloseUntitledChartsDialog();
 			ClearLoadedJacket();
 			base.OnExited();
 		}
@@ -305,6 +306,7 @@ namespace Sekai.CustomMusicScoreManager
 			CreateLocalizedButton("NewButton", toolbar, "WORD_CMS_NEW", CreateEntry, 132f, 56f);
 			CreateLocalizedButton("ImportButton", toolbar, "WORD_CMS_IMPORT", ImportEntry, 150f, 56f);
 			CreateButton("SekaiBestButton", toolbar, "sekai.best", OpenSekaiBestDialog, 170f, 56f);
+			CreateButton("UntitledChartsButton", toolbar, "UntitledCharts", OpenUntitledChartsDialog, 220f, 56f);
 
 			RectTransform body = CreateRect("Body", root);
 			SetStretchOffsets(body, 28f, 28f, 28f, 136f);
