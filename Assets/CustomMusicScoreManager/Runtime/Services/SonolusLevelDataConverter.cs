@@ -562,7 +562,9 @@ namespace Sekai.CustomMusicScoreManager
 		private static bool IsSlideHead(Entity entity)
 		{
 			string archetype = entity.Archetype ?? string.Empty;
-			return archetype.Contains("Head") && (archetype.Contains("Tap") || archetype.Contains("Trace"));
+			// A flick can start a slide too. The game has no long note with a flick head,
+			// so keep the chain and let the head play as a hold.
+			return archetype.Contains("Head") && (archetype.Contains("Tap") || archetype.Contains("Flick") || archetype.Contains("Trace"));
 		}
 
 		private static void WriteSlide(Builder builder, List<Bar> bars, List<Entity> points, HashSet<string> used)
@@ -587,6 +589,7 @@ namespace Sekai.CustomMusicScoreManager
 			bool critical = archetype.StartsWith("Critical", StringComparison.Ordinal);
 			bool judgedHead = archetype.Contains("HeadTap");
 			bool traceHead = archetype.Contains("HeadTrace");
+			bool traceSlide = archetype.Contains("Trace");
 
 			Entity tail = points.LastOrDefault(point => point != head && point.Archetype != null && point.Archetype.Contains("Tail"));
 			List<Entity> relays = points.Where(point => point != head && point != tail).OrderBy(point => point.Number("#BEAT")).ToList();
@@ -647,7 +650,9 @@ namespace Sekai.CustomMusicScoreManager
 				string tailArchetype = tail.Archetype ?? string.Empty;
 				bool tailCritical = tailArchetype.StartsWith("Critical", StringComparison.Ordinal);
 				bool tailTrace = tailArchetype.Contains("Trace");
-				bool tailHidden = tailArchetype.Contains("Release") || tailArchetype.Contains("Hidden");
+				// A trace slide carries its release input on a hidden friction note. A normal long
+				// note ends on the long itself, so it must not get that hidden friction.
+				bool tailHidden = tailArchetype.Contains("Hidden") || (tailArchetype.Contains("Release") && traceSlide);
 				int endCode = tailHidden ? 7 : (tailTrace ? 5 : 1);
 				if (tailCritical)
 				{
@@ -764,6 +769,11 @@ namespace Sekai.CustomMusicScoreManager
 			}
 
 			bool critical = archetype.StartsWith("Critical", StringComparison.Ordinal);
+			if (archetype.Contains("TraceFlick"))
+			{
+				WriteFrictionFlick(builder, bars, entity, critical);
+				return;
+			}
 			if (archetype.Contains("Flick"))
 			{
 				PutFlick(builder, bars, entity);
@@ -783,6 +793,14 @@ namespace Sekai.CustomMusicScoreManager
 		private static void WriteFriction(Builder builder, List<Bar> bars, Entity entity, bool critical)
 		{
 			PutNote(builder, bars, entity, 1, -1, critical ? 6 : 5, entity);
+		}
+
+		private static void WriteFrictionFlick(Builder builder, List<Bar> bars, Entity entity, bool critical)
+		{
+			// A trace flick is a friction note with a flick direction, the same way a flick is
+			// a tap note with a flick direction.
+			WriteFriction(builder, bars, entity, critical);
+			PutNote(builder, bars, entity, 5, -1, FlickCode(entity), entity);
 		}
 
 		private static void PutFlick(Builder builder, List<Bar> bars, Entity entity, bool withBase = true)
