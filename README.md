@@ -1,5 +1,6 @@
-# Custom SEKAI: Untitled Stage!
+<img src="Assets/Icons/foreground.png" width="100">
 
+# Custom SEKAI: Untitled Stage!
 A desktop app for Project SEKAI custom charts. Build a local chart library, edit charts, play them, auto-play them, and record them to MP4.
 
 Custom SEKAI is a Unity project based on [OpenSekai](https://github.com/cubeww/OpenSekai). It is an unofficial fan project for learning and research. It is not affiliated with SEGA, Colorful Palette, or Crypton Future Media.
@@ -22,7 +23,7 @@ Custom SEKAI is a Unity project based on [OpenSekai](https://github.com/cubeww/O
 
 - **Local chart library.** Create, duplicate, edit, and delete charts. Import and export charts as ZIP files.
 - **Chart editor.** Change notes, timing, BPM, time signatures, and other chart events.
-- **Live play.** Play custom charts with notes, long notes, flicks, slide notes, judgments, combo, score, and the result screen.
+- **Live play.** Play custom charts with notes, long notes, flicks, judgments, combo, score, and the result screen.
 - **Auto play.** Watch a chart play itself with PERFECT judgments and the ALL PERFECT result animation.
 - **Import from sekai.best.** Download an official chart, its audio, jacket, and optional 2DMV.
 - **Import from UntitledCharts.** Browse and search Sonolus charts, sign in through Sonolus, and import a chart with its music and jacket.
@@ -114,7 +115,7 @@ The app downloads the official SUS chart, game-size audio, jacket, and the 2DMV 
 3. Search or browse charts. You can filter by difficulty and sort by newest, likes, or rating.
 4. Select a chart and select **Import**.
 
-The app downloads the Sonolus level data, converts it to a SUS chart, and adds the music and jacket when the chart provides them.
+The app downloads the Sonolus Level Data, converts it to a SUS chart, and adds the music and jacket when the chart provides them.
 
 ### Record an MP4
 
