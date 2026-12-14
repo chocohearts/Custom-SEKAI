@@ -5,6 +5,8 @@ Shader "Sekai/Live/Note/Default"
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _NoteShowRate ("NoteShowRate", Range(0, 1)) = 1
+        _NoteStyleColor ("Note Style Color", Color) = (1,1,1,1)
+        _NoteStyleBlend ("Note Style Blend", Range(0, 1)) = 0
     }
 
     SubShader
@@ -53,6 +55,17 @@ Shader "Sekai/Live/Note/Default"
             float4 _MainTex_ST;
             fixed4 _Color;
             float _NoteShowRate;
+            fixed4 _NoteStyleColor;
+            float _NoteStyleBlend;
+
+            // Recolours the skin sprite with the Next SEKAI note style, keeping the brightness
+            // of the sprite so its shape and shading still read.
+            fixed3 ApplyNoteStyle(fixed3 rgb)
+            {
+                fixed lum = dot(rgb, fixed3(0.299, 0.587, 0.114));
+                fixed3 tinted = _NoteStyleColor.rgb * (0.45 + 0.9 * lum);
+                return lerp(rgb, tinted, saturate(_NoteStyleBlend));
+            }
 
             v2f vert(appdata v)
             {
@@ -71,7 +84,7 @@ Shader "Sekai/Live/Note/Default"
 
                 fixed4 tex = tex2D(_MainTex, i.uv);
                 fixed alpha = tex.a * i.color.a;
-                return fixed4(tex.rgb * alpha, tex.a);
+                return fixed4(ApplyNoteStyle(tex.rgb) * alpha, tex.a);
             }
             ENDCG
         }

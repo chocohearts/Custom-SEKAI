@@ -16,6 +16,8 @@ namespace Sekai
 
 			public bool IsUsed;
 
+			public int Style;
+
 			public EffectPair(string bundleName, string genPath, string auraPath, Transform parent)
 			{
 				Gen = LoadTapEffect(bundleName, genPath, parent);
@@ -76,6 +78,13 @@ namespace Sekai
 					continue;
 				}
 
+				// A hold effect matches the colour of its note, and a note without a Next SEKAI
+				// style keeps the colour that the effect prefab carries.
+				pair.Style = note.Style;
+				bool styled = LiveNoteStyle.IsStyled(note.Style);
+				Color color = styled ? LiveNoteStyle.GetColor(note.Style) : Color.white;
+				pair.Aura?.SetStyleTint(color, styled);
+				pair.Gen?.SetStyleTint(color, styled);
 				longNotes.Add(note, pair);
 				pair.IsUsed = true;
 				return;

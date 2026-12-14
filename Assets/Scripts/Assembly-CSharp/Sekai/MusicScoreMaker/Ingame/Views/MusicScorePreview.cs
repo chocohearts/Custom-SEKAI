@@ -260,7 +260,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 			}
 
 			UpdateInvalidPlacementIfNeeded(musicScore);
-			UpdateInvalidTimeSignaturePlacementIfNeeded(musicScore);
 			CalculateVisibleTicksRange(out long startTicks, out long endTicks);
 
 			float currentMusicScoreScale = MusicScoreMakerUtility.GetCurrentMusicScoreScale();
@@ -301,24 +300,9 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 
 		private static void UpdateInvalidPlacementIfNeeded(MusicScoreMakerData musicScore)
 		{
-			if (!MusicScoreMakerSettingsManager.EnableInvalidPlacementCheck)
-			{
-				return;
-			}
-
-			IEnumerable<long> recentlyEditedTicks = MusicScoreMakerUtility.GetRecentlyEditedTicks();
-			if (recentlyEditedTicks != null)
-			{
-				musicScore.RecalculateInvalidPlacementsForTicks(recentlyEditedTicks);
-			}
-		}
-
-		private static void UpdateInvalidTimeSignaturePlacementIfNeeded(MusicScoreMakerData musicScore)
-		{
-			if (MusicScoreMakerSettingsManager.EnableInvalidPlacementCheck)
-			{
-				musicScore.RecalculateInvalidTimeSignaturePlacements();
-			}
+			// Note restrictions are removed. Keep the list empty so the editor draws no
+			// invalid-placement markers or messages.
+			musicScore.ClearAllInvalidPlacements();
 		}
 
 		private void PerformRefreshIfRequested(MusicScoreMakerData musicScore)
@@ -333,10 +317,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 			_musicScoreEventsView.Refresh();
 			_cachedNoteInstanceRect = null;
 			_cachedBalloonInstanceRect = null;
-			if (MusicScoreMakerSettingsManager.EnableInvalidPlacementCheck)
-			{
-				musicScore.RecalculateInvalidPlacementsForTicks(null);
-			}
 		}
 
 		private void UpdateInvalidPlacementMarkersIfNeeded(MusicScoreMakerData musicScore, long startTicks, long endTicks)

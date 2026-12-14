@@ -83,6 +83,14 @@ namespace Sekai.Live
 
 		private BaseLiveController baseController;
 		private NotesViewManager notesViewManager;
+		private bool stageCameraPrepared;
+		private bool stageCameraApplied;
+		private Vector3 laneBasePosition;
+		private Quaternion laneBaseRotation;
+		private Vector3 laneBaseScale;
+		private Vector3 noteBasePosition;
+		private Quaternion noteBaseRotation;
+		private Vector3 noteBaseScale;
 		private TapEffectView tapEffect;
 		private LongTapEffectView longTapEffectView;
 		private MusicInfoView resolvedMusicInfo;
@@ -186,10 +194,101 @@ namespace Sekai.Live
 		{
 			isPlayedHaptic = false;
 			float viewTime = musicTime - (baseController?.BootData?.MusicData?.Music?.fillerSec ?? 0f);
+			// The stage tracks go first, so the notes of this frame read the current note alpha
+			// and the current stage window.
+			LiveStageCameraTimeline.Evaluate(viewTime);
+			LiveStageStyleTimeline.Evaluate(viewTime);
 			notesViewManager?.OnUpdate(viewTime);
 			longTapEffectView?.Excute(viewTime);
 			skillView?.OnUpdate(viewTime);
+			ApplyStageCamera(viewTime);
+			ApplyStageStyle(viewTime);
 			UpdateLaneMask();
+		}
+
+		/// <summary>
+		/// Moves the lane art and the note layer with the Next SEKAI camera. The mapping is a 2D
+		/// affine about the judge line, and the input mapping uses its inverse, so a finger that
+		/// looks on a lane still hits that lane.
+		/// </summary>
+		private void ApplyStageCamera(float time)
+		{
+			LiveStageCameraTimeline.Evaluate(time);
+			Transform noteRoot = notesViewManager?.NoteRoot;
+			if (laneView == null || noteRoot == null)
+			{
+				return;
+			}
+
+			if (!stageCameraPrepared)
+			{
+				laneBasePosition = laneView.transform.localPosition;
+				laneBaseRotation = laneView.transform.localRotation;
+				laneBaseScale = laneView.transform.localScale;
+				noteBasePosition = noteRoot.localPosition;
+				noteBaseRotation = noteRoot.localRotation;
+				noteBaseScale = noteRoot.localScale;
+				stageCameraPrepared = true;
+			}
+
+			if (!LiveStageCameraTimeline.HasAny && !LiveStageStyleTimeline.HasPivot)
+			{
+				if (stageCameraApplied)
+				{
+					laneView.transform.localPosition = laneBasePosition;
+					laneView.transform.localRotation = laneBaseRotation;
+					laneView.transform.localScale = laneBaseScale;
+					noteRoot.localPosition = noteBasePosition;
+					noteRoot.localRotation = noteBaseRotation;
+					noteRoot.localScale = noteBaseScale;
+					stageCameraApplied = false;
+				}
+				return;
+			}
+
+			// The pivot lifts the judge line and the whole note layer. The notes also move
+			// sideways, because their lanes count from the pivot.
+			Vector2 pivot = LiveStageStyleTimeline.PivotWorldOffset;
+			ApplyStageTransform(laneView.transform, laneBasePosition, laneBaseRotation, laneBaseScale, new Vector2(0f, pivot.y));
+			ApplyStageTransform(noteRoot, noteBasePosition, noteBaseRotation, noteBaseScale, pivot);
+			stageCameraApplied = true;
+		}
+
+		/// <summary>
+		/// Turns the lane colour and the lane visibility with the Next SEKAI stage style and stage
+		/// mask tracks. A chart with neither track keeps the normal stage art.
+		/// </summary>
+		private void ApplyStageStyle(float time)
+		{
+			LiveStageStyleTimeline.Evaluate(time);
+			laneView?.ApplyStagePivot(LiveStageStyleTimeline.PivotLane);
+			laneView?.ApplyStageStyle(
+				LiveStageStyleTimeline.LaneColor,
+				LiveStageStyleTimeline.LaneAlpha,
+				LiveStageStyleTimeline.JudgeLineAlpha,
+				LiveStageStyleTimeline.DivisionLineAlpha,
+				LiveStageStyleTimeline.JudgeLineColor,
+				LiveStageStyleTimeline.JudgeLineStyle,
+				LiveStageStyleTimeline.LeftBorderStyle,
+				LiveStageStyleTimeline.RightBorderStyle,
+				LiveStageStyleTimeline.FullWidth,
+				LiveStageStyleTimeline.IsStageVisible(time),
+				LiveStageStyleTimeline.HasMask,
+				LiveStageStyleTimeline.MaskLeftLane,
+				LiveStageStyleTimeline.MaskRightLane);
+		}
+
+		private static void ApplyStageTransform(Transform target, Vector3 basePosition, Quaternion baseRotation, Vector3 baseScale, Vector2 offset)
+		{
+			Vector2 mapped = LiveStageCameraTimeline.ToViewSpace(new Vector2(basePosition.x, basePosition.y) + offset);
+			target.localPosition = new Vector3(mapped.x, mapped.y, basePosition.z);
+			target.localRotation = baseRotation * Quaternion.Euler(0f, 0f, -LiveStageCameraTimeline.RotateDegrees);
+			target.localScale = Vector3.Scale(
+				baseScale,
+				new Vector3(
+					LiveStageCameraTimeline.Scale,
+					LiveStageCameraTimeline.Scale * LiveStageCameraTimeline.VerticalScale,
+					1f));
 		}
 
 		private void Update()

@@ -24,6 +24,9 @@ namespace Sekai.Live
 
 		private bool isEnablePairNotesLine;
 
+		/// <summary>The note layer root. The stage camera moves it with the lane art.</summary>
+		public Transform NoteRoot => noteRoot;
+
 		public void Setup(Transform liveRoot)
 		{
 			spawnNoteDict = new Dictionary<INote, BaseNoteView>(DefaultNoteDictCapacity);

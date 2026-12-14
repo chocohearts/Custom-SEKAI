@@ -7,6 +7,10 @@ namespace Sekai
 	{
 		private static readonly int NoteShowRateId = Shader.PropertyToID("_NoteShowRate");
 
+		private static readonly int NoteStyleColorId = Shader.PropertyToID("_NoteStyleColor");
+
+		private static readonly int NoteStyleBlendId = Shader.PropertyToID("_NoteStyleBlend");
+
 		[SerializeField]
 		protected SpriteRenderer spriteRenderer;
 
@@ -24,6 +28,14 @@ namespace Sekai
 		// Every visual child hangs under this node, so a raised note can be lifted and scaled
 		// without touching the per-frame position the note view calculates.
 		protected Transform elevationRoot;
+
+		private MaterialPropertyBlock noteStyleBlock;
+
+		private int appliedNoteStyle = -1;
+
+		// The opacity that the note pool asked for. A fake note is faint; a stage style can
+		// fade every note on its stage on top of that.
+		private float ghostAlpha = 1f;
 
 		public virtual void Setup(Vector2 spawnPosition, Vector2[] judgmentPositions, float noteShowRate)
 		{
@@ -77,6 +89,7 @@ namespace Sekai
 		public virtual void Unspawn()
 		{
 			note = null;
+			appliedNoteStyle = -1;
 			transform.localScale = Vector3.zero;
 			gameObject.SetActive(false);
 		}
@@ -96,13 +109,14 @@ namespace Sekai
 		/// <summary>Sets the sprite opacity; the note shader keeps the colour channels for its payload.</summary>
 		public virtual void SetGhostAlpha(float alpha)
 		{
+			ghostAlpha = Mathf.Clamp01(alpha);
 			if (spriteRenderer == null)
 			{
 				return;
 			}
 
 			Color color = spriteRenderer.color;
-			color.a = alpha;
+			color.a = ghostAlpha * LiveStageStyleTimeline.NoteAlpha;
 			spriteRenderer.color = color;
 		}
 
@@ -152,8 +166,45 @@ namespace Sekai
 			color.r = (((float)note.LaneStart + note.LaneEnd) * 0.5f + 0.5f) / judgmentPositions.Length;
 			color.g = ((float)(note.LaneEnd - note.LaneStart) + 0.5f) / judgmentPositions.Length;
 			color.b = progress;
+			color.a = ghostAlpha * LiveStageStyleTimeline.NoteAlpha;
 			spriteRenderer.color = color;
 			ApplyElevation();
+			ApplyNoteStyle();
+		}
+
+		/// <summary>
+		/// Tints the note with its Next SEKAI style. The note shaders keep the sprite shape and its
+		/// shading, so the style colour replaces the skin colour instead of multiplying it.
+		/// </summary>
+		protected void ApplyNoteStyle()
+		{
+			if (noteRenderers == null || noteRenderers.Length == 0)
+			{
+				return;
+			}
+
+			int style = note != null ? note.Style : 0;
+			if (style == appliedNoteStyle)
+			{
+				return;
+			}
+
+			appliedNoteStyle = style;
+			Color color = LiveNoteStyle.GetColor(style);
+			float blend = LiveNoteStyle.IsStyled(style) ? 1f : 0f;
+			noteStyleBlock ??= new MaterialPropertyBlock();
+			foreach (Renderer target in noteRenderers)
+			{
+				if (target == null)
+				{
+					continue;
+				}
+
+				target.GetPropertyBlock(noteStyleBlock);
+				noteStyleBlock.SetColor(NoteStyleColorId, color);
+				noteStyleBlock.SetFloat(NoteStyleBlendId, blend);
+				target.SetPropertyBlock(noteStyleBlock);
+			}
 		}
 
 		private void EnsureElevationRoot()

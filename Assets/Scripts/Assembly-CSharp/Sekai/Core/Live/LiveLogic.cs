@@ -983,6 +983,13 @@ namespace Sekai.Core.Live
 
 		private float GetJudgmentLane(Vector3 touchPosition, bool checkJudgmentY)
 		{
+			// A Next SEKAI camera moves the stage under the fingers. Map the touch back to stage
+			// space first, so the lane test runs where the note really is. The stage pivot
+			// moves the note lanes and the judge line, so remove that offset as well.
+			Vector2 stagePosition = LiveStageCameraTimeline.ToStageSpace(new Vector2(touchPosition.x, touchPosition.y));
+			stagePosition -= LiveStageStyleTimeline.PivotWorldOffset;
+			touchPosition = new Vector3(stagePosition.x, stagePosition.y, touchPosition.z);
+
 			Vector2[] positions = LiveConfig.JudgmentPositions;
 			if (positions == null || positions.Length == 0)
 			{

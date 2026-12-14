@@ -53,6 +53,9 @@ namespace Sekai.Live
 		/// <summary>Next SEKAI note height, in lane widths. 0 is the normal stage height.</summary>
 		float Elevation { get; }
 
+		/// <summary>Next SEKAI note colour style. 0 keeps the note skin colour.</summary>
+		int Style { get; }
+
 		int Id { get; }
 	}
 }

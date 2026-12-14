@@ -80,6 +80,10 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 		[Key(14)]
 		public float elevation;
 
+		// Next SEKAI note colour style. 0 keeps the note skin colour.
+		[Key(15)]
+		public int noteStyle;
+
 		[JsonIgnore]
 		[IgnoreMember]
 		[field: NonSerialized]
@@ -222,6 +226,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 				noteBase.Direction,
 				isHidden: noteBase is DamageNote damageNote && damageNote.IsHidden);
 			created.elevation = noteBase.Elevation;
+			created.noteStyle = noteBase.Style;
 			return created;
 		}
 
@@ -334,6 +339,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 			}
 			note.SetSkip(noteBase.isSkip);
 			note.Elevation = noteBase.elevation;
+			note.Style = noteBase.noteStyle;
 			SetParent(longNote, note);
 			return note;
 		}

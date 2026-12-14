@@ -3424,10 +3424,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Presenters
 				return;
 			}
 			List<MusicScoreNoteBase> generatedList = new List<MusicScoreNoteBase>(generatedNotes);
-			if (!MusicScoreMakerUtility.ValidateLongNoteTicks(generatedList))
-			{
-				return;
-			}
 			Action redo = () =>
 			{
 				data.AddNoteRange(generatedList);
@@ -3766,15 +3762,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Presenters
 			{
 				return false;
 			}
-			if (!MusicScoreMakerUtility.CanPlaceNoteAtTicks(data, ticks, -1, parentNote.id))
-			{
-				return false;
-			}
 			if (obj.IsSkip && HasSkipConnectionAtTicks(startNote ?? parentNote, noteIdCache, ticks))
-			{
-				return false;
-			}
-			if (!MusicScoreMakerUtility.CanPlaceConnectionNoteAtTicks(data, ticks, obj.Lane, parentNote.id))
 			{
 				return false;
 			}
@@ -6894,15 +6882,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Presenters
 		private void OnTestPlay(OnTestPlayEvent evt)
 		{
 			RecalculateInvalidPlacementsForTestPlay();
-			MusicScoreMakerEventDispatcher dispatcher = MusicScoreMakerEventDispatcher.Instance;
-			if (HasBlockingInvalidPlacementsForTestPlay())
-			{
-				dispatcher.Publish(new UpdateMusicScoreEvent());
-				dispatcher.Publish(new JumpToNextInvalidPlacementEvent());
-				ShowTestPlayWarning("MSG_MUSIC_SCORE_MAKER_INVALID_PLACEMENT");
-				return;
-			}
-
 			if (evt != null && evt.IsFromFullComboCheck)
 			{
 				PlayTestLive(null, true).Forget();
@@ -7564,48 +7543,9 @@ namespace Sekai.MusicScoreMaker.Ingame.Presenters
 
 		private void RecalculateInvalidPlacementsForTestPlay()
 		{
-			MusicScoreMakerData data = CurrentData();
-			if (data == null)
-			{
-				return;
-			}
-			float scoreLengthSec = GetScoreLengthSec();
-			data.RecalculateInvalidPlacements();
-			data.RecalculateNoteDensityPlacements(scoreLengthSec);
-			data.RecalculateComboCountValidation(_model?.ComboCountMinimum ?? 1);
-			data.RecalculateInvalidTimeSignaturePlacements();
-			data.RecalculateLongNoteMeshOverflowPlacements(scoreLengthSec);
-			data.RecalculateGuideMeshOverflowPlacements(scoreLengthSec);
-			data.RecalculateTapNotesMinimumValidation();
-		}
-
-		private bool HasBlockingInvalidPlacementsForTestPlay()
-		{
-			List<InvalidPlacementInfo> invalidPlacements = CurrentData()?.InvalidPlacements;
-			if (invalidPlacements == null)
-			{
-				return false;
-			}
-			foreach (InvalidPlacementInfo info in invalidPlacements)
-			{
-				if (info == null)
-				{
-					continue;
-				}
-				if (IsNonBlockingInvalidPlacementForTestPlay(info.Type))
-				{
-					continue;
-				}
-				return true;
-			}
-			return false;
-		}
-
-		private static bool IsNonBlockingInvalidPlacementForTestPlay(InvalidPlacementType type)
-		{
-			return type == InvalidPlacementType.JudgmentNoteGap
-				|| type == InvalidPlacementType.ComboCountUnderflow
-				|| type == InvalidPlacementType.TapNotesUnderflow;
+			// Note restrictions are removed. The editor no longer validates note placement,
+			// note density, or note and combo counts, so any earlier result is cleared.
+			CurrentData()?.ClearAllInvalidPlacements();
 		}
 
 		private void OnRecheckJudgmentNoteGap(RecheckJudgmentNoteGapEvent evt)

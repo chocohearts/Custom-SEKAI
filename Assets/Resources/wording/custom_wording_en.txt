@@ -324,3 +324,23 @@ WORD_MUSIC_SCORE_MAKER_FINISH,Finish
 WORD_MUSIC_SCORE_MAKER_RETRY,Retry
 WORD_MUSIC_SCORE_PREVIEW_NOT_FOUND,NOT FOUND
 WORD_ORIGINAL_MV,Original MV
+WORD_CMS_NS_TITLE,Next SEKAI browser
+WORD_CMS_NS_SEARCH_PLACEHOLDER,Search title / artist / author
+WORD_CMS_NS_HINT,Charts come from the Next SEKAI Sonolus server and convert to a local score. Sign in with Sonolus to list your own charts. Audio and jacket are downloaded from Next SEKAI.
+WORD_CMS_NS_SORT_NEWEST,Newest
+WORD_CMS_NS_SORT_POPULAR,Popular
+WORD_CMS_NS_SORT_DEFAULT,Default
+WORD_CMS_NS_STATUS_PUBLISHED,Published
+WORD_CMS_NS_STATUS_REVIEWING,Reviewing
+WORD_CMS_NS_STATUS_DRAFT,Draft
+WORD_CMS_NS_ACCOUNT_FORMAT,Signed in as {0}
+WORD_CMS_NS_DETAIL_META_FORMAT,Artists: {0}
+Author: {1}
+Difficulty: {2}
+Likes: {3}  ·  Comments: {4}
+Status: {5}
+WORD_CMS_NS_STATUS_COUNT_FORMAT,{0} charts on this page  ·  page {1}
+WORD_CMS_NS_PAGE_FORMAT,Page {0}
+WORD_CMS_NS_STATUS_OPEN_FAILED,Could not open the Next SEKAI browser.
+WORD_CMS_NS_STATUS_BAD_RESPONSE,Unexpected response from Next SEKAI.
+WORD_CMS_NS_STATUS_HTTP_FORMAT,Next SEKAI returned HTTP {0}

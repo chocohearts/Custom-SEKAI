@@ -277,6 +277,7 @@ namespace Sekai.CustomMusicScoreManager
 		{
 			CloseSekaiBestDialog();
 			CloseUntitledChartsDialog();
+			CloseNextSekaiDialog();
 			ClearLoadedJacket();
 			base.OnExited();
 		}
@@ -296,7 +297,7 @@ namespace Sekai.CustomMusicScoreManager
 			SetAnchor(title.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(36f, 0f), new Vector2(560f, 0f));
 
 			RectTransform toolbar = CreateRect("Toolbar", topBar);
-			SetAnchor(toolbar, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-36f, 0f), new Vector2(1180f, 0f));
+			SetAnchor(toolbar, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-36f, 0f), new Vector2(1380f, 0f));
 			HorizontalLayoutGroup toolbarLayout = toolbar.gameObject.AddComponent<HorizontalLayoutGroup>();
 			toolbarLayout.childAlignment = TextAnchor.MiddleRight;
 			toolbarLayout.childControlWidth = false;
@@ -308,6 +309,7 @@ namespace Sekai.CustomMusicScoreManager
 			CreateLocalizedButton("ImportButton", toolbar, "WORD_CMS_IMPORT", ImportEntry, 150f, 56f);
 			CreateButton("SekaiBestButton", toolbar, "sekai.best", OpenSekaiBestDialog, 170f, 56f);
 			CreateButton("UntitledChartsButton", toolbar, "UntitledCharts", OpenUntitledChartsDialog, 220f, 56f);
+			CreateButton("NextSekaiButton", toolbar, "Next SEKAI", OpenNextSekaiDialog, 190f, 56f);
 
 			RectTransform body = CreateRect("Body", root);
 			SetStretchOffsets(body, 28f, 28f, 28f, 136f);

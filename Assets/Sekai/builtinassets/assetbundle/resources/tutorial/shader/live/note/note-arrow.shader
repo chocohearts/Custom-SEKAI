@@ -5,6 +5,8 @@ Shader "Sekai/Live/Note/Arrow"
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _NoteShowRate ("NoteShowRate", Range(0, 1)) = 1
+        _NoteStyleColor ("Note Style Color", Color) = (1,1,1,1)
+        _NoteStyleBlend ("Note Style Blend", Range(0, 1)) = 0
     }
 
     SubShader
@@ -53,6 +55,16 @@ Shader "Sekai/Live/Note/Arrow"
             float4 _MainTex_ST;
             fixed4 _Color;
             float _NoteShowRate;
+            fixed4 _NoteStyleColor;
+            float _NoteStyleBlend;
+
+            // Recolours the flick arrow with the Next SEKAI note style, keeping its brightness.
+            fixed3 ApplyNoteStyle(fixed3 rgb)
+            {
+                fixed lum = dot(rgb, fixed3(0.299, 0.587, 0.114));
+                fixed3 tinted = _NoteStyleColor.rgb * (0.45 + 0.9 * lum);
+                return lerp(rgb, tinted, saturate(_NoteStyleBlend));
+            }
 
             v2f vert(appdata v)
             {
@@ -70,7 +82,7 @@ Shader "Sekai/Live/Note/Arrow"
                 clip(_NoteShowRate - screenUv.y);
 
                 fixed4 color = tex2D(_MainTex, i.uv) * i.color;
-                return fixed4(color.rgb * color.a, color.a);
+                return fixed4(ApplyNoteStyle(color.rgb) * color.a, color.a);
             }
             ENDCG
         }

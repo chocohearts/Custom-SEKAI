@@ -200,6 +200,18 @@ namespace Sekai.CustomMusicScoreManager
 
 			public readonly Dictionary<string, string> NoteExtras = new Dictionary<string, string>(StringComparer.Ordinal);
 
+			public string CameraLine;
+
+			public string StageLine;
+
+			public string StageStyleLine;
+
+			public string StageMaskLine;
+
+			public string StagePivotLine;
+
+			public string StageWindowLine;
+
 			public int LongNoteCounter = 1;
 
 			public int NoteCount;
@@ -329,6 +341,12 @@ namespace Sekai.CustomMusicScoreManager
 			WriteHighSpeeds(builder, bars, level.Entities);
 			WriteTimeSignatures(builder, bars);
 			WriteEvents(builder, bars, level.Entities);
+			WriteCameraTimeline(builder, bars, level.Entities);
+			WriteStageTimeline(builder, bars, level.Entities, byName);
+			WriteStageStyleTimeline(builder, bars, level.Entities, byName);
+			WriteStageMaskTimeline(builder, bars, level.Entities, byName);
+			WriteStagePivotTimeline(builder, bars, level.Entities, byName);
+			WriteStageWindow(builder, level.Entities);
 
 			HashSet<string> used = new HashSet<string>(StringComparer.Ordinal);
 			foreach (KeyValuePair<string, List<Entity>> group in GroupSlides(level.Entities, byName))
@@ -605,6 +623,357 @@ namespace Sekai.CustomMusicScoreManager
 					PutLaneEvent(builder, bars, entity.Number("#BEAT", 0.0), 1, 13, "11");
 				}
 			}
+		}
+
+		/// <summary>
+		/// Writes the Next SEKAI camera moves as one header line. The stage view turns zooms, pans,
+		/// focus, rotations and tilts into a 2D camera.
+		/// </summary>
+		private static void WriteCameraTimeline(Builder builder, List<Bar> bars, List<Entity> entities)
+		{
+			List<Entity> cameras = entities
+				.Where(entity => entity != null && string.Equals(entity.Archetype, "CameraChange", StringComparison.Ordinal))
+				.OrderBy(entity => entity.Number("#BEAT", 0.0))
+				.ToList();
+			if (cameras.Count == 0)
+			{
+				return;
+			}
+
+			StringBuilder text = new StringBuilder();
+			foreach (Entity camera in cameras)
+			{
+				double beat = Math.Max(0.0, camera.Number("#BEAT", 0.0));
+				Position(bars, beat, out Bar bar, out int index, out int divisions);
+				double size = camera.Number("size", 6.0);
+				double zoom = camera.Number("zoom", 1.0);
+				double tilt = camera.Number("stageTilt", 1.0);
+				if (size <= 0.0)
+				{
+					size = 6.0;
+				}
+				if (zoom <= 0.0)
+				{
+					zoom = 1.0;
+				}
+				if (tilt <= 0.0)
+				{
+					tilt = 1.0;
+				}
+
+				if (text.Length > 0)
+				{
+					text.Append(',');
+				}
+				text.Append(bar.Index.ToString(CultureInfo.InvariantCulture));
+				text.Append('\'');
+				text.Append(index.ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(camera.Number("lane", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(size.ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(zoom.ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(camera.Number("rotate", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(tilt.ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(EaseValue(camera).ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(camera.Number("zoomTargetLane", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(camera.Number("zoomTargetY", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(((int)Math.Round(camera.Number("zoomVerticalAlign", 0.0))).ToString(CultureInfo.InvariantCulture));
+			}
+
+			builder.CameraLine = "#NSEKAI_CAMERA \"" + text + "\"";
+		}
+
+		/// <summary>
+		/// Writes the stage transform moves of the dynamic stages as one header line. Each move is
+		/// <c>bar'step:rotateDegrees:xLaneTranslate:yLaneTranslate:elevation:anchor:rotationCenter:xOffset:yOffset:ease</c>.
+		/// The stage turns, moves, and rises, and the stage tilt of the camera shapes it.
+		/// </summary>
+		private static void WriteStageTimeline(Builder builder, List<Bar> bars, List<Entity> entities, Dictionary<string, Entity> byName)
+		{
+			List<Entity> keys = CollectStageTransforms(entities, byName);
+			if (keys.Count == 0)
+			{
+				return;
+			}
+
+			StringBuilder text = new StringBuilder();
+			foreach (Entity key in keys)
+			{
+				double beat = Math.Max(0.0, key.Number("#BEAT", 0.0));
+				Position(bars, beat, out Bar bar, out int index, out int divisions);
+				if (text.Length > 0)
+				{
+					text.Append(',');
+				}
+				text.Append(bar.Index.ToString(CultureInfo.InvariantCulture));
+				text.Append('\'');
+				text.Append(index.ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("rotate", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("xLaneTranslate", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("yLaneTranslate", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("elevation", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(((int)Math.Round(key.Number("anchor", 0.0))).ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(((int)Math.Round(key.Number("rotationCenter", 0.0))).ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("rotationCenterXOffset", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("rotationCenterYOffset", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(EaseValue(key).ToString(CultureInfo.InvariantCulture));
+			}
+
+			builder.StageLine = "#NSEKAI_STAGE \"" + text + "\"";
+		}
+
+		/// <summary>
+		/// Writes the stage styles of the dynamic stages as one header line. Each style is
+		/// <c>bar'step:laneColor:laneAlpha:judgeLineAlpha:divisionLineAlpha:noteAlpha:ease</c>.
+		/// </summary>
+		private static void WriteStageStyleTimeline(Builder builder, List<Bar> bars, List<Entity> entities, Dictionary<string, Entity> byName)
+		{
+			List<Entity> keys = CollectStageChanges(entities, byName, "firstStyleChange", "StageStyleChange");
+			if (keys.Count == 0)
+			{
+				return;
+			}
+
+			StringBuilder text = new StringBuilder();
+			foreach (Entity key in keys)
+			{
+				double beat = Math.Max(0.0, key.Number("#BEAT", 0.0));
+				Position(bars, beat, out Bar bar, out int index, out int divisions);
+				// The deprecated alpha multiplies the lane and judge line alphas, the same way the
+				// engine applies it.
+				double legacyAlpha = key.Number("alpha", 1.0);
+				if (text.Length > 0)
+				{
+					text.Append(',');
+				}
+				text.Append(bar.Index.ToString(CultureInfo.InvariantCulture));
+				text.Append('\'');
+				text.Append(index.ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(ClampInt(key.Number("laneColor", 0.0), 0, 8).ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(Clamp01(key.Number("laneAlpha", 1.0) * legacyAlpha).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(Clamp01(key.Number("judgeLineAlpha", 1.0) * legacyAlpha).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(Clamp01(key.Number("divisionLineAlpha", 1.0)).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(Clamp01(key.Number("noteAlpha", 1.0)).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(EaseValue(key).ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(ClampInt(key.Number("judgeLineColor", 0.0), 0, 7).ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(ClampInt(key.Number("judgeLineStyle", 0.0), 0, 1).ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(ClampInt(key.Number("leftBorderStyle", 0.0), 0, 3).ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(ClampInt(key.Number("rightBorderStyle", 0.0), 0, 3).ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("fullWidth", 0.0) != 0.0 ? "1" : "0");
+			}
+
+			builder.StageStyleLine = "#NSEKAI_STAGE_STYLE \"" + text + "\"";
+		}
+
+		/// <summary>
+		/// Writes the stage masks of the dynamic stages as one header line. Each mask is
+		/// <c>bar'step:lane:size:maskNotes:ease</c>.
+		/// </summary>
+		private static void WriteStageMaskTimeline(Builder builder, List<Bar> bars, List<Entity> entities, Dictionary<string, Entity> byName)
+		{
+			List<Entity> keys = CollectStageChanges(entities, byName, "firstMaskChange", "StageMaskChange");
+			if (keys.Count == 0)
+			{
+				return;
+			}
+
+			StringBuilder text = new StringBuilder();
+			foreach (Entity key in keys)
+			{
+				double beat = Math.Max(0.0, key.Number("#BEAT", 0.0));
+				Position(bars, beat, out Bar bar, out int index, out int divisions);
+				if (text.Length > 0)
+				{
+					text.Append(',');
+				}
+				text.Append(bar.Index.ToString(CultureInfo.InvariantCulture));
+				text.Append('\'');
+				text.Append(index.ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("lane", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(Math.Max(0.0, key.Number("size", 6.0)).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("maskNotes", 0.0) != 0.0 ? "1" : "0");
+				text.Append(':');
+				text.Append(EaseValue(key).ToString(CultureInfo.InvariantCulture));
+			}
+
+			builder.StageMaskLine = "#NSEKAI_STAGE_MASK \"" + text + "\"";
+		}
+
+		/// <summary>
+		/// Writes the stage pivots of the dynamic stages as one header line. Each pivot is
+		/// <c>bar'step:lane:divisionSize:divisionParity:yOffset:ease</c>.
+		/// </summary>
+		private static void WriteStagePivotTimeline(Builder builder, List<Bar> bars, List<Entity> entities, Dictionary<string, Entity> byName)
+		{
+			List<Entity> keys = CollectStageChanges(entities, byName, "firstPivotChange", "StagePivotChange");
+			if (keys.Count == 0)
+			{
+				return;
+			}
+
+			StringBuilder text = new StringBuilder();
+			foreach (Entity key in keys)
+			{
+				double beat = Math.Max(0.0, key.Number("#BEAT", 0.0));
+				Position(bars, beat, out Bar bar, out int index, out int divisions);
+				if (text.Length > 0)
+				{
+					text.Append(',');
+				}
+				text.Append(bar.Index.ToString(CultureInfo.InvariantCulture));
+				text.Append('\'');
+				text.Append(index.ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("lane", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(Math.Max(0.01, key.Number("divisionSize", 1.0)).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(ClampInt(key.Number("divisionParity", 0.0), 0, 1).ToString(CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(key.Number("yOffset", 0.0).ToString("0.###", CultureInfo.InvariantCulture));
+				text.Append(':');
+				text.Append(EaseValue(key).ToString(CultureInfo.InvariantCulture));
+			}
+
+			builder.StagePivotLine = "#NSEKAI_STAGE_PIVOT \"" + text + "\"";
+		}
+
+		/// <summary>
+		/// Writes the draw window of the dynamic stage. A stage without fromStart starts at its
+		/// first mask, and a stage without untilEnd ends at its last mask.
+		/// </summary>
+		private static void WriteStageWindow(Builder builder, List<Entity> entities)
+		{
+			bool found = false;
+			bool fromStart = false;
+			bool untilEnd = false;
+			foreach (Entity entity in entities)
+			{
+				if (entity == null || !string.Equals(entity.Archetype, "Stage", StringComparison.Ordinal))
+				{
+					continue;
+				}
+				found = true;
+				fromStart |= entity.Number("fromStart", 0.0) != 0.0;
+				untilEnd |= entity.Number("untilEnd", 0.0) != 0.0;
+			}
+
+			if (!found)
+			{
+				return;
+			}
+
+			builder.StageWindowLine = "#NSEKAI_STAGE_WINDOW \"" + (fromStart ? "1" : "0") + ":" + (untilEnd ? "1" : "0") + "\"";
+		}
+
+		private static int ClampInt(double value, int min, int max)
+		{
+			int result = (int)Math.Round(value);
+			return result < min ? min : (result > max ? max : result);
+		}
+
+		private static double Clamp01(double value)
+		{
+			return value < 0.0 ? 0.0 : (value > 1.0 ? 1.0 : value);
+		}
+
+		/// <summary>
+		/// Collects the stage transform moves of every dynamic stage, in chart order. A stage holds
+		/// its moves in one chain, so the chain is walked from the first move.
+		/// </summary>
+				private static List<Entity> CollectStageTransforms(List<Entity> entities, Dictionary<string, Entity> byName)
+		{
+			return CollectStageChanges(entities, byName, "firstTransformChange", "StageTransformChange");
+		}
+
+		/// <summary>
+		/// Collects the moves of one stage change chain, in chart order. A stage holds each kind of
+		/// move in its own chain, so the chain is walked from its first move.
+		/// </summary>
+		private static List<Entity> CollectStageChanges(List<Entity> entities, Dictionary<string, Entity> byName, string firstReference, string changeArchetype)
+		{
+			List<Entity> result = new List<Entity>();
+			bool foundStage = false;
+			foreach (Entity stage in entities)
+			{
+				if (stage == null || !string.Equals(stage.Archetype, "Stage", StringComparison.Ordinal))
+				{
+					continue;
+				}
+				foundStage = true;
+				WalkChangeChain(stage.Reference(firstReference), byName, changeArchetype, result);
+			}
+
+			if (!foundStage)
+			{
+				// A chart can hold the moves without the stage entity, so read them on their own.
+				foreach (Entity entity in entities)
+				{
+					if (entity != null && string.Equals(entity.Archetype, changeArchetype, StringComparison.Ordinal))
+					{
+						result.Add(entity);
+					}
+				}
+			}
+
+			result.Sort((left, right) => left.Number("#BEAT", 0.0).CompareTo(right.Number("#BEAT", 0.0)));
+			return result;
+		}
+
+		private static void WalkChangeChain(string firstName, Dictionary<string, Entity> byName, string changeArchetype, List<Entity> result)
+		{
+			HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
+			Entity current = !string.IsNullOrEmpty(firstName) && byName.TryGetValue(firstName, out Entity first) ? first : null;
+			while (current != null && seen.Add(current.Name ?? string.Empty) && result.Count < 4096)
+			{
+				if (string.Equals(current.Archetype, changeArchetype, StringComparison.Ordinal))
+				{
+					result.Add(current);
+				}
+				string next = current.Reference("next");
+				current = !string.IsNullOrEmpty(next) && byName.TryGetValue(next, out Entity nextEntity) ? nextEntity : null;
+			}
+		}
+
+		/// <summary>
+		/// The easing index of a move. The engine stores the full curve list, so the index goes out
+		/// as it is and the reader picks the curve.
+		/// </summary>
+		private static int EaseValue(Entity entity)
+		{
+			int ease = (int)Math.Round(entity.Number("ease", 0.0));
+			return ease < 0 || ease > 41 ? 0 : ease;
 		}
 
 		private static void PutLaneEvent(Builder builder, List<Bar> bars, double beat, int laneType, int lane, string value)
@@ -1197,15 +1566,23 @@ namespace Sekai.CustomMusicScoreManager
 				return;
 			}
 
-			// A raised note keeps its height in the local score, so the live view can lift it.
-			// The header is keyed by bar, bar step and lane, the same grid the SUS rows use.
+			// A raised or styled note keeps its height and colour in the local score, so the
+			// live view can lift and tint it. The header is keyed by bar, bar step and lane,
+			// the same grid the SUS rows use.
 			double elevation = geometry.Number("elevation", 0.0);
-			if (Math.Abs(elevation) > 0.0005 && (laneType == 1 || laneType == 3 || laneType == 6))
+			int style = (int)Math.Round(geometry.Number("style", 0.0));
+			if (style < 0 || style > 8)
 			{
-				string elevationKey = bar.Index.ToString(CultureInfo.InvariantCulture)
+				style = 0;
+			}
+			if ((Math.Abs(elevation) > 0.0005 || style != 0) && (laneType == 1 || laneType == 3 || laneType == 6))
+			{
+				string noteKey = bar.Index.ToString(CultureInfo.InvariantCulture)
 					+ "'" + index.ToString(CultureInfo.InvariantCulture)
 					+ ":" + laneStart.ToString(CultureInfo.InvariantCulture);
-				builder.NoteExtras[elevationKey] = elevationKey + ":" + elevation.ToString("0.###", CultureInfo.InvariantCulture);
+				builder.NoteExtras[noteKey] = noteKey
+					+ ":" + elevation.ToString("0.###", CultureInfo.InvariantCulture)
+					+ ":" + style.ToString(CultureInfo.InvariantCulture);
 			}
 
 			line.Slots[index] = CodeChar(code).ToString() + WidthChar(width);
@@ -1290,11 +1667,47 @@ namespace Sekai.CustomMusicScoreManager
 
 			if (builder.NoteExtras.Count > 0)
 			{
-				// Raised notes. This is a Custom SEKAI header, not plain SUS, and the local
-				// importer reads it before the note rows.
+				// Raised and styled notes. This is a Custom SEKAI header, not plain SUS, and the
+				// local importer reads it before the note rows.
 				text.Append("#NSEKAI_NOTE \"");
 				text.Append(string.Join(",", builder.NoteExtras.Values));
 				text.Append("\"\n");
+			}
+
+			if (!string.IsNullOrEmpty(builder.CameraLine))
+			{
+				text.Append(builder.CameraLine).Append('\n');
+			}
+
+			if (!string.IsNullOrEmpty(builder.StageLine))
+			{
+				// Dynamic stage moves. This is a Custom SEKAI header, so a chart from another tool
+				// simply has no dynamic stage.
+				text.Append(builder.StageLine).Append('\n');
+			}
+
+			if (!string.IsNullOrEmpty(builder.StageStyleLine))
+			{
+				// Dynamic stage lane colours and lane visibility.
+				text.Append(builder.StageStyleLine).Append('\n');
+			}
+
+			if (!string.IsNullOrEmpty(builder.StageMaskLine))
+			{
+				// Dynamic stage lane band.
+				text.Append(builder.StageMaskLine).Append('\n');
+			}
+
+			if (!string.IsNullOrEmpty(builder.StagePivotLine))
+			{
+				// Dynamic stage lane numbering and judge line height.
+				text.Append(builder.StagePivotLine).Append('\n');
+			}
+
+			if (!string.IsNullOrEmpty(builder.StageWindowLine))
+			{
+				// Dynamic stage draw window.
+				text.Append(builder.StageWindowLine).Append('\n');
 			}
 
 			foreach (KeyValuePair<int, NoteLine> pair in builder.BpmLines.OrderBy(pair => pair.Key))

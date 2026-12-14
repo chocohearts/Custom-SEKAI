@@ -354,6 +354,18 @@ namespace Sekai.Live
 			set;
 		}
 
+		/// <summary>
+		/// Next SEKAI note colour style. 0 keeps the note skin colour.
+		/// </summary>
+		[JsonIgnore]
+		public int Style
+		{
+			[CompilerGenerated]
+			get;
+			[CompilerGenerated]
+			set;
+		}
+
 		public float offsetTime
 		{
 			[CompilerGenerated]

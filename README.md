@@ -27,6 +27,7 @@ Custom SEKAI is a Unity project based on [OpenSekai](https://github.com/cubeww/O
 - **Auto play.** Watch a chart play itself with PERFECT judgments and the ALL PERFECT result animation.
 - **Import from sekai.best.** Download an official chart, its audio, jacket, and optional 2DMV.
 - **Import from UntitledCharts.** Browse and search Sonolus charts, sign in through Sonolus, and import a chart with its music and jacket.
+- **Import from Next SEKAI.** Browse and search charts from the Next SEKAI Sonolus server, sign in through Sonolus, and import a chart with its music and jacket.
 - **MP4 export.** Record auto play at 1920 × 1080 and 60 FPS, with music, note sound effects, and the ALL PERFECT sound effect mixed into the video.
 - **Localization.** English, Japanese, Korean, Spanish, Simplified Chinese, and Traditional Chinese.
 - **Live settings.** Note speed, timing offset, note skins, sound effects, effects, note opacity, stage cover, background brightness (0–100%), music info display, background mode, and team power.
@@ -38,7 +39,7 @@ Custom SEKAI is a Unity project based on [OpenSekai](https://github.com/cubeww/O
 - **Windows 10 or 11 (64-bit)** for the desktop workflow in this README.
 - **FFmpeg** for MP4 export. Install it and put `ffmpeg.exe` on `PATH`, next to the game, or set the `FFMPEG_PATH` environment variable.
 - **Your own song files and charts.** No playable songs are included. Add your own audio, charts, and jacket images.
-- **Internet access** for sekai.best import, UntitledCharts, and the first package download.
+- **Internet access** for sekai.best import, UntitledCharts, Next SEKAI, and the first package download.
 
 > This project uses game-derived code, fonts, images, and sounds. They belong to their original owners and are not covered by the MIT license. Use only content that you have the right to use, and do not redistribute copyrighted game data.
 
@@ -94,11 +95,14 @@ These chart features keep their behaviour:
 - Release notes and release slide heads.
 - Trace notes, trace flicks, hidden and ignored ticks, anchor notes, standalone critical ticks and guides.
 - Raised notes: the note keeps its Next SEKAI height and is drawn lifted in play.
+- Note colours: the note keeps its Next SEKAI colour, tinted onto the existing sprites.
+- The dynamic stage: a camera move pans, zooms, focuses, rotates and tilts the lane art and the notes about the judge line, and touches map back to the lane under the finger. Stage pivots move the note lanes and the judge line height. Stage masks, stage styles and stage transforms turn, move, colour and lift the stage. This is a flat 2D camera, not the 3D camera of the engine.
 
-These features are not shown, because the live stage has a fixed 12-lane layout:
+These features are not shown:
 
-- Note colours (the note skin has no coloured sprites).
-- The dynamic stage: camera moves, stage masks, stage pivots, stage styles and stage transforms. The notes of such a chart still play at the right time and lane.
+- Several stages at once: every note uses the one visible 12-lane stage.
+- Pivot divider spacing, judge line styles and stage border styles: the lane art has no sprites for them.
+- The beat-scaled pivot height (`yBeatOffset`), and the 3D perspective of the engine camera.
 
 ### Edit a chart
 
@@ -129,6 +133,15 @@ The app downloads the official SUS chart, game-size audio, jacket, and the 2DMV 
 4. Select a chart and select **Import**.
 
 The app downloads the Sonolus Level Data, converts it to a SUS chart, and adds the music and jacket when the chart provides them.
+
+### Import from Next SEKAI
+
+1. Select **Next SEKAI** in the toolbar.
+2. Select **Sign in with Sonolus** and approve the login request in the Sonolus window or app.
+3. Search or browse charts. Filter by difficulty and sort by newest or popular. Turn on **My charts** and select Published, Reviewing, or Draft to see your own levels.
+4. Select a chart and select **Import**.
+
+The app downloads the Next SEKAI Level Data, converts it to a local score, and adds the music and jacket when the chart provides them.
 
 ### Record an MP4
 
@@ -212,9 +225,9 @@ The built AssetBundles go to `Assets/StreamingAssets/data/`. This folder is gene
 
 ```text
 Assets/
-├─ CustomMusicScoreManager/       Local manager, UntitledCharts client, video exporter
+├─ CustomMusicScoreManager/       Local manager, Sonolus chart clients, video exporter
 │  ├─ Runtime/Models/             Manifest and entry models
-│  ├─ Runtime/Services/           File import, export, sekai.best, and UntitledCharts
+│  ├─ Runtime/Services/           File import, export, sekai.best, UntitledCharts, and Next SEKAI
 │  ├─ Runtime/UI/                 Manager screens
 │  ├─ Runtime/Video/              MP4 recorder
 │  └─ Resources/Screen/Prefabs/   Manager screen prefab
@@ -274,7 +287,7 @@ Build the AssetBundles first: **OpenSekai > AssetBundles > Build AssetBundles An
 **MP4 export says FFmpeg was not found.**
 Install FFmpeg. Put `ffmpeg.exe` next to the game or in `PATH`, or set `FFMPEG_PATH` to the FFmpeg folder or executable.
 
-**The sekai.best or UntitledCharts list does not load.**
+**The sekai.best, UntitledCharts, or Next SEKAI list does not load.**
 Check your internet connection. These features use public services and can fail when a service is offline or rate-limits requests.
 
 **Unity cannot resolve a package.**
@@ -285,6 +298,7 @@ Install Git, check your network, and reopen the project. The package list uses G
 - [OpenSekai](https://github.com/cubeww/OpenSekai) by cubeww and contributors — base project and MIT-licensed code.
 - [sekai.best](https://sekai.best) — public song and asset data used by the import feature.
 - [UntitledCharts](https://untitledcharts.com) — public Sonolus chart service used by the browser.
+- [Next SEKAI](https://coconut.sonolus.com/next-sekai/) — public Sonolus chart server used by the Next SEKAI browser.
 - CRIWARE, UniTask, MessagePack, uPalette, ParticleEffectForUGUI, SoftMaskForUGUI, StandaloneFileBrowser, Native File Picker, DOTween, and other packages keep their own licenses. See the package files and `Assets/` folders for details.
 - Project SEKAI COLORFUL STAGE! and its characters, music, art, and other assets belong to SEGA, Colorful Palette, Crypton Future Media, and their respective owners. This project is not affiliated with or endorsed by them.
 
