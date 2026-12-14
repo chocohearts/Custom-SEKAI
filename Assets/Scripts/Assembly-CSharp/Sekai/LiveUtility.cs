@@ -180,7 +180,7 @@ namespace Sekai
 
 				foreach (NoteBase note in rootNote.NoteList)
 				{
-					if (note != null && note.HasJudgment)
+					if (note != null && (note.HasJudgment || note is DamageNote))
 					{
 						count++;
 					}

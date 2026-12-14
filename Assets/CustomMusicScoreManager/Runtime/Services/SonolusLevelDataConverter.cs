@@ -142,6 +142,46 @@ namespace Sekai.CustomMusicScoreManager
 			public string[] Slots;
 		}
 
+		private enum NotePart
+		{
+			None,
+			Head,
+			Tail
+		}
+
+		private enum NoteBody
+		{
+			None,
+			Tap,
+			Flick,
+			Trace,
+			TraceFlick,
+			Release,
+			Tick,
+			Damage,
+			HiddenTick,
+			HiddenDamageTick,
+			Anchor
+		}
+
+		/// <summary>
+		/// One note archetype split into the parts the converter cares about. Next SEKAI and
+		/// Next RUSH+ load the same LevelData with different archetype names, so both name sets
+		/// are normalised here instead of in every writer.
+		/// </summary>
+		private sealed class NoteShape
+		{
+			public bool IsNote;
+
+			public bool IsFake;
+
+			public bool IsCritical;
+
+			public NotePart Part;
+
+			public NoteBody Body;
+		}
+
 		private sealed class Builder
 		{
 			public readonly Dictionary<string, NoteLine> Lines = new Dictionary<string, NoteLine>(StringComparer.Ordinal);
@@ -158,9 +198,60 @@ namespace Sekai.CustomMusicScoreManager
 
 			public string HighSpeedLine;
 
+			public readonly Dictionary<string, string> NoteExtras = new Dictionary<string, string>(StringComparer.Ordinal);
+
 			public int LongNoteCounter = 1;
 
 			public int NoteCount;
+		}
+
+		/// <summary>
+		/// True when the file is a Sonolus LevelData chart: a plain JSON level, or the gzipped
+		/// .json.gz form. A custom score.json does not match.
+		/// </summary>
+		public static bool IsLevelData(string path)
+		{
+			if (string.IsNullOrEmpty(path) || !File.Exists(path))
+			{
+				return false;
+			}
+
+			try
+			{
+				return IsLevelData(File.ReadAllBytes(path));
+			}
+			catch (IOException)
+			{
+				return false;
+			}
+		}
+
+		public static bool IsLevelData(byte[] chartBytes)
+		{
+			if (chartBytes == null || chartBytes.Length == 0)
+			{
+				return false;
+			}
+
+			// A .json.gz chart is gzip-compressed LevelData.
+			if (chartBytes.Length >= 2 && chartBytes[0] == 0x1F && chartBytes[1] == 0x8B)
+			{
+				return true;
+			}
+
+			try
+			{
+				string json = DecodeJson(chartBytes);
+				JObject root = JObject.Parse(json);
+				return root["entities"] is JArray entities
+					&& entities.Count > 0
+					&& entities[0] is JObject first
+					&& first["archetype"] != null;
+			}
+			catch (Exception)
+			{
+				return false;
+			}
 		}
 
 		public static ConversionResult Convert(byte[] chartBytes, string sourceName = "chart")
@@ -385,13 +476,32 @@ namespace Sekai.CustomMusicScoreManager
 		{
 			// A Next SEKAI timescale change is a PJSK hi-speed change: it changes how fast the notes
 			// move, not when they must be hit.
+			// PJSK has one hi-speed timeline. Use the group that carries the most notes, which is
+			// the main one; other groups are separate gimmicks and cannot share that timeline.
+			Dictionary<string, int> groupCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+			foreach (Entity note in entities)
+			{
+				if (note == null || !Describe(note).IsNote)
+				{
+					continue;
+				}
+				string group = note.Reference("#TIMESCALE_GROUP") ?? string.Empty;
+				groupCounts[group] = groupCounts.TryGetValue(group, out int count) ? count + 1 : 1;
+			}
+
 			string firstGroup = null;
+			int firstGroupCount = -1;
 			foreach (Entity entity in entities)
 			{
-				if (entity != null && string.Equals(entity.Archetype, "#TIMESCALE_GROUP", StringComparison.Ordinal))
+				if (entity == null || !string.Equals(entity.Archetype, "#TIMESCALE_GROUP", StringComparison.Ordinal))
+				{
+					continue;
+				}
+				int groupCount = groupCounts.TryGetValue(entity.Name ?? string.Empty, out int count) ? count : 0;
+				if (groupCount > firstGroupCount)
 				{
 					firstGroup = entity.Name;
-					break;
+					firstGroupCount = groupCount;
 				}
 			}
 
@@ -559,12 +669,137 @@ namespace Sekai.CustomMusicScoreManager
 			return groups;
 		}
 
+		/// <summary>
+		/// Maps the Next RUSH+ and older editor archetype names to the Next SEKAI names.
+		/// The fake prefix is removed before this call, so "Fake" + an old name also works.
+		/// </summary>
+		private static string NextRushArchetype(string name)
+		{
+			switch (name)
+			{
+				case "NormalSlideStartNote": return "NormalHeadTapNote";
+				case "CriticalSlideStartNote": return "CriticalHeadTapNote";
+				case "NormalSlideEndNote": return "NormalTailReleaseNote";
+				case "CriticalSlideEndNote": return "CriticalTailReleaseNote";
+				case "NormalSlideEndFlickNote": return "NormalTailFlickNote";
+				case "CriticalSlideEndFlickNote": return "CriticalTailFlickNote";
+				case "NormalSlideTickNote": return "NormalTickNote";
+				case "CriticalSlideTickNote": return "CriticalTickNote";
+				case "NormalAttachedSlideTickNote": return "NormalTickNote";
+				case "CriticalAttachedSlideTickNote": return "CriticalTickNote";
+				case "IgnoredSlideTickNote": return "TransientHiddenTickNote";
+				case "HiddenSlideTickNote": return "AnchorNote";
+				case "HiddenSlideStartNote": return "AnchorNote";
+				case "NonDirectionalTraceFlickNote": return "NormalTraceFlickNote";
+				case "NormalTraceSlideStartNote": return "NormalHeadTraceNote";
+				case "CriticalTraceSlideStartNote": return "CriticalHeadTraceNote";
+				case "NormalTraceSlideEndNote": return "NormalTailTraceNote";
+				case "CriticalTraceSlideEndNote": return "CriticalTailTraceNote";
+				default: return name;
+			}
+		}
+
+		private static NoteShape Describe(Entity entity)
+		{
+			NoteShape shape = new NoteShape();
+			string name = entity?.Archetype;
+			if (string.IsNullOrEmpty(name) || !name.EndsWith("Note", StringComparison.Ordinal))
+			{
+				return shape;
+			}
+
+			shape.IsNote = true;
+			if (name.StartsWith("Fake", StringComparison.Ordinal))
+			{
+				shape.IsFake = true;
+				name = name.Substring(4);
+			}
+
+			name = NextRushArchetype(name);
+			if (name.StartsWith("Critical", StringComparison.Ordinal))
+			{
+				shape.IsCritical = true;
+				name = name.Substring(8);
+			}
+			else if (name.StartsWith("Normal", StringComparison.Ordinal))
+			{
+				name = name.Substring(6);
+			}
+
+			if (name.StartsWith("Head", StringComparison.Ordinal))
+			{
+				shape.Part = NotePart.Head;
+				name = name.Substring(4);
+			}
+			else if (name.StartsWith("Tail", StringComparison.Ordinal))
+			{
+				shape.Part = NotePart.Tail;
+				name = name.Substring(4);
+			}
+
+			switch (name)
+			{
+				case "TapNote":
+					shape.Body = NoteBody.Tap;
+					break;
+				case "FlickNote":
+					shape.Body = NoteBody.Flick;
+					break;
+				case "TraceFlickNote":
+					shape.Body = NoteBody.TraceFlick;
+					break;
+				case "TraceNote":
+					shape.Body = NoteBody.Trace;
+					break;
+				case "ReleaseNote":
+					shape.Body = NoteBody.Release;
+					break;
+				case "TickNote":
+					shape.Body = NoteBody.Tick;
+					break;
+				case "DamageNote":
+					shape.Body = NoteBody.Damage;
+					break;
+				case "HiddenTickNote":
+				case "TransientHiddenTickNote":
+					shape.Body = NoteBody.HiddenTick;
+					break;
+				case "HiddenDamageTickNote":
+				case "TransientHiddenDamageTickNote":
+					shape.Body = NoteBody.HiddenDamageTick;
+					break;
+				case "AnchorNote":
+					shape.Body = NoteBody.Anchor;
+					break;
+				default:
+					shape.Body = NoteBody.None;
+					break;
+			}
+			return shape;
+		}
+
 		private static bool IsSlideHead(Entity entity)
 		{
-			string archetype = entity.Archetype ?? string.Empty;
-			// A flick can start a slide too. The game has no long note with a flick head,
-			// so keep the chain and let the head play as a hold.
-			return archetype.Contains("Head") && (archetype.Contains("Tap") || archetype.Contains("Flick") || archetype.Contains("Trace"));
+			NoteShape shape = Describe(entity);
+			if (!shape.IsNote)
+			{
+				return false;
+			}
+			if (shape.Part == NotePart.Head)
+			{
+				return true;
+			}
+			if (shape.Part == NotePart.Tail)
+			{
+				return false;
+			}
+			// A plain note can also start a slide through its next reference. A flick can start
+			// one too; the game has no long note with a flick head, so the head plays as a hold.
+			return shape.Body == NoteBody.Tap
+				|| shape.Body == NoteBody.Flick
+				|| shape.Body == NoteBody.Trace
+				|| shape.Body == NoteBody.TraceFlick
+				|| shape.Body == NoteBody.Release;
 		}
 
 		private static void WriteSlide(Builder builder, List<Bar> bars, List<Entity> points, HashSet<string> used)
@@ -580,18 +815,24 @@ namespace Sekai.CustomMusicScoreManager
 				used.Add(point.Name ?? string.Empty);
 			}
 
-			string archetype = head.Archetype ?? string.Empty;
-			if (archetype.StartsWith("Fake", StringComparison.Ordinal))
+			NoteShape headShape = Describe(head);
+			if (headShape.IsFake)
 			{
+				// A fake slide is still part of the show, so keep its shape as a guide: visible
+				// line, no judgment.
+				WriteGuideChain(builder, bars, points);
 				return;
 			}
 
-			bool critical = archetype.StartsWith("Critical", StringComparison.Ordinal);
-			bool judgedHead = archetype.Contains("HeadTap");
-			bool traceHead = archetype.Contains("HeadTrace");
-			bool traceSlide = archetype.Contains("Trace");
+			bool critical = headShape.IsCritical;
+			// A trace head, a trace flick head and a release head all read as a swipe in this game,
+			// so they use a friction note. The slide still keeps its hold.
+			bool traceHead = headShape.Body == NoteBody.Trace
+				|| headShape.Body == NoteBody.TraceFlick
+				|| headShape.Body == NoteBody.Release;
+			bool traceSlide = traceHead;
 
-			Entity tail = points.LastOrDefault(point => point != head && point.Archetype != null && point.Archetype.Contains("Tail"));
+			Entity tail = points.LastOrDefault(point => point != head && Describe(point).Part == NotePart.Tail);
 			List<Entity> relays = points.Where(point => point != head && point != tail).OrderBy(point => point.Number("#BEAT")).ToList();
 			int longNo = builder.LongNoteCounter++ % 36;
 
@@ -621,12 +862,22 @@ namespace Sekai.CustomMusicScoreManager
 
 			foreach (Entity relay in relays)
 			{
-				string relayArchetype = relay.Archetype ?? string.Empty;
-				bool anchorRelay = relayArchetype == "AnchorNote";
-				bool hiddenRelay = relayArchetype.StartsWith("Transient", StringComparison.Ordinal);
+				NoteShape relayShape = Describe(relay);
+				bool anchorRelay = relayShape.Body == NoteBody.Anchor;
+				bool hiddenRelay = relayShape.Body == NoteBody.HiddenTick;
 				bool attached = relay.Number("isAttached", 0.0) != 0.0 || hiddenRelay;
-				// Invisible relays do not bend the slide; anchor and hidden ticks do not draw a body.
-				PutNote(builder, bars, relay, 3, longNo, anchorRelay || hiddenRelay ? 5 : 3, relay);
+				if (relayShape.Body == NoteBody.HiddenDamageTick)
+				{
+					// A damage tick inside a slide is a hazard on its own, and it must not steer the path.
+					if (!relayShape.IsFake)
+					{
+						PutNote(builder, bars, relay, 6, -1, 2, relay);
+					}
+					attached = true;
+				}
+				// Invisible relays do not bend the slide; anchor, hidden and damage ticks do not draw a body.
+				bool invisibleRelay = anchorRelay || hiddenRelay || relayShape.Body == NoteBody.HiddenDamageTick;
+				PutNote(builder, bars, relay, 3, longNo, invisibleRelay ? 5 : 3, relay);
 
 				int ease = EaseCode(relay);
 				if (attached)
@@ -647,12 +898,13 @@ namespace Sekai.CustomMusicScoreManager
 			if (tail != null)
 			{
 				PutNote(builder, bars, tail, 3, longNo, 2, tail);
-				string tailArchetype = tail.Archetype ?? string.Empty;
-				bool tailCritical = tailArchetype.StartsWith("Critical", StringComparison.Ordinal);
-				bool tailTrace = tailArchetype.Contains("Trace");
+				NoteShape tailShape = Describe(tail);
+				bool tailCritical = tailShape.IsCritical;
+				bool tailTrace = tailShape.Body == NoteBody.Trace || tailShape.Body == NoteBody.TraceFlick;
 				// A trace slide carries its release input on a hidden friction note. A normal long
 				// note ends on the long itself, so it must not get that hidden friction.
-				bool tailHidden = tailArchetype.Contains("Hidden") || (tailArchetype.Contains("Release") && traceSlide);
+				bool tailHidden = tailShape.Body == NoteBody.HiddenTick
+					|| (tailShape.Body == NoteBody.Release && traceSlide);
 				int endCode = tailHidden ? 7 : (tailTrace ? 5 : 1);
 				if (tailCritical)
 				{
@@ -662,7 +914,7 @@ namespace Sekai.CustomMusicScoreManager
 				{
 					PutNote(builder, bars, tail, 1, -1, endCode, tail);
 				}
-				if (tailArchetype.Contains("Flick"))
+				if (tailShape.Body == NoteBody.Flick || tailShape.Body == NoteBody.TraceFlick)
 				{
 					PutNote(builder, bars, tail, 5, -1, FlickCode(tail), tail);
 				}
@@ -760,33 +1012,111 @@ namespace Sekai.CustomMusicScoreManager
 			return kind >= 101 && kind <= 108;
 		}
 
-		private static void WriteSingleNote(Builder builder, List<Bar> bars, Entity entity)
+		/// <summary>
+		/// Writes a chain of points as a guide: a visible start and end and invisible relays between
+		/// them. The note reads as decoration in play, which is what a fake slide is.
+		/// </summary>
+		private static void WriteGuideChain(Builder builder, List<Bar> bars, List<Entity> points)
 		{
-			string archetype = entity.Archetype ?? string.Empty;
-			if (archetype.StartsWith("Fake", StringComparison.Ordinal) || archetype == "DamageNote")
+			if (points == null || points.Count < 2)
 			{
 				return;
 			}
 
-			bool critical = archetype.StartsWith("Critical", StringComparison.Ordinal);
-			if (archetype.Contains("TraceFlick"))
+			int longNo = builder.LongNoteCounter++ % 36;
+			for (int i = 0; i < points.Count; i++)
 			{
-				WriteFrictionFlick(builder, bars, entity, critical);
+				Entity point = points[i];
+				int code = i == 0 ? 1 : (i == points.Count - 1 ? 2 : 5);
+				PutNote(builder, bars, point, 9, longNo, code, point);
+				int ease = EaseCode(point);
+				if (ease != 0)
+				{
+					PutNote(builder, bars, point, 5, -1, ease, point);
+				}
+			}
+		}
+
+		/// <summary>
+		/// Writes a Next SEKAI / NextRUSH+ note the plain SUS dialect cannot express, and returns true
+		/// when it did. They go out on lane type 6: 1 damage, 2 hidden damage tick, 3 fake tap,
+		/// 4 fake flick left, 5 fake flick right.
+		/// </summary>
+		private static bool WriteExtendedNote(Builder builder, List<Bar> bars, Entity entity, NoteShape shape)
+		{
+			if (shape.Body == NoteBody.Damage)
+			{
+				// A fake damage note is a decoy, so it goes out as a fake tap.
+				PutNote(builder, bars, entity, 6, -1, shape.IsFake ? 3 : 1, entity);
+				return true;
+			}
+			if (shape.Body == NoteBody.HiddenDamageTick)
+			{
+				if (!shape.IsFake)
+				{
+					PutNote(builder, bars, entity, 6, -1, 2, entity);
+				}
+				return true;
+			}
+			if (shape.Body == NoteBody.HiddenTick || shape.Body == NoteBody.Anchor)
+			{
+				// A hidden tick and an anchor have no view. Attached ticks already ride their
+				// hold as relays.
+				return true;
+			}
+			if (shape.Body == NoteBody.Tick)
+			{
+				// A standalone tick judges on contact, which is the friction note here. A fake
+				// tick is invisible decoration.
+				if (!shape.IsFake)
+				{
+					PutNote(builder, bars, entity, 1, -1, shape.IsCritical ? 6 : 5, entity);
+				}
+				return true;
+			}
+			if (!shape.IsFake)
+			{
+				return false;
+			}
+
+			if (shape.Body == NoteBody.Flick || shape.Body == NoteBody.TraceFlick)
+			{
+				int direction = (int)Math.Round(entity.Number("direction", 0.0));
+				PutNote(builder, bars, entity, 6, -1, direction == 1 ? 4 : direction == 2 ? 5 : 3, entity);
+				return true;
+			}
+			if (shape.Body == NoteBody.Tap || shape.Body == NoteBody.Release)
+			{
+				PutNote(builder, bars, entity, 6, -1, 3, entity);
+			}
+			// Fake slides and other fake decorations are written as guides by the chain pass.
+			return true;
+		}
+
+		private static void WriteSingleNote(Builder builder, List<Bar> bars, Entity entity)
+		{
+			NoteShape shape = Describe(entity);
+			if (!shape.IsNote || WriteExtendedNote(builder, bars, entity, shape))
+			{
 				return;
 			}
-			if (archetype.Contains("Flick"))
+
+			switch (shape.Body)
 			{
-				PutFlick(builder, bars, entity);
-				return;
-			}
-			if (archetype.Contains("Trace"))
-			{
-				WriteFriction(builder, bars, entity, critical);
-				return;
-			}
-			if (archetype.Contains("Tap"))
-			{
-				PutNote(builder, bars, entity, 1, -1, critical ? 2 : 1, entity);
+				case NoteBody.TraceFlick:
+					WriteFrictionFlick(builder, bars, entity, shape.IsCritical);
+					break;
+				case NoteBody.Flick:
+					PutFlick(builder, bars, entity);
+					break;
+				case NoteBody.Trace:
+				case NoteBody.Release:
+					// This game has no lift-only note, so a release reads as a swipe over the lane.
+					WriteFriction(builder, bars, entity, shape.IsCritical);
+					break;
+				case NoteBody.Tap:
+					PutNote(builder, bars, entity, 1, -1, shape.IsCritical ? 2 : 1, entity);
+					break;
 			}
 		}
 
@@ -867,6 +1197,17 @@ namespace Sekai.CustomMusicScoreManager
 				return;
 			}
 
+			// A raised note keeps its height in the local score, so the live view can lift it.
+			// The header is keyed by bar, bar step and lane, the same grid the SUS rows use.
+			double elevation = geometry.Number("elevation", 0.0);
+			if (Math.Abs(elevation) > 0.0005 && (laneType == 1 || laneType == 3 || laneType == 6))
+			{
+				string elevationKey = bar.Index.ToString(CultureInfo.InvariantCulture)
+					+ "'" + index.ToString(CultureInfo.InvariantCulture)
+					+ ":" + laneStart.ToString(CultureInfo.InvariantCulture);
+				builder.NoteExtras[elevationKey] = elevationKey + ":" + elevation.ToString("0.###", CultureInfo.InvariantCulture);
+			}
+
 			line.Slots[index] = CodeChar(code).ToString() + WidthChar(width);
 			if (code == 1 || code == 2 || code == 5 || code == 6 || laneType == 5)
 			{
@@ -945,6 +1286,15 @@ namespace Sekai.CustomMusicScoreManager
 			if (!string.IsNullOrEmpty(builder.HighSpeedLine))
 			{
 				text.Append(builder.HighSpeedLine).Append('\n');
+			}
+
+			if (builder.NoteExtras.Count > 0)
+			{
+				// Raised notes. This is a Custom SEKAI header, not plain SUS, and the local
+				// importer reads it before the note rows.
+				text.Append("#NSEKAI_NOTE \"");
+				text.Append(string.Join(",", builder.NoteExtras.Values));
+				text.Append("\"\n");
 			}
 
 			foreach (KeyValuePair<int, NoteLine> pair in builder.BpmLines.OrderBy(pair => pair.Key))

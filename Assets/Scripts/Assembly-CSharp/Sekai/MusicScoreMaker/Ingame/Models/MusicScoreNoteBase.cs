@@ -28,7 +28,10 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 			Friction = 11,
 			FrictionHide = 12,
 			GuideEnd = 13,
-			GuideHiddenConnection = 14
+			GuideHiddenConnection = 14,
+			Damage = 15,
+			Fake = 16,
+			FakeFlick = 17
 		}
 
 		[Key(0)]
@@ -70,6 +73,13 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 		[Key(12)]
 		public bool isSkip;
 
+		[Key(13)]
+		public bool isHidden;
+
+		// Next SEKAI note height, in lane widths. 0 is the normal stage height.
+		[Key(14)]
+		public float elevation;
+
 		[JsonIgnore]
 		[IgnoreMember]
 		[field: NonSerialized]
@@ -109,7 +119,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 			ConnectedNotes = new List<MusicScoreNoteBase>();
 		}
 
-		public MusicScoreNoteBase(int id, long ticks, int laneStart, int laneEnd, NoteCategory category, NoteType type = NoteType.Default, float speedRatio = 1f, NoteLineType noteLineType = NoteLineType.Linear, NoteBaseType noteBaseType = NoteBaseType.Normal, bool isSkip = false, NoteDirection direction = NoteDirection.Default, int previousConnectionId = -1, int nextConnectionId = -1)
+		public MusicScoreNoteBase(int id, long ticks, int laneStart, int laneEnd, NoteCategory category, NoteType type = NoteType.Default, float speedRatio = 1f, NoteLineType noteLineType = NoteLineType.Linear, NoteBaseType noteBaseType = NoteBaseType.Normal, bool isSkip = false, NoteDirection direction = NoteDirection.Default, int previousConnectionId = -1, int nextConnectionId = -1, bool isHidden = false)
 		{
 			this.id = id;
 			this.ticks = ticks;
@@ -124,6 +134,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 			this.nextConnectionId = nextConnectionId;
 			this.direction = direction;
 			this.isSkip = isSkip;
+			this.isHidden = isHidden;
 			ConnectedNotes = new List<MusicScoreNoteBase>();
 		}
 
@@ -183,6 +194,8 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 				FrictionFlickNote => NoteBaseType.FrictionFlick,
 				FlickNote => NoteBaseType.Flick,
 				LongHoldCombo => NoteBaseType.LongHoldCombo,
+				DamageNote => NoteBaseType.Damage,
+				FakeNote => noteBase.Category == NoteCategory.FakeFlick ? NoteBaseType.FakeFlick : NoteBaseType.Fake,
 				NormalNote => NoteBaseType.Normal,
 				_ => NoteBaseType.Normal
 			};
@@ -195,7 +208,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 			{
 				noteCategory = NoteCategory.Friction;
 			}
-			return new MusicScoreNoteBase(
+			MusicScoreNoteBase created = new MusicScoreNoteBase(
 				newId(),
 				ticks,
 				noteBase.LaneStart,
@@ -206,7 +219,10 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 				noteBase.LineType,
 				baseType,
 				noteBase.IsSkip,
-				noteBase.Direction);
+				noteBase.Direction,
+				isHidden: noteBase is DamageNote damageNote && damageNote.IsHidden);
+			created.elevation = noteBase.Elevation;
+			return created;
 		}
 
 		public NoteBase ToNoteBase(LiveBundleBuildData bundleBuildData, List<MusicScoreNoteBase> noteArray, MusicScoreInfo[] musicScoreInfos, MusicScoreMakerData musicScoreMakerData)
@@ -306,10 +322,18 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 				note.SetSkip(noteBase.isSkip);
 				longNote?.AddConnectionNote(note);
 				return note;
+			case NoteBaseType.Damage:
+				note = new DamageNote(musicScoreInfo, 0, noteBase.laneStart, noteBase.laneEnd, noteBase.isHidden);
+				break;
+			case NoteBaseType.Fake:
+			case NoteBaseType.FakeFlick:
+				note = new FakeNote(musicScoreInfo, 0, noteBase.laneStart, noteBase.laneEnd, noteBase.category, noteBase.type, noteBase.speedRatio, noteBase.direction);
+				break;
 			default:
 				throw new ArgumentOutOfRangeException(nameof(noteBase.noteBaseType), noteBase.noteBaseType, null);
 			}
 			note.SetSkip(noteBase.isSkip);
+			note.Elevation = noteBase.elevation;
 			SetParent(longNote, note);
 			return note;
 		}
@@ -478,6 +502,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 				nextConnectionId = nextConnectionId,
 				direction = direction,
 				isSkip = isSkip,
+				isHidden = isHidden,
 				ConnectedNotes = new List<MusicScoreNoteBase>(ConnectedNotes)
 			};
 		}

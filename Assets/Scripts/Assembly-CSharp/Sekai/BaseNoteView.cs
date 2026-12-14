@@ -21,6 +21,10 @@ namespace Sekai
 
 		protected float posZ;
 
+		// Every visual child hangs under this node, so a raised note can be lifted and scaled
+		// without touching the per-frame position the note view calculates.
+		protected Transform elevationRoot;
+
 		public virtual void Setup(Vector2 spawnPosition, Vector2[] judgmentPositions, float noteShowRate)
 		{
 			this.spawnPosition = spawnPosition;
@@ -34,6 +38,7 @@ namespace Sekai
 				noteRenderers = GetComponentsInChildren<Renderer>(true);
 			}
 
+			EnsureElevationRoot();
 			transform.localScale = Vector3.zero;
 			ApplyNoteShowRate(noteShowRate);
 		}
@@ -78,6 +83,27 @@ namespace Sekai
 
 		public virtual void Change(Vector2 vector)
 		{
+		}
+
+		public virtual void SetSprite(Sprite sprite)
+		{
+			if (spriteRenderer != null)
+			{
+				spriteRenderer.sprite = sprite;
+			}
+		}
+
+		/// <summary>Sets the sprite opacity; the note shader keeps the colour channels for its payload.</summary>
+		public virtual void SetGhostAlpha(float alpha)
+		{
+			if (spriteRenderer == null)
+			{
+				return;
+			}
+
+			Color color = spriteRenderer.color;
+			color.a = alpha;
+			spriteRenderer.color = color;
 		}
 
 		protected virtual Vector3 CalcNotePosition(ref float progress)
@@ -127,6 +153,45 @@ namespace Sekai
 			color.g = ((float)(note.LaneEnd - note.LaneStart) + 0.5f) / judgmentPositions.Length;
 			color.b = progress;
 			spriteRenderer.color = color;
+			ApplyElevation();
+		}
+
+		private void EnsureElevationRoot()
+		{
+			if (elevationRoot != null)
+			{
+				return;
+			}
+
+			GameObject root = new GameObject("ElevationRoot");
+			Transform created = root.transform;
+			created.SetParent(transform, false);
+			elevationRoot = created;
+			for (int i = transform.childCount - 1; i >= 0; i--)
+			{
+				Transform child = transform.GetChild(i);
+				if (child != created)
+				{
+					child.SetParent(created, false);
+				}
+			}
+		}
+
+		/// <summary>
+		/// Lifts a raised note by its Next SEKAI elevation. One elevation unit is one lane width,
+		/// and a raised note reads slightly smaller, as it would further up the stage.
+		/// </summary>
+		protected void ApplyElevation()
+		{
+			if (elevationRoot == null)
+			{
+				return;
+			}
+
+			float elevation = note != null ? note.Elevation : 0f;
+			elevationRoot.localPosition = new Vector3(0f, elevation * LiveConfig.widthX, 0f);
+			float scale = Mathf.Clamp(1f - elevation * 0.012f, 0.4f, 2f);
+			elevationRoot.localScale = new Vector3(scale, scale, 1f);
 		}
 
 		protected void ApplyNoteShowRate(float noteShowRate)

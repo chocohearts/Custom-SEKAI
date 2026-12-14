@@ -54,6 +54,8 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 		[SerializeField]
 		private NotePreviewImage[] _notePreviewImages;
 
+		private static Sprite _damageNoteSprite;
+
 		[SerializeField]
 		private NotePreviewImage[] _arrowPreviewImages;
 
@@ -439,6 +441,12 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 				{
 					_noteImage.SetActive(true);
 					Sprite sprite = FindSpriteExact(_notePreviewImages, noteType, noteCategory);
+					if (sprite == null && noteCategory == NoteCategory.Damage)
+					{
+						// The damage texture is not in the UI atlas. Load it directly so a placed
+						// damage note never falls back to the generic placeholder.
+						sprite = GetDamageNoteSprite();
+					}
 					if (sprite != null)
 					{
 						_noteImage.sprite = sprite;
@@ -540,6 +548,15 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 		{
 			NoteId = UNUSED_ID;
 			_noteScaleMultiplier = 1f;
+		}
+
+		private static Sprite GetDamageNoteSprite()
+		{
+			if (_damageNoteSprite == null)
+			{
+				_damageNoteSprite = Resources.Load<Sprite>("ui/notes_damage");
+			}
+			return _damageNoteSprite;
 		}
 
 		private Sprite FindSpriteExact(NotePreviewImage[] images, NoteType noteType, NoteCategory noteCategory)

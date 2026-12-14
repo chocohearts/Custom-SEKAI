@@ -17,6 +17,9 @@ namespace Sekai.Live
 		Combo = 12,
 		Hidden = 13,
 		Skip = 14,
-		Error = 15
+		Error = 15,
+		Damage = 16,
+		Fake = 17,
+		FakeFlick = 18
 	}
 }

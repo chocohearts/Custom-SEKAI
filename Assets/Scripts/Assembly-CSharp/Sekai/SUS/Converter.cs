@@ -35,6 +35,9 @@ namespace Sekai.SUS
 
 		private Dictionary<float, Dictionary<int, NoteInfo>> noteInfoDict;
 
+		// Raised notes from a Custom SEKAI LevelData import, keyed by bar, bar step and lane.
+		private Dictionary<(int Bar, int Step, int Lane), float> noteElevations;
+
 		private Dictionary<float, Dictionary<int, NoteInfo>> guideInfoDict;
 
 		private Dictionary<float, List<EventInfo>> eventInfoDict;
@@ -88,6 +91,7 @@ namespace Sekai.SUS
 			Load(musicScoreData ?? string.Empty);
 			ConvertMusicEventList();
 			ConvertMusicScoreNoteList(isNeedCombo);
+			ApplyNoteElevations();
 			ResettingNote();
 			musicScore.AddNoteArray(musicScoreNoteList.ToArray());
 			ConvertEventList();
@@ -333,7 +337,14 @@ namespace Sekai.SUS
 					case NoteCategory.GuideHidden:
 						ConvertGuideHiddenNote(ref id, ref noteInfo, ref info, ref laneStart, ref laneEnd, ref category);
 						break;
-					}
+					case NoteCategory.Damage:
+						ConvertDamageNote(ref id, ref noteInfo, ref info, ref laneStart, ref laneEnd, ref category);
+						break;
+					case NoteCategory.Fake:
+					case NoteCategory.FakeFlick:
+						ConvertFakeNote(ref id, ref noteInfo, ref info, ref laneStart, ref laneEnd, ref category);
+						break;
+				}
 				}
 			}
 		}
@@ -392,6 +403,20 @@ namespace Sekai.SUS
 		{
 			NoteBase note = new HiddenConnectionNote(info, id++, laneStart, laneEnd, category, noteInfo.Type, noteInfo.SpeedRatio, global::Sekai.LiveUtility.GetLaneOffset(category, liveBundleBuildData), noteInfo.LineType);
 			LongConnectionCheck(noteInfo, note);
+		}
+
+		private void ConvertDamageNote(ref int id, ref NoteInfo noteInfo, ref MusicScoreInfo info, ref int laneStart, ref int laneEnd, ref NoteCategory category)
+		{
+			// A Next SEKAI / NextRUSH+ hazard: avoided notes give score and combo, contact is a Miss with life loss.
+			NoteBase note = new DamageNote(info, id++, laneStart, laneEnd, noteInfo.IsHidden);
+			musicScoreNoteList.Add(note);
+		}
+
+		private void ConvertFakeNote(ref int id, ref NoteInfo noteInfo, ref MusicScoreInfo info, ref int laneStart, ref int laneEnd, ref NoteCategory category)
+		{
+			// A NextRUSH+ decoration: drawn faintly, never judged.
+			NoteBase note = new FakeNote(info, id++, laneStart, laneEnd, category, noteInfo.Type, noteInfo.SpeedRatio, noteInfo.Direction);
+			musicScoreNoteList.Add(note);
 		}
 
 		private void ConvertFrictionNote(ref int id, ref NoteInfo noteInfo, ref MusicScoreInfo info, ref int laneStart, ref int laneEnd, ref NoteCategory category, bool isNeedCombo)
@@ -612,7 +637,88 @@ namespace Sekai.SUS
 				LoadBpmInfo(line);
 				return false;
 			}
+			if (line.StartsWith("#NSEKAI_NOTE", StringComparison.Ordinal))
+			{
+				LoadNoteExtras(line);
+				return true;
+			}
 			return false;
+		}
+
+		/// <summary>
+		/// Reads the raised-note header the Sonolus LevelData converter writes:
+		/// <c>#NSEKAI_NOTE "bar'meterStep:lane:elevation,..."</c>. The header is a Custom SEKAI
+		/// extension, so a chart from any other tool simply has no raised notes.
+		/// </summary>
+		private void LoadNoteExtras(string lineStr)
+		{
+			int headerIndex = lineStr.IndexOf("#NSEKAI_NOTE", StringComparison.Ordinal);
+			if (headerIndex < 0)
+			{
+				return;
+			}
+
+			string normalized = lineStr.Substring(headerIndex + "#NSEKAI_NOTE".Length).Replace("\"", string.Empty).Trim();
+			foreach (string entry in normalized.Split(','))
+			{
+				string[] parts = entry.Trim().Split(':');
+				if (parts.Length < 3)
+				{
+					continue;
+				}
+				string[] position = parts[0].Split('\'');
+				if (position.Length != 2)
+				{
+					continue;
+				}
+				int bar = ParseInt(position[0], 0);
+				int step = ParseInt(position[1], 0);
+				int lane = ParseInt(parts[1], 0);
+				float elevation = ParseFloat(parts[2], 0f);
+				if (bar < 0 || step < 0 || lane < 0 || lane > LaneMaxIndex || Mathf.Approximately(elevation, 0f))
+				{
+					continue;
+				}
+				noteElevations[(bar, step, lane)] = elevation;
+			}
+		}
+
+		private void ApplyNoteElevations()
+		{
+			if (noteElevations == null || noteElevations.Count == 0)
+			{
+				return;
+			}
+
+			foreach (NoteBase note in musicScoreNoteList)
+			{
+				ApplyNoteElevation(note);
+				if (note?.NoteList == null)
+				{
+					continue;
+				}
+
+				foreach (NoteBase child in note.NoteList)
+				{
+					ApplyNoteElevation(child);
+				}
+			}
+		}
+
+		private void ApplyNoteElevation(NoteBase note)
+		{
+			if (note == null)
+			{
+				return;
+			}
+
+			MusicScoreInfo info = note.MusicScoreInfo;
+			int meter = Mathf.Max(1, Mathf.RoundToInt(info.timeSignature));
+			int step = Mathf.RoundToInt(info.barProgress * meter * ticksPerBeat);
+			if (noteElevations.TryGetValue((info.bar, step, note.DefaultLeftLane), out float elevation))
+			{
+				note.Elevation = elevation;
+			}
 		}
 
 		private void LoadBpmInfo(string lineStr)
@@ -810,6 +916,29 @@ namespace Sekai.SUS
 						break;
 					}
 				}
+				else if (longNo == -1 && laneType == 6)
+				{
+					// Extended Next SEKAI / NextRUSH+ notes. 1 damage, 2 hidden damage tick,
+					// 3 fake tap, 4 fake flick left, 5 fake flick right.
+					switch (noteCode)
+					{
+					case 1:
+						AddNoteInfo(bar, barProgress, lane, width, NoteCategory.Damage, speedRatio);
+						break;
+					case 2:
+						AddNoteInfo(bar, barProgress, lane, width, NoteCategory.Damage, speedRatio, isHidden: true);
+						break;
+					case 3:
+						AddNoteInfo(bar, barProgress, lane, width, NoteCategory.Fake, speedRatio);
+						break;
+					case 4:
+						AddNoteInfo(bar, barProgress, lane, width, NoteCategory.FakeFlick, speedRatio, direction: NoteDirection.Left);
+						break;
+					case 5:
+						AddNoteInfo(bar, barProgress, lane, width, NoteCategory.FakeFlick, speedRatio, direction: NoteDirection.Right);
+						break;
+					}
+				}
 				else if (longNo != -1 && laneType == 3)
 				{
 					switch (noteCode)
@@ -858,7 +987,7 @@ namespace Sekai.SUS
 			infos.Add(new EventInfo(bar, barProgress, eventType));
 		}
 
-		private void AddNoteInfo(int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type = NoteType.Default, NoteDirection direction = NoteDirection.Default, NoteLineType lineType = NoteLineType.Linear, int longNo = -1)
+		private void AddNoteInfo(int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type = NoteType.Default, NoteDirection direction = NoteDirection.Default, NoteLineType lineType = NoteLineType.Linear, int longNo = -1, bool isHidden = false)
 		{
 			if (width == -1 || lane < 0 || width + lane >= 13)
 			{
@@ -870,14 +999,14 @@ namespace Sekai.SUS
 			}
 			else
 			{
-				AddNormalNoteInfo(bar, barProgress, lane, width, category, speedRatio, type, direction, lineType, longNo);
+				AddNormalNoteInfo(bar, barProgress, lane, width, category, speedRatio, type, direction, lineType, longNo, isHidden);
 				UpdateGuideFromNormalNote(bar, barProgress, lane, category, type, direction, lineType, speedRatio, longNo);
 			}
 		}
 
-		private void AddNormalNoteInfo(int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type = NoteType.Default, NoteDirection direction = NoteDirection.Default, NoteLineType lineType = NoteLineType.Linear, int longNo = -1)
+		private void AddNormalNoteInfo(int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type = NoteType.Default, NoteDirection direction = NoteDirection.Default, NoteLineType lineType = NoteLineType.Linear, int longNo = -1, bool isHidden = false)
 		{
-			AddNoteInfoToDictionary(noteInfoDict, bar, barProgress, lane, width, category, speedRatio, type, direction, lineType, longNo);
+			AddNoteInfoToDictionary(noteInfoDict, bar, barProgress, lane, width, category, speedRatio, type, direction, lineType, longNo, isHidden);
 		}
 
 		private void AddGuideInfo(int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type = NoteType.Default, NoteDirection direction = NoteDirection.Default, NoteLineType lineType = NoteLineType.Linear, int longNo = -1)
@@ -1053,6 +1182,7 @@ namespace Sekai.SUS
 			timeSignaturesInfos = new List<TimeSignatureInfo>();
 			bpmMap = new Dictionary<string, float>();
 			bpmInfos = new List<BpmInfo>();
+			noteElevations = new Dictionary<(int Bar, int Step, int Lane), float>();
 			highSpeedInfos = new List<HighSpeedInfo>();
 			volumeInfos = new List<VolumeInfo>();
 			tmpPair = null;
@@ -1104,7 +1234,7 @@ namespace Sekai.SUS
 			return barTicks <= 0f ? 0f : tickOffset / barTicks;
 		}
 
-		private void AddNoteInfoToDictionary(Dictionary<float, Dictionary<int, NoteInfo>> target, int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type, NoteDirection direction, NoteLineType lineType, int longNoValue)
+		private void AddNoteInfoToDictionary(Dictionary<float, Dictionary<int, NoteInfo>> target, int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type, NoteDirection direction, NoteLineType lineType, int longNoValue, bool isHidden = false)
 		{
 			float key = bar + barProgress;
 			if (!target.TryGetValue(key, out Dictionary<int, NoteInfo> laneDict))
@@ -1118,7 +1248,7 @@ namespace Sekai.SUS
 			}
 			else
 			{
-				laneDict[lane] = new NoteInfo(bar, barProgress, lane, width, category, type, direction, lineType, speedRatio, longNoValue);
+				laneDict[lane] = new NoteInfo(bar, barProgress, lane, width, category, type, direction, lineType, speedRatio, longNoValue, isHidden);
 			}
 		}
 

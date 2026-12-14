@@ -6,6 +6,9 @@ namespace Sekai
 {
 	public class NotePool : MonoBehaviour
 	{
+		// A NextRUSH+ fake note is a decoy: it is drawn faint so it reads as decoration.
+		private const float FakeNoteAlpha = 0.45f;
+
 		private GameObject notePrefab;
 
 		private List<BaseNoteView> noteArray;
@@ -14,10 +17,13 @@ namespace Sekai
 
 		private float noteShowRate;
 
-		public void Setup(int poolCount, GameObject notePrefab, float noteShowRate)
+		private Sprite spriteOverride;
+
+		public void Setup(int poolCount, GameObject notePrefab, float noteShowRate, Sprite spriteOverride = null)
 		{
 			this.notePrefab = notePrefab;
 			this.noteShowRate = noteShowRate;
+			this.spriteOverride = spriteOverride;
 			nextSpawinIndex = 0;
 			noteArray = new List<BaseNoteView>();
 
@@ -93,6 +99,11 @@ namespace Sekai
 
 			float z = note.MusicScoreInfo.time * 0.001f + note.LaneStart * 0.0000001f;
 			noteView.Spawn(note, z);
+			if (spriteOverride != null)
+			{
+				noteView.SetSprite(spriteOverride);
+			}
+			noteView.SetGhostAlpha(note is FakeNote ? FakeNoteAlpha : 1f);
 			return noteView;
 		}
 

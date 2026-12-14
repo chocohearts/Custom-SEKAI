@@ -29,7 +29,7 @@ Custom SEKAI is a Unity project based on [OpenSekai](https://github.com/cubeww/O
 - **Import from UntitledCharts.** Browse and search Sonolus charts, sign in through Sonolus, and import a chart with its music and jacket.
 - **MP4 export.** Record auto play at 1920 × 1080 and 60 FPS, with music, note sound effects, and the ALL PERFECT sound effect mixed into the video.
 - **Localization.** English, Japanese, Korean, Spanish, Simplified Chinese, and Traditional Chinese.
-- **Live settings.** Note speed, timing offset, note skins, sound effects, effects, note opacity, stage cover, music info display, background mode, and team power.
+- **Live settings.** Note speed, timing offset, note skins, sound effects, effects, note opacity, stage cover, background brightness (0–100%), music info display, background mode, and team power.
 
 ## Requirements
 
@@ -79,13 +79,26 @@ If the manager shows no scores, select **New** to create one, or select **Import
 4. Use **Change** next to each file field:
    - **Audio**: `.ogg`, `.mp3`, or `.wav`
    - **Jacket**: `.png`, `.jpg`, or `.jpeg`
-   - **Score**: `score.json`, `.sus`, or `.txt` (SUS)
+   - **Score**: `score.json`, `.sus`, `.txt` (SUS), or Sonolus LevelData (`.json` / `.json.gz`)
    - **2DMV**: `.mp4` (optional)
 5. Adjust **Lead-In Silence** when the audio has an intro before the first note. This value moves the chart and the video timeline together.
 6. Select **Save**.
 7. Select **Play** to test the chart, or **Auto** to watch auto play.
 
-The Score selector converts SUS files to the local `score.json` format during import.
+The Score selector converts SUS files and Sonolus LevelData charts (`.json` or `.json.gz`, from Next SEKAI and NextRUSH+) to the local `score.json` format during import. Both name sets convert: the Next SEKAI names, and the older NextRUSH+ names (`SlideStartNote`, `SlideEndNote`, `SlideTickNote`, `IgnoredSlideTickNote`, `HiddenSlideTickNote` and the rest).
+
+These chart features keep their behaviour:
+
+- Damage notes, and damage segments inside a long note. A hidden damage tick guards the last half beat before its beat, so a slide segment stays dangerous for its whole length.
+- Fake notes, fake flicks and fake slides.
+- Release notes and release slide heads.
+- Trace notes, trace flicks, hidden and ignored ticks, anchor notes, standalone critical ticks and guides.
+- Raised notes: the note keeps its Next SEKAI height and is drawn lifted in play.
+
+These features are not shown, because the live stage has a fixed 12-lane layout:
+
+- Note colours (the note skin has no coloured sprites).
+- The dynamic stage: camera moves, stage masks, stage pivots, stage styles and stage transforms. The notes of such a chart still play at the right time and lane.
 
 ### Edit a chart
 
@@ -137,7 +150,7 @@ Select **Settings** to change:
 
 - **General**: language, fullscreen, BGM volume, and SE volume
 - **Gameplay**: note speed, timing offset, vertical stage cover, simultaneous line, fast/late display, and team power
-- **Appearance**: note skin, note SE, note effect, long note opacity, guide opacity, music info display, and live background
+- **Appearance**: note skin, note SE, note effect, long note opacity, guide opacity, background brightness (0–100%), music info display, and live background
 
 Settings are saved to `ApplicationLocalSettings.json` in the persistent data folder.
 

@@ -168,6 +168,7 @@ namespace Sekai.CustomMusicScoreManager
 		private TMP_InputField _settingNoteShowRateInput;
 		private TMP_InputField _settingNoteLineAlphaInput;
 		private TMP_InputField _settingGuideLineAlphaInput;
+		private TMP_InputField _settingBackgroundBrightnessInput;
 		private TMP_InputField _settingTeamPowerInput;
 		private TextMeshProUGUI _settingNoteSkinLabel;
 		private int _settingNoteSkinIndex;
@@ -535,6 +536,7 @@ namespace Sekai.CustomMusicScoreManager
 			_settingNoteLineAlphaInput = CreateSettingInputRow(appearancePage, "WORD_CMS_SETTING_NOTE_ALPHA", "10 - 100");
 			_settingGuideLineAlphaInput = CreateSettingInputRow(appearancePage, "WORD_CMS_SETTING_GUIDE_ALPHA", "10 - 100");
 			CreateSettingSectionHeader(appearancePage, "WORD_CMS_SETTINGS_SECTION_LIVE");
+			_settingBackgroundBrightnessInput = CreateSettingInputRow(appearancePage, "WORD_CMS_SETTING_BG_BRIGHTNESS", "0 - 100");
 			CreateSettingMusicInfoDisplayModeSelector(appearancePage);
 			CreateSettingLiveBackgroundModeSelector(appearancePage);
 
@@ -756,6 +758,7 @@ namespace Sekai.CustomMusicScoreManager
 			_settingNoteShowRateInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData._noteShowRate * 100f));
 			_settingNoteLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetNoteAlpha() * 100f));
 			_settingGuideLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetGuideAlpha() * 100f));
+			_settingBackgroundBrightnessInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.Brightness * 100f));
 			_settingTeamPowerInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.TeamPower ?? Sekai.Core.Live.ScoreLogic.DefaultTeamPower));
 			SetSettingNoteSkinIndex(liveSettingData.NoteSkinIndex);
 			SetSettingNoteSeIndex(liveSettingData.NoteSeIndex);
@@ -807,6 +810,11 @@ namespace Sekai.CustomMusicScoreManager
 				MinVisualAlphaPercent,
 				MaxVisualAlphaPercent,
 				liveSettingData.GetGuideAlpha() * 100f) / 100f;
+			liveSettingData.Brightness = ParseClampedSetting(
+				_settingBackgroundBrightnessInput.text,
+				LiveConfig.MinBrightness,
+				LiveConfig.MaxBrightness,
+				liveSettingData.Brightness * 100f) / 100f;
 			liveSettingData.NoteSkinIndex = _settingNoteSkinIndex;
 			liveSettingData.NoteSeIndex = _settingNoteSeIndex;
 			liveSettingData.NoteEffect = _settingNoteEffectIndex;
@@ -844,6 +852,7 @@ namespace Sekai.CustomMusicScoreManager
 			_settingNoteShowRateInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData._noteShowRate * 100f));
 			_settingNoteLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetNoteAlpha() * 100f));
 			_settingGuideLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetGuideAlpha() * 100f));
+			_settingBackgroundBrightnessInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.Brightness * 100f));
 			_settingTeamPowerInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.TeamPower ?? 0));
 			SetSettingNoteSkinIndex(liveSettingData.NoteSkinIndex);
 			SetSettingNoteSeIndex(liveSettingData.NoteSeIndex);
@@ -1985,7 +1994,7 @@ namespace Sekai.CustomMusicScoreManager
 			string path = PickStandaloneFile(
 				L("WORD_CMS_DIALOG_IMPORT_SCORE_FILE"),
 				string.Empty,
-				new ExtensionFilter(L("WORD_CMS_FILTER_SCORE_FILE"), "json", "txt", "sus"));
+				new ExtensionFilter(L("WORD_CMS_FILTER_SCORE_FILE"), "json", "txt", "sus", "gz"));
 			if (string.IsNullOrEmpty(path))
 			{
 				SetStatus(L("WORD_CMS_STATUS_SCORE_IMPORT_CANCELLED"));
@@ -2000,7 +2009,8 @@ namespace Sekai.CustomMusicScoreManager
 				path => ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceScoreFile, L("WORD_CMS_STATUS_SCORE_IMPORTED")),
 				"json",
 				"txt",
-				"sus");
+				"sus",
+				"gz");
 #else
 			SetStatus(L("WORD_CMS_STATUS_SCORE_IMPORT_UNSUPPORTED"));
 #endif

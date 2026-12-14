@@ -325,6 +325,8 @@ namespace Sekai
 				case NoteCategory.FrictionHideLong:
 				case NoteCategory.Combo:
 				case NoteCategory.Hidden:
+				case NoteCategory.Damage:
+					// A damage note never plays a note effect or a note SE.
 					return;
 				default:
 					PlayLaneEffect();

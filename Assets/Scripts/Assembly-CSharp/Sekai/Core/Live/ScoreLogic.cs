@@ -106,6 +106,9 @@ namespace Sekai.Core.Live
 				case NoteCategory.Combo:
 				case NoteCategory.Friction:
 					return isCritical ? CriticalTickWeight : TickWeight;
+				case NoteCategory.Damage:
+					// An avoided damage note is a judged note now, so it adds score like a tap.
+					return isCritical ? CriticalTapWeight : TapWeight;
 				default:
 					return 0f;
 			}
@@ -128,7 +131,7 @@ namespace Sekai.Core.Live
 
 				foreach (NoteBase note in rootNote.NoteList)
 				{
-					if (note != null && note.HasJudgment)
+					if (note != null && (note.HasJudgment || note is DamageNote))
 					{
 						count += GetNoteWeight(note);
 					}
@@ -265,6 +268,17 @@ namespace Sekai.Core.Live
 		{
 			if (note == null)
 			{
+				return;
+			}
+
+			// A NextRUSH+ damage note takes its own fixed penalty, not the Miss amount.
+			// Only a touched damage note hurts; an avoided one is a successful judgment.
+			if (note is DamageNote)
+			{
+				if (note.Result == NoteResult.Miss)
+				{
+					score.life = UnityEngine.Mathf.Max(0, score.life - DamageNote.LifePenalty);
+				}
 				return;
 			}
 

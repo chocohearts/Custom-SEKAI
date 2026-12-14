@@ -3153,7 +3153,7 @@ MonoBehaviour:
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
   useWordingKey: 1
-  wordingKey:
+  wordingKey: WORD_2D
   maxValueUpToAutoSize: 0
   enableWidthScaleFit: 0
 --- !u!224 &224592460329389196

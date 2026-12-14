@@ -40,7 +40,9 @@ namespace Sekai.CustomMusicScoreManager
 		{
 			".json",
 			".txt",
-			".sus"
+			".sus",
+			// Sonolus LevelData, gzipped (a .json.gz Next SEKAI / NextRUSH+ chart).
+			".gz"
 		};
 
 		private static readonly HashSet<string> VideoExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -281,13 +283,13 @@ namespace Sekai.CustomMusicScoreManager
 			try
 			{
 				DeleteExistingScoreFiles(entry.RootDirectory, manifest.scoreFileName);
-				if (extension.Equals(".json", StringComparison.OrdinalIgnoreCase))
+				string susText = ReadScoreSourceText(readSourcePath, extension);
+				if (susText == null)
 				{
 					File.Copy(readSourcePath, destinationPath, true);
 				}
 				else
 				{
-					string susText = File.ReadAllText(readSourcePath);
 					Converter converter = new Converter();
 					// Original editor import calls SUS.Converter.Convert with isNeedCombo=false.
 					// LongHoldCombo notes are generated later when MusicScoreMakerData is converted for live play.
@@ -309,6 +311,21 @@ namespace Sekai.CustomMusicScoreManager
 					File.Delete(tempCopyPath);
 				}
 			}
+		}
+
+		/// <summary>
+		/// Reads a picked score file as SUS text. A Sonolus LevelData chart, plain or gzipped
+		/// (.json.gz), is converted first, so its extended Next SEKAI / NextRUSH+ notes survive.
+		/// Returns null when the file already is a custom score.json.
+		/// </summary>
+		private static string ReadScoreSourceText(string path, string extension)
+		{
+			if (SonolusLevelDataConverter.IsLevelData(path))
+			{
+				return SonolusLevelDataConverter.Convert(File.ReadAllBytes(path)).SusText;
+			}
+
+			return extension.Equals(".json", StringComparison.OrdinalIgnoreCase) ? null : File.ReadAllText(path);
 		}
 
 		public static CustomMusicScoreEntry ReplaceVideoFile(CustomMusicScoreEntry entry, string sourcePath)

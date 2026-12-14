@@ -35,7 +35,7 @@ namespace Sekai.Live
 
 		public static readonly float[][] VariationValues;
 
-		public const int MinBrightness = 50;
+		public const int MinBrightness = 0;
 
 		public const int MaxBrightness = 100;
 

@@ -1025,6 +1025,51 @@ namespace Sekai.Core.Live
 			return lastIndex;
 		}
 
+		/// <summary>
+		/// True when a finger is inside the box of the given lanes. A damage note reads it once, on the
+		/// frame its contact window closes; the lane test matches the one input judgment uses.
+		/// </summary>
+		private bool IsDamageLaneTouched(float laneStart, float laneEnd)
+		{
+			// Auto play must never touch a damage note, even if input is present.
+			if (bootData?.IsAuto == true)
+			{
+				return false;
+			}
+
+			var touches = NativeInput.ActiveTouches;
+			for (int i = 0; i < touches.Count; i++)
+			{
+				EnhancedTouch touch = touches[i];
+				if (IsEndedOrCanceled(touch.phase) || touch.phase == InputTouchPhase.None)
+				{
+					continue;
+				}
+
+				if (IsLaneInTouch(laneStart, laneEnd, touch.screenPosition))
+				{
+					return true;
+				}
+			}
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+			Mouse mouse = Mouse.current;
+			if (mouse != null && mouse.leftButton.isPressed && IsLaneInTouch(laneStart, laneEnd, mouse.position.ReadValue()))
+			{
+				return true;
+			}
+#endif
+			return false;
+		}
+
+		private bool IsLaneInTouch(float laneStart, float laneEnd, Vector2 screenPosition)
+		{
+			Vector3 screenPoint = new Vector3(screenPosition.x, screenPosition.y, 0f);
+			Vector3 worldPosition = calcCamera != null ? calcCamera.ScreenToWorldPoint(screenPoint) : screenPoint;
+			float lane = GetJudgmentLane(worldPosition, true);
+			return lane >= laneStart - 0.5f && lane <= laneEnd + 0.5f;
+		}
+
 		private bool TryAddConnectionCandidate(NoteBase note, InputTmp input)
 		{
 			if (note is not LongNote and not FrictionLongNote and not FrictionHideLongNote)
@@ -1262,6 +1307,10 @@ namespace Sekai.Core.Live
 			note.OnDamage = OnDamage;
 			note.OnUpdateResult = OnUpdateResult;
 			note.CalcTimeOffset = CalcTimeOffset;
+			if (note is DamageNote damageNote)
+			{
+				damageNote.ContactProbe = IsDamageLaneTouched;
+			}
 
 			if (note.NoteList == null)
 			{

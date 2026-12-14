@@ -50,6 +50,9 @@ namespace Sekai.Live
 
 		bool IsSkip { get; }
 
+		/// <summary>Next SEKAI note height, in lane widths. 0 is the normal stage height.</summary>
+		float Elevation { get; }
+
 		int Id { get; }
 	}
 }
