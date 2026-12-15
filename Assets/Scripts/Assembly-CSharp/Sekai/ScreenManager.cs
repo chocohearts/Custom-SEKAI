@@ -8,6 +8,7 @@ using System.Threading;
 using CP;
 using Cysharp.Threading.Tasks;
 using Cysharp.Threading.Tasks.CompilerServices;
+using Sekai.CustomMusicScoreManager;
 using Sekai.Live;
 using Sekai.ScreenLayerExtention;
 using UnityEngine;
@@ -1477,6 +1478,10 @@ namespace Sekai
 
 		private ScreenConfig.ScreenSize screenSize;
 
+		private Rect uiAspectRatioViewport = new Rect(0f, 0f, 1f, 1f);
+
+		private bool uiAspectRatioExportBusy;
+
 		public Action<MenuScreenType> OnChangeUILayer;
 
 		public Action<ScreenConfig.ScreenSize> OnChangeScreenSize;
@@ -1828,6 +1833,8 @@ namespace Sekai
 			uiScreenStack = new LimitedStack<Tuple<ScreenLayerState, object, ScreenLayer.BootArgBase>>(16);
 			screenSize = new ScreenConfig.ScreenSize { width = Screen.width, height = Screen.height };
 			OnChangeScreenSize += ForceUpdateScreenResolution;
+			ScreenConfig.OnUiAspectRatioChanged += ApplyUiAspectRatioViewport;
+			ApplyUiAspectRatioViewport();
 		}
 
 		private static ScreenLayerDataList LoadEntryScreenLayers()
@@ -1861,9 +1868,10 @@ namespace Sekai
 
 		private void SetUpScreenResolution()
 		{
+			Vector2 displaySize = GetUIDisplaySize();
 			if (rootCanvasScaler != null)
 			{
-				var screenAspect = Screen.width > 0 ? (float)Screen.height / Screen.width : BASE_SCREEN_SIZE.y / BASE_SCREEN_SIZE.x;
+				var screenAspect = displaySize.x > 0f ? displaySize.y / displaySize.x : BASE_SCREEN_SIZE.y / BASE_SCREEN_SIZE.x;
 				rootCanvasScaler.matchWidthOrHeight = screenAspect >= BASE_SCREEN_SIZE.y / BASE_SCREEN_SIZE.x ? 0f : 1f;
 				rootCanvasScaler.ForceUpdate();
 			}
@@ -1888,9 +1896,10 @@ namespace Sekai
 			}
 
 			var size = rootRect.sizeDelta;
+			Vector2 displaySize = GetUIDisplaySize();
 			screenToUIRatio = new Vector2(
-				Screen.width > 0 ? size.x / Screen.width : 1f,
-				Screen.height > 0 ? size.y / Screen.height : 1f);
+				displaySize.x > 0f ? size.x / displaySize.x : 1f,
+				displaySize.y > 0f ? size.y / displaySize.y : 1f);
 			rootScale = transform.localScale.x;
 			inverseRootScale = rootCanvas != null ? 1f / rootCanvas.transform.localScale.x : 1f;
 			contentSize = size;
@@ -1905,13 +1914,68 @@ namespace Sekai
 			CalcContentsSize();
 		}
 
+		private Vector2 GetUIDisplaySize()
+		{
+			Camera uiCamera = GetUICamera();
+			if (uiCamera != null)
+			{
+				Rect pixelRect = uiCamera.pixelRect;
+				if (pixelRect.width > 0f && pixelRect.height > 0f)
+				{
+					return new Vector2(pixelRect.width, pixelRect.height);
+				}
+			}
+
+			return new Vector2(Screen.width, Screen.height);
+		}
+
+		public void ApplyUiAspectRatioViewport()
+		{
+			if (!Application.isPlaying)
+			{
+				return;
+			}
+
+			bool exportBusy = CustomMusicScoreVideoExporter.IsBusy;
+			uiAspectRatioExportBusy = exportBusy;
+			uiAspectRatioViewport = ScreenConfig.GetUiAspectRatioViewport();
+			Camera uiCamera = GetUICamera();
+			if (uiCamera != null)
+			{
+				uiCamera.rect = uiAspectRatioViewport;
+			}
+
+			// The URP base camera owns the real render viewport. The UI camera is an overlay,
+			// so its rect only moves the canvas layout and does not clip the render.
+			Camera baseCamera = cameraStack != null ? cameraStack.BaseCamera : null;
+			if (baseCamera != null && baseCamera != uiCamera)
+			{
+				baseCamera.rect = uiAspectRatioViewport;
+			}
+
+			UiAspectRatioOverlay.EnsureExists();
+			UiAspectRatioOverlay.Refresh();
+			SetUpScreenResolution();
+			CalcContentsSize();
+		}
+
 		private void Update()
 		{
 			if (Screen.width != screenSize.width || Screen.height != screenSize.height)
 			{
 				screenSize.width = Screen.width;
 				screenSize.height = Screen.height;
+				ApplyUiAspectRatioViewport();
 				OnChangeScreenSize?.Invoke(screenSize);
+			}
+
+			if (Application.isPlaying)
+			{
+				bool exportBusy = CustomMusicScoreVideoExporter.IsBusy;
+				if (exportBusy != uiAspectRatioExportBusy)
+				{
+					ApplyUiAspectRatioViewport();
+				}
 			}
 
 			BackKeyChecker?.Check();
@@ -1919,6 +1983,7 @@ namespace Sekai
 
 		private void OnDestroy()
 		{
+			ScreenConfig.OnUiAspectRatioChanged -= ApplyUiAspectRatioViewport;
 			screenMap?.Clear();
 			screenMap = null;
 			if (instance == this)
@@ -1929,6 +1994,11 @@ namespace Sekai
 
 		public Camera GetUICamera()
 		{
+			if (rootCanvas != null && rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay && rootCanvas.worldCamera != null)
+			{
+				mainUICamera = rootCanvas.worldCamera;
+			}
+
 			if (mainUICamera == null)
 			{
 				mainUICamera = GetComponentInChildren<Camera>(true);
@@ -3425,6 +3495,8 @@ namespace Sekai
 			{
 				backUICamera = camera;
 			}
+
+			ApplyUiAspectRatioViewport();
 		}
 
 		public void AddToUICameraStack(Camera camera, int priority)

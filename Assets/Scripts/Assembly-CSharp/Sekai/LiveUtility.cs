@@ -180,7 +180,7 @@ namespace Sekai
 
 				foreach (NoteBase note in rootNote.NoteList)
 				{
-					if (note != null && (note.HasJudgment || note is DamageNote))
+					if (note != null && note.HasJudgment)
 					{
 						count++;
 					}
@@ -213,13 +213,12 @@ namespace Sekai
 		public static float CalcNoteShowRate(Vector2 position)
 		{
 			Camera frontCamera = CameraUtility.GetFrontCamera();
-			if (frontCamera == null || Screen.height <= 0)
+			if (frontCamera == null)
 			{
 				return 1f;
 			}
 
-			float screenY = frontCamera.WorldToScreenPoint(new Vector3(position.x, position.y, 0f)).y;
-			return screenY / Screen.height;
+			return frontCamera.WorldToViewportPoint(new Vector3(position.x, position.y, 0f)).y;
 		}
 
 		public static Vector2 CalcNoteShowRatePosition(float settingsNoteShowRate)

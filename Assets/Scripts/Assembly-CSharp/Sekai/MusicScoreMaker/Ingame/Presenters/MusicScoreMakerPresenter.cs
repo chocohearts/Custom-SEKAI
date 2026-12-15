@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
@@ -4072,7 +4072,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Presenters
 				NoteCategory.GuideHidden => MusicScoreNoteBase.NoteBaseType.GuideHiddenConnection,
 				NoteCategory.Combo => MusicScoreNoteBase.NoteBaseType.LongHoldCombo,
 				NoteCategory.Hidden => MusicScoreNoteBase.NoteBaseType.HiddenConnection,
-				NoteCategory.Damage => MusicScoreNoteBase.NoteBaseType.Damage,
 				_ => MusicScoreNoteBase.NoteBaseType.Normal
 			};
 		}
@@ -6783,11 +6782,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Presenters
 				return;
 			}
 			int category = (int)_model.SelectedNoteCategory;
-			if (category == (int)NoteCategory.Damage)
-			{
-				AddToolTypeNote(obj);
-				return;
-			}
 			if (category < 0 || category > 13)
 			{
 				return;

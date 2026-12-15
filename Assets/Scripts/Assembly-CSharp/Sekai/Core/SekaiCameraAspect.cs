@@ -16,10 +16,11 @@ namespace Sekai.Core
 		{
 			get
 			{
-				if (screenHeight != Screen.height || screenWidth != Screen.width)
+				Vector2Int displaySize = Sekai.Live.ScreenConfig.GetDisplayPixelSize();
+				if (screenHeight != displaySize.y || screenWidth != displaySize.x)
 				{
-					screenHeight = Screen.height;
-					screenWidth = Screen.width;
+					screenHeight = displaySize.y;
+					screenWidth = displaySize.x;
 					currentAspect = screenHeight > 0 ? (float)screenWidth / screenHeight : TargetAspect;
 				}
 

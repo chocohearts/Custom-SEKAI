@@ -137,14 +137,16 @@ namespace Sekai.Live
 		{
 			if (movieModeActive)
 			{
-				if (Screen.width != lastRenderedScreenWidth || Screen.height != lastRenderedScreenHeight)
+				Vector2Int movieDisplaySize = GetCurrentDisplaySize();
+				if (movieDisplaySize.x != lastRenderedScreenWidth || movieDisplaySize.y != lastRenderedScreenHeight)
 				{
 					UpdateMovieRenderTarget();
 				}
 				return;
 			}
 
-			if (Screen.width == lastRenderedScreenWidth && Screen.height == lastRenderedScreenHeight)
+			Vector2Int displaySize = GetCurrentDisplaySize();
+			if (displaySize.x == lastRenderedScreenWidth && displaySize.y == lastRenderedScreenHeight)
 			{
 				return;
 			}
@@ -247,8 +249,9 @@ namespace Sekai.Live
 			jacketCamera.enabled = true;
 			jacketCamera.Render();
 			jacketCamera.enabled = false;
-			lastRenderedScreenWidth = Screen.width;
-			lastRenderedScreenHeight = Screen.height;
+			Vector2Int jacketDisplaySize = GetCurrentDisplaySize();
+			lastRenderedScreenWidth = jacketDisplaySize.x;
+			lastRenderedScreenHeight = jacketDisplaySize.y;
 
 			if (!wasActive)
 			{
@@ -492,8 +495,9 @@ namespace Sekai.Live
 				movieCamera.ResetProjectionMatrix();
 			}
 			UpdateMovieQuadScale(aspect);
-			lastRenderedScreenWidth = Screen.width;
-			lastRenderedScreenHeight = Screen.height;
+			Vector2Int movieDisplaySize = GetCurrentDisplaySize();
+			lastRenderedScreenWidth = movieDisplaySize.x;
+			lastRenderedScreenHeight = movieDisplaySize.y;
 		}
 
 		private void UpdateMovieQuadScale(float targetAspect)
@@ -677,6 +681,11 @@ namespace Sekai.Live
 			return GetRenderTargetAspect(jacketCamera);
 		}
 
+		private static Vector2Int GetCurrentDisplaySize()
+		{
+			return ScreenConfig.GetDisplayPixelSize();
+		}
+
 		private float GetRenderTargetAspect(Camera targetCamera)
 		{
 			RenderTexture targetTexture = targetCamera != null ? targetCamera.targetTexture : null;
@@ -685,7 +694,8 @@ namespace Sekai.Live
 				return (float)targetTexture.width / targetTexture.height;
 			}
 
-			return Screen.height > 0 ? (float)Screen.width / Screen.height : BaseAspect;
+			Vector2Int displaySize = GetCurrentDisplaySize();
+			return displaySize.y > 0 ? (float)displaySize.x / displaySize.y : BaseAspect;
 		}
 
 		private void DisableMovieMode()

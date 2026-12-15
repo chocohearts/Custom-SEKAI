@@ -111,8 +111,9 @@ namespace Sekai.Core.Live
 		{
 			Sekai.Live.MVQualityType qualityType = ConvertQualityType(BootData.MVQualityType);
 			ScreenConfig.ScreenSize renderTextureSize = LiveConfig.GetRenderTextureSize(qualityType, BootData.LivePlayMode);
-			int screenWidth = Screen.width;
-			int screenHeight = Screen.height;
+			Vector2Int displaySize = ScreenConfig.GetDisplayPixelSize();
+			int screenWidth = displaySize.x;
+			int screenHeight = displaySize.y;
 			if (screenWidth <= 0 || screenHeight <= 0 || renderTextureSize.width <= 0 || renderTextureSize.height <= 0)
 			{
 				return renderTextureSize;

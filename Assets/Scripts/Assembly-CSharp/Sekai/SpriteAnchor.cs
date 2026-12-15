@@ -1,5 +1,6 @@
 using UnityEngine;
 using Sekai.Core;
+using Sekai.Live;
 
 namespace Sekai
 {
@@ -51,8 +52,18 @@ namespace Sekai
 
 			float anchorSize = cachedCamera.orthographicSize + SPRITE_ANCHOR_SIZE_OFFSET;
 			Rect safeArea = Screen.safeArea;
-			float safeWidth = safeArea.width;
-			float safeHeight = Mathf.Max(1f, safeArea.height);
+			Rect viewport = ScreenConfig.GetUiAspectRatioViewport();
+			float viewportLeft = viewport.xMin * Screen.width;
+			float viewportBottom = viewport.yMin * Screen.height;
+			float viewportRight = viewport.xMax * Screen.width;
+			float viewportTop = viewport.yMax * Screen.height;
+			float safeLeft = Mathf.Max(safeArea.xMin, viewportLeft);
+			float safeRight = Mathf.Min(safeArea.xMax, viewportRight);
+			float safeBottom = Mathf.Max(safeArea.yMin, viewportBottom);
+			float safeTop = Mathf.Min(safeArea.yMax, viewportTop);
+			float safeWidth = safeRight > safeLeft ? safeRight - safeLeft : viewportRight - viewportLeft;
+			float safeHeight = safeTop > safeBottom ? safeTop - safeBottom : viewportTop - viewportBottom;
+			safeHeight = Mathf.Max(1f, safeHeight);
 			if (safeArea.width < Screen.width || safeArea.height < Screen.height)
 			{
 				safeWidth -= SAFEAREA_WIDTH * 2f;

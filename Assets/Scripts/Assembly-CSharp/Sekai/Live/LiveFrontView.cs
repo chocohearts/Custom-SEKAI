@@ -83,14 +83,6 @@ namespace Sekai.Live
 
 		private BaseLiveController baseController;
 		private NotesViewManager notesViewManager;
-		private bool stageCameraPrepared;
-		private bool stageCameraApplied;
-		private Vector3 laneBasePosition;
-		private Quaternion laneBaseRotation;
-		private Vector3 laneBaseScale;
-		private Vector3 noteBasePosition;
-		private Quaternion noteBaseRotation;
-		private Vector3 noteBaseScale;
 		private TapEffectView tapEffect;
 		private LongTapEffectView longTapEffectView;
 		private MusicInfoView resolvedMusicInfo;
@@ -119,6 +111,8 @@ namespace Sekai.Live
 		{
 			base.Setup(controller);
 			baseController = controller;
+			UiAspectRatioOverlay.EnsureExists();
+			UiAspectRatioOverlay.Refresh();
 			collaborationModeState = controller?.BootData?.MusicData?.CollaboModeState ?? LiveMusicData.CollaborationModeState.Off;
 			life = LiveConfig.Life;
 			isAuto = controller?.BootData?.IsAuto == true;
@@ -194,101 +188,10 @@ namespace Sekai.Live
 		{
 			isPlayedHaptic = false;
 			float viewTime = musicTime - (baseController?.BootData?.MusicData?.Music?.fillerSec ?? 0f);
-			// The stage tracks go first, so the notes of this frame read the current note alpha
-			// and the current stage window.
-			LiveStageCameraTimeline.Evaluate(viewTime);
-			LiveStageStyleTimeline.Evaluate(viewTime);
 			notesViewManager?.OnUpdate(viewTime);
 			longTapEffectView?.Excute(viewTime);
 			skillView?.OnUpdate(viewTime);
-			ApplyStageCamera(viewTime);
-			ApplyStageStyle(viewTime);
 			UpdateLaneMask();
-		}
-
-		/// <summary>
-		/// Moves the lane art and the note layer with the Next SEKAI camera. The mapping is a 2D
-		/// affine about the judge line, and the input mapping uses its inverse, so a finger that
-		/// looks on a lane still hits that lane.
-		/// </summary>
-		private void ApplyStageCamera(float time)
-		{
-			LiveStageCameraTimeline.Evaluate(time);
-			Transform noteRoot = notesViewManager?.NoteRoot;
-			if (laneView == null || noteRoot == null)
-			{
-				return;
-			}
-
-			if (!stageCameraPrepared)
-			{
-				laneBasePosition = laneView.transform.localPosition;
-				laneBaseRotation = laneView.transform.localRotation;
-				laneBaseScale = laneView.transform.localScale;
-				noteBasePosition = noteRoot.localPosition;
-				noteBaseRotation = noteRoot.localRotation;
-				noteBaseScale = noteRoot.localScale;
-				stageCameraPrepared = true;
-			}
-
-			if (!LiveStageCameraTimeline.HasAny && !LiveStageStyleTimeline.HasPivot)
-			{
-				if (stageCameraApplied)
-				{
-					laneView.transform.localPosition = laneBasePosition;
-					laneView.transform.localRotation = laneBaseRotation;
-					laneView.transform.localScale = laneBaseScale;
-					noteRoot.localPosition = noteBasePosition;
-					noteRoot.localRotation = noteBaseRotation;
-					noteRoot.localScale = noteBaseScale;
-					stageCameraApplied = false;
-				}
-				return;
-			}
-
-			// The pivot lifts the judge line and the whole note layer. The notes also move
-			// sideways, because their lanes count from the pivot.
-			Vector2 pivot = LiveStageStyleTimeline.PivotWorldOffset;
-			ApplyStageTransform(laneView.transform, laneBasePosition, laneBaseRotation, laneBaseScale, new Vector2(0f, pivot.y));
-			ApplyStageTransform(noteRoot, noteBasePosition, noteBaseRotation, noteBaseScale, pivot);
-			stageCameraApplied = true;
-		}
-
-		/// <summary>
-		/// Turns the lane colour and the lane visibility with the Next SEKAI stage style and stage
-		/// mask tracks. A chart with neither track keeps the normal stage art.
-		/// </summary>
-		private void ApplyStageStyle(float time)
-		{
-			LiveStageStyleTimeline.Evaluate(time);
-			laneView?.ApplyStagePivot(LiveStageStyleTimeline.PivotLane);
-			laneView?.ApplyStageStyle(
-				LiveStageStyleTimeline.LaneColor,
-				LiveStageStyleTimeline.LaneAlpha,
-				LiveStageStyleTimeline.JudgeLineAlpha,
-				LiveStageStyleTimeline.DivisionLineAlpha,
-				LiveStageStyleTimeline.JudgeLineColor,
-				LiveStageStyleTimeline.JudgeLineStyle,
-				LiveStageStyleTimeline.LeftBorderStyle,
-				LiveStageStyleTimeline.RightBorderStyle,
-				LiveStageStyleTimeline.FullWidth,
-				LiveStageStyleTimeline.IsStageVisible(time),
-				LiveStageStyleTimeline.HasMask,
-				LiveStageStyleTimeline.MaskLeftLane,
-				LiveStageStyleTimeline.MaskRightLane);
-		}
-
-		private static void ApplyStageTransform(Transform target, Vector3 basePosition, Quaternion baseRotation, Vector3 baseScale, Vector2 offset)
-		{
-			Vector2 mapped = LiveStageCameraTimeline.ToViewSpace(new Vector2(basePosition.x, basePosition.y) + offset);
-			target.localPosition = new Vector3(mapped.x, mapped.y, basePosition.z);
-			target.localRotation = baseRotation * Quaternion.Euler(0f, 0f, -LiveStageCameraTimeline.RotateDegrees);
-			target.localScale = Vector3.Scale(
-				baseScale,
-				new Vector3(
-					LiveStageCameraTimeline.Scale,
-					LiveStageCameraTimeline.Scale * LiveStageCameraTimeline.VerticalScale,
-					1f));
 		}
 
 		private void Update()
@@ -468,7 +371,8 @@ namespace Sekai.Live
 			}
 
 			float height = cameraSizeUpdater.OrthographicSize * 2f;
-			float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : ScreenConfig.Aspect;
+			Vector2Int displaySize = ScreenConfig.GetDisplayPixelSize();
+			float aspect = displaySize.y > 0 ? (float)displaySize.x / displaySize.y : ScreenConfig.Aspect;
 			backgroundRenderer.transform.localScale = new Vector3(height * aspect, height, 1f);
 		}
 
@@ -481,14 +385,16 @@ namespace Sekai.Live
 
 			float orthographicSize = cameraSizeUpdater.OrthographicSize;
 			float height = orthographicSize * 2f;
-			float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
+			Vector2Int displaySize = ScreenConfig.GetDisplayPixelSize();
+			float aspect = displaySize.y > 0 ? (float)displaySize.x / displaySize.y : 16f / 9f;
 			deadMask.size = new Vector2(height * aspect, height);
 		}
 
 		private void RefreshScreenDependentLayout(bool force)
 		{
-			int currentWidth = Screen.width;
-			int currentHeight = Screen.height;
+			Vector2Int displaySize = ScreenConfig.GetDisplayPixelSize();
+			int currentWidth = displaySize.x;
+			int currentHeight = displaySize.y;
 			if (currentWidth <= 0 || currentHeight <= 0)
 			{
 				return;
@@ -502,6 +408,7 @@ namespace Sekai.Live
 			lastScreenHeight = currentHeight;
 			// OpenSekai: desktop windows can be resized during live; keep camera/world-space effects aligned.
 			ResolveCameraReferences();
+			ApplyAspectRatioViewport();
 			cameraSizeUpdater?.ForceUpdate();
 			UpdateBackgroundScale();
 			SetupDeadMask();
@@ -695,9 +602,23 @@ namespace Sekai.Live
 
 			frontViewCamera.GetSekaiAdditionalCameraData()?.Setup(0, 2);
 			effectCamera.GetSekaiAdditionalCameraData()?.Setup(1, 2);
+			ApplyAspectRatioViewport();
 			if (baseController != null)
 			{
 				baseController.BaseCamera = frontViewCamera;
+			}
+		}
+
+		private void ApplyAspectRatioViewport()
+		{
+			Rect viewport = ScreenConfig.GetUiAspectRatioViewport();
+			if (frontViewCamera != null && frontViewCamera.targetTexture == null)
+			{
+				frontViewCamera.rect = viewport;
+			}
+			if (effectCamera != null && effectCamera.targetTexture == null)
+			{
+				effectCamera.rect = viewport;
 			}
 		}
 
@@ -824,9 +745,10 @@ namespace Sekai.Live
 
 			// OpenSekai: the effect camera is disabled after setup, so keep its
 			// projection in sync when desktop/mobile resolution changes at runtime.
-			if (Screen.height > 0)
+			Vector2Int displaySize = ScreenConfig.GetDisplayPixelSize();
+			if (displaySize.y > 0)
 			{
-				effectCamera.aspect = (float)Screen.width / Screen.height;
+				effectCamera.aspect = (float)displaySize.x / displaySize.y;
 			}
 			if (effectCameraBaseFieldOfView > 0f)
 			{

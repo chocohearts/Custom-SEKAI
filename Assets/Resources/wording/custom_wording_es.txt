@@ -64,6 +64,8 @@ WORD_CMS_SETTING_LIVE_BACKGROUND,Fondo del live
 WORD_CMS_SETTING_BG_BRIGHTNESS,Brillo del fondo
 WORD_CMS_SETTING_JUDGE_DISPLAY,Vista de desfase
 WORD_CMS_SETTING_FULLSCREEN,Pantalla completa
+WORD_CMS_SETTING_UI_ASPECT_RATIO,Proporción de la UI
+WORD_CMS_ASPECT_DEVICE,Dispositivo
 WORD_CMS_SETTING_TEAM_POWER,Poder del equipo
 WORD_CMS_ON,Activado
 WORD_CMS_OFF,Desactivado
@@ -260,60 +262,6 @@ WORD_MSM_OPT_RESET_SETTINGS,Restablecer los ajustes
 WORD_MSM_OPT_CLEAR_CLIPBOARD,Borrar la caché del portapapeles
 WORD_MSM_OPT_PATTERN_NAME_FORMAT,Patrón {0}
 WORD_LANGUAGE_SECTION_TITLE,Idioma
-WORD_CMS_UC_TITLE,Navegador de UntitledCharts
-WORD_CMS_UC_SEARCH_PLACEHOLDER,Buscar título / artista / autor del chart
-WORD_CMS_UC_REFRESH,Actualizar
-WORD_CMS_UC_SIGN_IN,Iniciar sesión con Sonolus
-WORD_CMS_UC_SIGN_OUT,Cerrar sesión
-WORD_CMS_UC_CANCEL,Cancelar
-WORD_CMS_UC_MY_CHARTS,Mis charts
-WORD_CMS_UC_ALL_CHARTS,Todos los charts
-WORD_CMS_UC_PREV,Anterior
-WORD_CMS_UC_NEXT,Siguiente
-WORD_CMS_UC_PAGE_FORMAT,Página {0} / {1}
-WORD_CMS_UC_DIFFICULTY_ANY,Cualquier dificultad
-WORD_CMS_UC_SORT_NEWEST,Más recientes
-WORD_CMS_UC_SORT_LIKES,Más gustados
-WORD_CMS_UC_SORT_RATING,Mejor valorados
-WORD_CMS_UC_IMPORT,Descargar e importar
-WORD_CMS_UC_DETAIL_EMPTY,Selecciona un chart
-WORD_CMS_UC_HINT,Los charts vienen del servidor Sonolus de UntitledCharts y se convierten en una partitura local. Inicia sesión con Sonolus para ver tus propios charts. El audio y la portada se descargan de UntitledCharts.
-WORD_CMS_UC_ACCOUNT_FORMAT,Sesión iniciada como {0} (#{1})
-WORD_CMS_UC_ROW_META_FORMAT,{0}  ·  {1}  ·  ♥ {2}
-WORD_CMS_UC_DETAIL_META_FORMAT,Artistas: {0}\nAutor del chart: {1}\nDificultad: {2}\nMe gusta: {3}  ·  Comentarios: {4}\nEstado: {5}
-WORD_CMS_UC_DETAIL_TAGS_FORMAT,Etiquetas: {0}
-WORD_CMS_UC_STATUS_LOADING,Cargando charts…
-WORD_CMS_UC_STATUS_EMPTY,No se encontraron charts
-WORD_CMS_UC_STATUS_LOAD_FAILED,Error al cargar
-WORD_CMS_UC_STATUS_LOAD_FAILED_FORMAT,Error al cargar: {0}
-WORD_CMS_UC_STATUS_COUNT_FORMAT,{0} charts en esta página  ·  página {1} / {2}
-WORD_CMS_UC_STATUS_SELECT_CHART_FIRST,Selecciona un chart primero.
-WORD_CMS_UC_STATUS_SIGN_IN_REQUIRED,Inicia sesión con Sonolus para ver tus charts.
-WORD_CMS_UC_STATUS_SIGNED_OUT,Sesión cerrada.
-WORD_CMS_UC_STATUS_SIGN_IN_OPENED,Aprueba el inicio de sesión en Sonolus. Esperando…
-WORD_CMS_UC_STATUS_SIGN_IN_WAITING,Esperando la aprobación en Sonolus…
-WORD_CMS_UC_STATUS_SIGN_IN_EXPIRED,La solicitud de inicio de sesión caducó. Inténtalo de nuevo.
-WORD_CMS_UC_STATUS_SIGN_IN_DONE_FORMAT,Sesión iniciada como {0}.
-WORD_CMS_UC_STATUS_SIGN_IN_FAILED_FORMAT,Error al iniciar sesión: {0}
-WORD_CMS_UC_STATUS_IMPORTING_FORMAT,Importando {0}…
-WORD_CMS_UC_STATUS_IMPORTED_FORMAT,{0} importado.
-WORD_CMS_UC_STATUS_IMPORT_FAILED_FORMAT,Error al importar: {0}
-WORD_CMS_UC_STATUS_CANCELLED,Cancelado.
-WORD_CMS_UC_STATUS_OPEN_FAILED,No se pudo abrir el navegador de UntitledCharts.
-WORD_CMS_UC_STATUS_BAD_RESPONSE,Respuesta inesperada de UntitledCharts.
-WORD_CMS_UC_STATUS_HTTP_FORMAT,UntitledCharts devolvió HTTP {0}
-WORD_CMS_UC_STATUS_NETWORK_FAILED_FORMAT,Error de red: {0}
-WORD_CMS_UC_STATUS_NO_CHART_FILE,Este chart no tiene archivo de chart.
-WORD_CMS_UC_STATUS_DOWNLOADING_CHART,Descargando el chart…
-WORD_CMS_UC_STATUS_CONVERTING_CHART,Convirtiendo el chart…
-WORD_CMS_UC_STATUS_CREATING_ENTRY,Creando una partitura local…
-WORD_CMS_UC_STATUS_CREATE_FAILED,No se pudo crear la partitura local.
-WORD_CMS_UC_STATUS_SCORE_CONVERT_FAILED,Error al convertir el chart.
-WORD_CMS_UC_STATUS_DOWNLOADING_AUDIO,Descargando el audio…
-WORD_CMS_UC_STATUS_DOWNLOADING_JACKET,Descargando la portada…
-WORD_CMS_UC_STATUS_NO_JACKET,Sin portada. Se omite.
-WORD_CMS_UC_STATUS_COMPLETED,Hecho.
-WORD_CMS_UC_STATUS_DOWNLOAD_FAILED_FORMAT,Error al descargar (HTTP {0})
 WORD_2D,Ligero
 WORD_2DMV,2DMV
 WORD_3DMV,3DMV
@@ -324,23 +272,3 @@ WORD_MUSIC_SCORE_MAKER_FINISH,Terminar
 WORD_MUSIC_SCORE_MAKER_RETRY,Reintentar
 WORD_MUSIC_SCORE_PREVIEW_NOT_FOUND,NOT FOUND
 WORD_ORIGINAL_MV,MV original
-WORD_CMS_NS_TITLE,Navegador de Next SEKAI
-WORD_CMS_NS_SEARCH_PLACEHOLDER,Buscar título / artista / autor
-WORD_CMS_NS_HINT,Los charts vienen del servidor Sonolus de Next SEKAI y se convierten en una partitura local. Inicia sesión con Sonolus para ver tus propios charts. El audio y la portada se descargan de Next SEKAI.
-WORD_CMS_NS_SORT_NEWEST,Más nuevos
-WORD_CMS_NS_SORT_POPULAR,Populares
-WORD_CMS_NS_SORT_DEFAULT,Predeterminado
-WORD_CMS_NS_STATUS_PUBLISHED,Publicado
-WORD_CMS_NS_STATUS_REVIEWING,En revisión
-WORD_CMS_NS_STATUS_DRAFT,Borrador
-WORD_CMS_NS_ACCOUNT_FORMAT,Sesión iniciada como {0}
-WORD_CMS_NS_DETAIL_META_FORMAT,Artistas: {0}
-Autor: {1}
-Dificultad: {2}
-Me gusta: {3}  ·  Comentarios: {4}
-Estado: {5}
-WORD_CMS_NS_STATUS_COUNT_FORMAT,{0} charts en esta página  ·  página {1}
-WORD_CMS_NS_PAGE_FORMAT,Página {0}
-WORD_CMS_NS_STATUS_OPEN_FAILED,No se pudo abrir el navegador de Next SEKAI.
-WORD_CMS_NS_STATUS_BAD_RESPONSE,Respuesta inesperada de Next SEKAI.
-WORD_CMS_NS_STATUS_HTTP_FORMAT,Next SEKAI devolvió HTTP {0}

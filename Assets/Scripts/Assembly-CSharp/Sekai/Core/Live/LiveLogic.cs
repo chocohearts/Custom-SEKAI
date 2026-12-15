@@ -983,13 +983,6 @@ namespace Sekai.Core.Live
 
 		private float GetJudgmentLane(Vector3 touchPosition, bool checkJudgmentY)
 		{
-			// A Next SEKAI camera moves the stage under the fingers. Map the touch back to stage
-			// space first, so the lane test runs where the note really is. The stage pivot
-			// moves the note lanes and the judge line, so remove that offset as well.
-			Vector2 stagePosition = LiveStageCameraTimeline.ToStageSpace(new Vector2(touchPosition.x, touchPosition.y));
-			stagePosition -= LiveStageStyleTimeline.PivotWorldOffset;
-			touchPosition = new Vector3(stagePosition.x, stagePosition.y, touchPosition.z);
-
 			Vector2[] positions = LiveConfig.JudgmentPositions;
 			if (positions == null || positions.Length == 0)
 			{
@@ -1030,51 +1023,6 @@ namespace Sekai.Core.Live
 			}
 
 			return lastIndex;
-		}
-
-		/// <summary>
-		/// True when a finger is inside the box of the given lanes. A damage note reads it once, on the
-		/// frame its contact window closes; the lane test matches the one input judgment uses.
-		/// </summary>
-		private bool IsDamageLaneTouched(float laneStart, float laneEnd)
-		{
-			// Auto play must never touch a damage note, even if input is present.
-			if (bootData?.IsAuto == true)
-			{
-				return false;
-			}
-
-			var touches = NativeInput.ActiveTouches;
-			for (int i = 0; i < touches.Count; i++)
-			{
-				EnhancedTouch touch = touches[i];
-				if (IsEndedOrCanceled(touch.phase) || touch.phase == InputTouchPhase.None)
-				{
-					continue;
-				}
-
-				if (IsLaneInTouch(laneStart, laneEnd, touch.screenPosition))
-				{
-					return true;
-				}
-			}
-
-#if UNITY_EDITOR || UNITY_STANDALONE
-			Mouse mouse = Mouse.current;
-			if (mouse != null && mouse.leftButton.isPressed && IsLaneInTouch(laneStart, laneEnd, mouse.position.ReadValue()))
-			{
-				return true;
-			}
-#endif
-			return false;
-		}
-
-		private bool IsLaneInTouch(float laneStart, float laneEnd, Vector2 screenPosition)
-		{
-			Vector3 screenPoint = new Vector3(screenPosition.x, screenPosition.y, 0f);
-			Vector3 worldPosition = calcCamera != null ? calcCamera.ScreenToWorldPoint(screenPoint) : screenPoint;
-			float lane = GetJudgmentLane(worldPosition, true);
-			return lane >= laneStart - 0.5f && lane <= laneEnd + 0.5f;
 		}
 
 		private bool TryAddConnectionCandidate(NoteBase note, InputTmp input)
@@ -1314,10 +1262,6 @@ namespace Sekai.Core.Live
 			note.OnDamage = OnDamage;
 			note.OnUpdateResult = OnUpdateResult;
 			note.CalcTimeOffset = CalcTimeOffset;
-			if (note is DamageNote damageNote)
-			{
-				damageNote.ContactProbe = IsDamageLaneTouched;
-			}
 
 			if (note.NoteList == null)
 			{

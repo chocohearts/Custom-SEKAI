@@ -394,8 +394,9 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 				return;
 			}
 
-			int width = Screen.width > 0 ? Screen.width : Mathf.Max(textureWidth, 1);
-			int height = Screen.height > 0 ? Screen.height : Mathf.Max(textureHeight, 1);
+			Vector2Int displaySize = Sekai.Live.ScreenConfig.GetDisplayPixelSize();
+			int width = displaySize.x > 0 ? displaySize.x : Mathf.Max(textureWidth, 1);
+			int height = displaySize.y > 0 ? displaySize.y : Mathf.Max(textureHeight, 1);
 			if (createRenderTexture)
 			{
 				if (_createdRenderTexture != null && (_createdRenderTexture.width != width || _createdRenderTexture.height != height))

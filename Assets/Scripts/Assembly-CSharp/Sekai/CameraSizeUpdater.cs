@@ -1,3 +1,4 @@
+using Sekai.Live;
 using UnityEngine;
 
 namespace Sekai
@@ -80,7 +81,8 @@ namespace Sekai
 			}
 
 			float size = BaseOrthographicSize;
-			float screenAspect = (float)Screen.height / Screen.width;
+			Vector2Int displaySize = ScreenConfig.GetDisplayPixelSize();
+			float screenAspect = displaySize.x > 0 ? (float)displaySize.y / displaySize.x : baseHeight / baseWidth;
 			float baseAspect = baseHeight / baseWidth;
 			if (baseType != BaseType.Height && (baseAspect <= screenAspect || baseType == BaseType.Width))
 			{

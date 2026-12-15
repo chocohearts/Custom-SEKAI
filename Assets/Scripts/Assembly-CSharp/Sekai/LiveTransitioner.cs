@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using Sekai.Live;
 using Sekai.MusicScoreMaker.OutGame;
 using UnityEngine;
 
@@ -80,6 +81,8 @@ namespace Sekai
 			instance = this;
 			DontDestroyOnLoad(gameObject);
 			ShowLoadingContent(false);
+			UiAspectRatioOverlay.EnsureExists();
+			UiAspectRatioOverlay.Refresh();
 		}
 
 		private void OnDestroy()

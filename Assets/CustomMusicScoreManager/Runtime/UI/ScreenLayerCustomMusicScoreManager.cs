@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -16,7 +16,7 @@ using UnityEngine.UI;
 
 namespace Sekai.CustomMusicScoreManager
 {
-	public sealed partial class ScreenLayerCustomMusicScoreManager : ScreenLayer
+	public sealed class ScreenLayerCustomMusicScoreManager : ScreenLayer
 	{
 		private const string BaseFontEbPath = "font/FOT-RodinNTLGPro-EB SDF_Base";
 
@@ -185,9 +185,11 @@ namespace Sekai.CustomMusicScoreManager
 		private TextMeshProUGUI _settingFastLateFlickLabel;
 		private bool _settingFastLateFlickEnabled;
 		private TextMeshProUGUI _settingFullscreenLabel;
+		private TextMeshProUGUI _settingUiAspectRatioLabel;
 
 		private TextMeshProUGUI _settingLanguageLabel;
 		private bool _settingFullscreenEnabled;
+		private int _settingUiAspectRatioIndex;
 		private TMP_InputField _titleInput;
 		private TMP_InputField _scoreTitleInput;
 		private TMP_InputField _userInput;
@@ -276,8 +278,6 @@ namespace Sekai.CustomMusicScoreManager
 		protected override void OnExited()
 		{
 			CloseSekaiBestDialog();
-			CloseUntitledChartsDialog();
-			CloseNextSekaiDialog();
 			ClearLoadedJacket();
 			base.OnExited();
 		}
@@ -297,7 +297,7 @@ namespace Sekai.CustomMusicScoreManager
 			SetAnchor(title.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(36f, 0f), new Vector2(560f, 0f));
 
 			RectTransform toolbar = CreateRect("Toolbar", topBar);
-			SetAnchor(toolbar, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-36f, 0f), new Vector2(1380f, 0f));
+			SetAnchor(toolbar, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-36f, 0f), new Vector2(1180f, 0f));
 			HorizontalLayoutGroup toolbarLayout = toolbar.gameObject.AddComponent<HorizontalLayoutGroup>();
 			toolbarLayout.childAlignment = TextAnchor.MiddleRight;
 			toolbarLayout.childControlWidth = false;
@@ -308,8 +308,6 @@ namespace Sekai.CustomMusicScoreManager
 			CreateLocalizedButton("NewButton", toolbar, "WORD_CMS_NEW", CreateEntry, 132f, 56f);
 			CreateLocalizedButton("ImportButton", toolbar, "WORD_CMS_IMPORT", ImportEntry, 150f, 56f);
 			CreateButton("SekaiBestButton", toolbar, "sekai.best", OpenSekaiBestDialog, 170f, 56f);
-			CreateButton("UntitledChartsButton", toolbar, "UntitledCharts", OpenUntitledChartsDialog, 220f, 56f);
-			CreateButton("NextSekaiButton", toolbar, "Next SEKAI", OpenNextSekaiDialog, 190f, 56f);
 
 			RectTransform body = CreateRect("Body", root);
 			SetStretchOffsets(body, 28f, 28f, 28f, 136f);
@@ -515,6 +513,7 @@ namespace Sekai.CustomMusicScoreManager
 			CreateSettingSectionHeader(generalPage, "WORD_CMS_SETTINGS_SECTION_INTERFACE");
 			CreateSettingLanguageSelector(generalPage);
 			CreateSettingFullscreenSelector(generalPage);
+			CreateSettingUiAspectRatioSelector(generalPage);
 			CreateSettingSectionHeader(generalPage, "WORD_CMS_SETTINGS_SECTION_AUDIO");
 			_settingLiveBgmInput = CreateSettingInputRow(generalPage, "WORD_CMS_SETTING_MUSIC_VOLUME", "0.0 - 1.0");
 			_settingLiveSeInput = CreateSettingInputRow(generalPage, "WORD_CMS_SETTING_SE_VOLUME", "0.0 - 1.0");
@@ -770,6 +769,7 @@ namespace Sekai.CustomMusicScoreManager
 			SetSettingLiveBackgroundMode(liveSettingData.CustomMusicScoreLiveBackgroundMode ?? LiveSettingData.CustomMusicScoreBackgroundMode2DMV);
 			SetSettingFastLateFlick(liveSettingData.IsFastLateFlick);
 			SetSettingFullscreen(localSettings.FullscreenEnabled ?? Screen.fullScreen);
+			SetSettingUiAspectRatioIndex(ScreenConfig.GetUiAspectRatioIndex(localSettings.UiAspectRatio));
 			_settingsOverlay.gameObject.SetActive(true);
 			_settingsOverlay.SetAsLastSibling();
 			SetSettingsTab(0);
@@ -834,12 +834,17 @@ namespace Sekai.CustomMusicScoreManager
 				localSettings.FullscreenEnabled = _settingFullscreenEnabled;
 			}
 
+			string uiAspectRatio = ScreenConfig.GetUiAspectRatioId(_settingUiAspectRatioIndex);
+			localSettings.UiAspectRatio = uiAspectRatio;
+
 			ApplicationLocalSettings.SaveToStorage(localSettings);
 			LiveSettingData.SaveToStorage(liveSettingData);
 			if (ShouldShowDesktopFullscreenSetting())
 			{
 				ScreenConfig.SetStandaloneFullscreen(_settingFullscreenEnabled);
 			}
+
+			ScreenConfig.SetUiAspectRatio(uiAspectRatio);
 			SoundManager.Instance.SetupVolume(1f, liveVolume.Bgm, liveVolume.Se, liveVolume.Voice);
 			LiveConfig.LongNoteAlpha = liveSettingData.GetNoteAlpha();
 			LiveConfig.GuideAlpha = liveSettingData.GetGuideAlpha();
@@ -864,6 +869,7 @@ namespace Sekai.CustomMusicScoreManager
 			SetSettingLiveBackgroundMode(liveSettingData.CustomMusicScoreLiveBackgroundMode ?? LiveSettingData.CustomMusicScoreBackgroundMode2DMV);
 			SetSettingFastLateFlick(liveSettingData.IsFastLateFlick);
 			SetSettingFullscreen(localSettings.FullscreenEnabled ?? Screen.fullScreen);
+			SetSettingUiAspectRatioIndex(ScreenConfig.GetUiAspectRatioIndex(uiAspectRatio));
 			CloseSettings();
 			SetStatus(L("WORD_CMS_SETTINGS_SAVED"));
 		}
@@ -1060,6 +1066,27 @@ namespace Sekai.CustomMusicScoreManager
 			}
 		}
 
+		private void CreateSettingUiAspectRatioSelector(Transform parent)
+		{
+			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_UI_ASPECT_RATIO", CycleSettingUiAspectRatio, out _settingUiAspectRatioLabel);
+			SetSettingUiAspectRatioIndex(0);
+		}
+
+		private void CycleSettingUiAspectRatio()
+		{
+			SetSettingUiAspectRatioIndex((_settingUiAspectRatioIndex + 1) % ScreenConfig.UiAspectRatioPresets.Length);
+		}
+
+		private void SetSettingUiAspectRatioIndex(int index)
+		{
+			_settingUiAspectRatioIndex = Mathf.Clamp(index, 0, ScreenConfig.UiAspectRatioPresets.Length - 1);
+			if (_settingUiAspectRatioLabel != null)
+			{
+				string id = ScreenConfig.GetUiAspectRatioId(_settingUiAspectRatioIndex);
+				_settingUiAspectRatioLabel.text = id == ScreenConfig.UiAspectRatioDevice ? L("WORD_CMS_ASPECT_DEVICE") : id;
+			}
+		}
+
 		private void CreateSettingLanguageSelector(Transform parent)
 		{
 			CreateSettingCycleRow(parent, "WORD_CMS_LANGUAGE", CycleSettingLanguage, out _settingLanguageLabel);
@@ -1076,6 +1103,7 @@ namespace Sekai.CustomMusicScoreManager
 			SetSettingSimultaneousLine(_settingSimultaneousLineEnabled);
 			SetSettingFastLateFlick(_settingFastLateFlickEnabled);
 			SetSettingFullscreen(_settingFullscreenEnabled);
+			SetSettingUiAspectRatioIndex(_settingUiAspectRatioIndex);
 			SetSettingMusicInfoDisplayMode(_settingMusicInfoDisplayMode);
 			SetSettingLiveBackgroundMode(_settingLiveBackgroundMode);
 			RefreshList();
@@ -1996,7 +2024,7 @@ namespace Sekai.CustomMusicScoreManager
 			string path = PickStandaloneFile(
 				L("WORD_CMS_DIALOG_IMPORT_SCORE_FILE"),
 				string.Empty,
-				new ExtensionFilter(L("WORD_CMS_FILTER_SCORE_FILE"), "json", "txt", "sus", "gz"));
+				new ExtensionFilter(L("WORD_CMS_FILTER_SCORE_FILE"), "json", "txt", "sus"));
 			if (string.IsNullOrEmpty(path))
 			{
 				SetStatus(L("WORD_CMS_STATUS_SCORE_IMPORT_CANCELLED"));
@@ -2011,8 +2039,7 @@ namespace Sekai.CustomMusicScoreManager
 				path => ReplaceSelectedFile(path, CustomMusicScoreManagerService.ReplaceScoreFile, L("WORD_CMS_STATUS_SCORE_IMPORTED")),
 				"json",
 				"txt",
-				"sus",
-				"gz");
+				"sus");
 #else
 			SetStatus(L("WORD_CMS_STATUS_SCORE_IMPORT_UNSUPPORTED"));
 #endif
