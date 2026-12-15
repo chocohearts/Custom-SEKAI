@@ -24,9 +24,6 @@ namespace Sekai.Live
 
 		private bool isEnablePairNotesLine;
 
-		/// <summary>The note layer root. The stage camera moves it with the lane art.</summary>
-		public Transform NoteRoot => noteRoot;
-
 		public void Setup(Transform liveRoot)
 		{
 			spawnNoteDict = new Dictionary<INote, BaseNoteView>(DefaultNoteDictCapacity);
@@ -49,7 +46,7 @@ namespace Sekai.Live
 			}
 
 			isEnablePairNotesLine = baseController.Settings?.UseSimultaneousPushingLine ?? true;
-			notePoolDict = new Dictionary<NoteCategory, Dictionary<NoteType, NotePool>>(10)
+			notePoolDict = new Dictionary<NoteCategory, Dictionary<NoteType, NotePool>>(7)
 			{
 				[NoteCategory.Normal] = CreateTypedPools(noteCountDictionary, NoteCategory.Normal, "NormalNotePool", "NormalNote", "NormalCriticalNotePool", "NormalCrtNote", noteShowRate),
 				[NoteCategory.Long] = CreateTypedPools(noteCountDictionary, NoteCategory.Long, "LongNotePool", "LongNote", "LongCriticalPool", "LongCrtNote", noteShowRate),
@@ -57,12 +54,7 @@ namespace Sekai.Live
 				[NoteCategory.Flick] = CreateTypedPools(noteCountDictionary, NoteCategory.Flick, "FlickNotePool", "FlickNote", "FlickCriticalPool", "FlickCrtNote", noteShowRate),
 				[NoteCategory.Friction] = CreateTypedPools(noteCountDictionary, NoteCategory.Friction, "FrictionNotePool", "FrictionNote", "FrictionCriticalNotePool", "FrictionCrtNote", noteShowRate),
 				[NoteCategory.FrictionLong] = CreateTypedPools(noteCountDictionary, NoteCategory.FrictionLong, "FrictionLongNotePool", "FrictionLongNote", "FrictionLongCriticalNotePool", "FrictionLongCrtNote", noteShowRate),
-				[NoteCategory.FrictionFlick] = CreateTypedPools(noteCountDictionary, NoteCategory.FrictionFlick, "FrictionFlickNotePool", "FrictionFlickNote", "FrictionFlickCriticalNotePool", "FrictionFlickCrtNote", noteShowRate),
-				// Next SEKAI / NextRUSH+ extended notes. The damage pack uses its own prefab when the note
-				// skin provides one and falls back to the purple friction prefab when it does not.
-				[NoteCategory.Damage] = CreateTypedPools(noteCountDictionary, NoteCategory.Damage, "DamageNotePool", "DamageNote", "DamageCriticalNotePool", "DamageCrtNote", noteShowRate, "FrictionNote", "FrictionCrtNote", LoadDamageNoteSprite()),
-				[NoteCategory.Fake] = CreateTypedPools(noteCountDictionary, NoteCategory.Fake, "FakeNotePool", "NormalNote", "FakeCriticalNotePool", "NormalCrtNote", noteShowRate),
-				[NoteCategory.FakeFlick] = CreateTypedPools(noteCountDictionary, NoteCategory.FakeFlick, "FakeFlickNotePool", "FlickNote", "FakeFlickCriticalNotePool", "FlickCrtNote", noteShowRate)
+				[NoteCategory.FrictionFlick] = CreateTypedPools(noteCountDictionary, NoteCategory.FrictionFlick, "FrictionFlickNotePool", "FrictionFlickNote", "FrictionFlickCriticalNotePool", "FrictionFlickCrtNote", noteShowRate)
 			};
 
 			bool isCustomMusicScore = baseController.BootData?.IsCustomMusicScore ?? false;
@@ -201,26 +193,14 @@ namespace Sekai.Live
 			}
 		}
 
-		private NotePool CreateNotePool(int poolCount, string poolName, string noteResourceName, float noteShowRate, string fallbackResourceName = null, Sprite spriteOverride = null)
+		private NotePool CreateNotePool(int poolCount, string poolName, string noteResourceName, float noteShowRate)
 		{
 			GameObject poolObject = new GameObject(poolName);
 			poolObject.transform.SetParent(noteRoot, false);
 			NotePool pool = poolObject.AddComponent<NotePool>();
 			GameObject notePrefab = AssetBundleUtility.LoadAsset<GameObject>(LiveConfig.NoteBundleName, noteResourceName, false);
-			if (notePrefab == null && !string.IsNullOrEmpty(fallbackResourceName))
-			{
-				notePrefab = AssetBundleUtility.LoadAsset<GameObject>(LiveConfig.NoteBundleName, fallbackResourceName, false);
-			}
-
-			pool.Setup(Mathf.Max(poolCount, 1), notePrefab, noteShowRate, spriteOverride);
+			pool.Setup(Mathf.Max(poolCount, 1), notePrefab, noteShowRate);
 			return pool;
-		}
-
-		private static Sprite LoadDamageNoteSprite()
-		{
-			// The damage texture is also in the note skin bundle, but a Resources copy keeps the
-			// hazard visible when a player uses an older note skin bundle.
-			return Resources.Load<Sprite>("ui/notes_damage_live");
 		}
 
 		public NotesViewManager()
@@ -239,15 +219,12 @@ namespace Sekai.Live
 			string defaultResourceName,
 			string criticalPoolName,
 			string criticalResourceName,
-			float noteShowRate,
-			string fallbackResourceName = null,
-			string fallbackCriticalResourceName = null,
-			Sprite spriteOverride = null)
+			float noteShowRate)
 		{
 			return new Dictionary<NoteType, NotePool>(2)
 			{
-				[NoteType.Default] = CreateNotePool(GetPoolCount(counts, category, NoteType.Default), defaultPoolName, defaultResourceName, noteShowRate, fallbackResourceName, spriteOverride),
-				[NoteType.Critical] = CreateNotePool(GetPoolCount(counts, category, NoteType.Critical), criticalPoolName, criticalResourceName, noteShowRate, fallbackCriticalResourceName ?? fallbackResourceName, spriteOverride)
+				[NoteType.Default] = CreateNotePool(GetPoolCount(counts, category, NoteType.Default), defaultPoolName, defaultResourceName, noteShowRate),
+				[NoteType.Critical] = CreateNotePool(GetPoolCount(counts, category, NoteType.Critical), criticalPoolName, criticalResourceName, noteShowRate)
 			};
 		}
 

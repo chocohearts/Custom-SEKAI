@@ -86,9 +86,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 			case NoteCategory.FrictionHideLong:
 				info.TraceCount++;
 				break;
-			case NoteCategory.Damage:
-				// A damage note adds combo when it is avoided, so count it in the total.
-				break;
 			default:
 				return;
 			}

@@ -32,117 +32,6 @@ namespace Sekai.Live
 			set;
 		}
 
-		private List<LiveStageCameraEvent> stageEventList;
-
-		private List<LiveStageTransformEvent> stageTransformEventList;
-
-		private List<LiveStageStyleEvent> stageStyleEventList;
-
-		private List<LiveStageMaskEvent> stageMaskEventList;
-
-		private List<LiveStagePivotEvent> stagePivotEventList;
-
-		private LiveStageWindow stageWindow;
-
-		/// <summary>
-		/// Next SEKAI camera moves. Setting the list arms the camera timeline for the stage view
-		/// and the input mapping.
-		/// </summary>
-		public List<LiveStageCameraEvent> StageEventList
-		{
-			get
-			{
-				return stageEventList;
-			}
-			set
-			{
-				stageEventList = value;
-				LiveStageCameraTimeline.Set(value);
-			}
-		}
-
-		/// <summary>
-		/// Dynamic stage moves. Setting the list arms the stage track, so the live stage turns,
-		/// moves and rises with the chart.
-		/// </summary>
-		public List<LiveStageTransformEvent> StageTransformEventList
-		{
-			get
-			{
-				return stageTransformEventList;
-			}
-			set
-			{
-				stageTransformEventList = value;
-				LiveStageCameraTimeline.SetStage(value);
-			}
-		}
-
-		/// <summary>
-		/// Dynamic stage styles. Setting the list arms the lane colour and the lane visibility.
-		/// </summary>
-		public List<LiveStageStyleEvent> StageStyleEventList
-		{
-			get
-			{
-				return stageStyleEventList;
-			}
-			set
-			{
-				stageStyleEventList = value;
-				LiveStageStyleTimeline.SetStyles(value);
-			}
-		}
-
-		/// <summary>
-		/// Dynamic stage masks. Setting the list arms the lane band that the stage shows.
-		/// </summary>
-		public List<LiveStageMaskEvent> StageMaskEventList
-		{
-			get
-			{
-				return stageMaskEventList;
-			}
-			set
-			{
-				stageMaskEventList = value;
-				LiveStageStyleTimeline.SetMasks(value);
-			}
-		}
-
-		/// <summary>
-		/// Dynamic stage pivots. Setting the list arms the lane numbering and the judge line
-		/// height of the stage.
-		/// </summary>
-		public List<LiveStagePivotEvent> StagePivotEventList
-		{
-			get
-			{
-				return stagePivotEventList;
-			}
-			set
-			{
-				stagePivotEventList = value;
-				LiveStageStyleTimeline.SetPivots(value);
-			}
-		}
-
-		/// <summary>
-		/// The draw window of the dynamic stage. A null window keeps the stage for the whole chart.
-		/// </summary>
-		public LiveStageWindow StageWindow
-		{
-			get
-			{
-				return stageWindow;
-			}
-			set
-			{
-				stageWindow = value;
-				LiveStageStyleTimeline.SetWindow(value);
-			}
-		}
-
 		public NoteBase[] NoteArray
 		{
 			[CompilerGenerated]
@@ -203,7 +92,6 @@ namespace Sekai.Live
 		public void Update(float time)
 		{
 			GetMusicScoreInfoFromTime(time, out CurrentFrameInfo);
-			LiveStageCameraTimeline.Evaluate(time);
 		}
 
 		public float GetTimeFromBar(int bar, float barProgress)

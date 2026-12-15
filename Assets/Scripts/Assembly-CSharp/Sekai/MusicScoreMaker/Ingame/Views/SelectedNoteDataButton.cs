@@ -39,11 +39,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 		private CustomImage _iconImage;
 
 		[SerializeField]
-		private Sprite _damageIconSprite;
-
-		private static Sprite _damageIconSpriteCache;
-
-		[SerializeField]
 		private CustomButton _button;
 
 		[SerializeField]
@@ -103,20 +98,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 			string spriteName = _isSkip
 				? "notes_icon_long_among" + (_noteTypes == NoteType.Critical ? "_crtc" : string.Empty)
 				: MusicScoreMakerUtility.GetNoteTypeIconSpriteName(_noteCategory, _noteDirection, _noteTypes, _noteLineType, groupType, _buttonType);
-			if (_noteCategory == NoteCategory.Damage)
-			{
-				// Damage has its own note texture, not an atlas icon.
-				Sprite damageSprite = _damageIconSprite != null ? _damageIconSprite : GetDamageIconSprite();
-				if (damageSprite != null)
-				{
-					_iconImage.sprite = damageSprite;
-				}
-				else if (_iconImage.SpriteName != spriteName)
-				{
-					_iconImage.SpriteName = spriteName;
-				}
-			}
-			else if (_iconImage.SpriteName != spriteName)
+			if (_iconImage.SpriteName != spriteName)
 			{
 				_iconImage.SpriteName = spriteName;
 			}
@@ -128,15 +110,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 				scale.x = !_isSkip && _noteCategory == NoteCategory.Flick && _noteDirection == NoteDirection.Right ? -1f : 1f;
 				iconTransform.localScale = scale;
 			}
-		}
-
-		private static Sprite GetDamageIconSprite()
-		{
-			if (_damageIconSpriteCache == null)
-			{
-				_damageIconSpriteCache = Resources.Load<Sprite>("ui/notes_damage");
-			}
-			return _damageIconSpriteCache;
 		}
 
 		private void OnDestroy()

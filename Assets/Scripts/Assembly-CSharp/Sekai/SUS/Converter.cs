@@ -35,154 +35,6 @@ namespace Sekai.SUS
 
 		private Dictionary<float, Dictionary<int, NoteInfo>> noteInfoDict;
 
-		// Raised and styled notes from a Custom SEKAI LevelData import, keyed by bar, bar step and lane.
-		private Dictionary<(int Bar, int Step, int Lane), NoteExtra> noteExtras;
-
-		// Next SEKAI camera moves from a Custom SEKAI LevelData import, still in bar space.
-		private List<StageCameraInfo> stageCameraInfos;
-
-		// Dynamic stage moves from a Custom SEKAI LevelData import, still in bar space.
-		private List<StageTransformInfo> stageTransformInfos;
-
-		// Dynamic stage styles from a Custom SEKAI LevelData import, still in bar space.
-		private List<StageStyleInfo> stageStyleInfos;
-
-		// Dynamic stage masks from a Custom SEKAI LevelData import, still in bar space.
-		private List<StageMaskInfo> stageMaskInfos;
-
-		// Dynamic stage pivots from a Custom SEKAI LevelData import, still in bar space.
-		private List<StagePivotInfo> stagePivotInfos;
-
-		// The draw window of the dynamic stage, when the chart gives one.
-		private StageWindowInfo stageWindowInfo;
-
-		private bool hasStageWindowInfo;
-
-		private struct StageCameraInfo
-		{
-			public int Bar;
-
-			public int Step;
-
-			public float Lane;
-
-			public float Size;
-
-			public float Zoom;
-
-			public float Rotate;
-
-			public float Tilt;
-
-			public int Ease;
-
-			public float ZoomTargetLane;
-
-			public float ZoomTargetY;
-
-			public int ZoomVerticalAlign;
-		}
-
-		private struct StageWindowInfo
-		{
-			public int FromStart;
-
-			public int UntilEnd;
-		}
-
-		private struct StagePivotInfo
-		{
-			public int Bar;
-
-			public int Step;
-
-			public float Lane;
-
-			public float DivisionSize;
-
-			public int DivisionParity;
-
-			public float YOffset;
-
-			public int Ease;
-		}
-
-		private struct StageTransformInfo
-		{
-			public int Bar;
-
-			public int Step;
-
-			public float Rotate;
-
-			public float XLaneTranslate;
-
-			public float YLaneTranslate;
-
-			public float Elevation;
-
-			public int Anchor;
-
-			public int RotationCenter;
-
-			public float RotationCenterXOffset;
-
-			public float RotationCenterYOffset;
-
-			public int Ease;
-		}
-
-		private struct StageStyleInfo
-		{
-			public int Bar;
-
-			public int Step;
-
-			public int LaneColor;
-
-			public float LaneAlpha;
-
-			public float JudgeLineAlpha;
-
-			public float DivisionLineAlpha;
-
-			public float NoteAlpha;
-
-			public int Ease;
-
-			public int JudgeLineColor;
-
-			public int JudgeLineStyle;
-
-			public int LeftBorderStyle;
-
-			public int RightBorderStyle;
-
-			public int FullWidth;
-		}
-
-		private struct StageMaskInfo
-		{
-			public int Bar;
-
-			public int Step;
-
-			public float Lane;
-
-			public float Size;
-
-			public int MaskNotes;
-
-			public int Ease;
-		}
-
-		private struct NoteExtra
-		{
-			public float Elevation;
-
-			public int Style;
-		}
-
 		private Dictionary<float, Dictionary<int, NoteInfo>> guideInfoDict;
 
 		private Dictionary<float, List<EventInfo>> eventInfoDict;
@@ -236,17 +88,10 @@ namespace Sekai.SUS
 			Load(musicScoreData ?? string.Empty);
 			ConvertMusicEventList();
 			ConvertMusicScoreNoteList(isNeedCombo);
-			ApplyNoteElevations();
 			ResettingNote();
 			musicScore.AddNoteArray(musicScoreNoteList.ToArray());
 			ConvertEventList();
 			musicScore.AddEventArray(musicScoreEventList.ToArray());
-			BuildStageCameraList();
-			BuildStageTransformList();
-			BuildStageStyleList();
-			BuildStageMaskList();
-			BuildStagePivotList();
-			BuildStageWindow();
 			return musicScore;
 		}
 
@@ -488,14 +333,7 @@ namespace Sekai.SUS
 					case NoteCategory.GuideHidden:
 						ConvertGuideHiddenNote(ref id, ref noteInfo, ref info, ref laneStart, ref laneEnd, ref category);
 						break;
-					case NoteCategory.Damage:
-						ConvertDamageNote(ref id, ref noteInfo, ref info, ref laneStart, ref laneEnd, ref category);
-						break;
-					case NoteCategory.Fake:
-					case NoteCategory.FakeFlick:
-						ConvertFakeNote(ref id, ref noteInfo, ref info, ref laneStart, ref laneEnd, ref category);
-						break;
-				}
+					}
 				}
 			}
 		}
@@ -554,20 +392,6 @@ namespace Sekai.SUS
 		{
 			NoteBase note = new HiddenConnectionNote(info, id++, laneStart, laneEnd, category, noteInfo.Type, noteInfo.SpeedRatio, global::Sekai.LiveUtility.GetLaneOffset(category, liveBundleBuildData), noteInfo.LineType);
 			LongConnectionCheck(noteInfo, note);
-		}
-
-		private void ConvertDamageNote(ref int id, ref NoteInfo noteInfo, ref MusicScoreInfo info, ref int laneStart, ref int laneEnd, ref NoteCategory category)
-		{
-			// A Next SEKAI / NextRUSH+ hazard: avoided notes give score and combo, contact is a Miss with life loss.
-			NoteBase note = new DamageNote(info, id++, laneStart, laneEnd, noteInfo.IsHidden);
-			musicScoreNoteList.Add(note);
-		}
-
-		private void ConvertFakeNote(ref int id, ref NoteInfo noteInfo, ref MusicScoreInfo info, ref int laneStart, ref int laneEnd, ref NoteCategory category)
-		{
-			// A NextRUSH+ decoration: drawn faintly, never judged.
-			NoteBase note = new FakeNote(info, id++, laneStart, laneEnd, category, noteInfo.Type, noteInfo.SpeedRatio, noteInfo.Direction);
-			musicScoreNoteList.Add(note);
 		}
 
 		private void ConvertFrictionNote(ref int id, ref NoteInfo noteInfo, ref MusicScoreInfo info, ref int laneStart, ref int laneEnd, ref NoteCategory category, bool isNeedCombo)
@@ -788,580 +612,7 @@ namespace Sekai.SUS
 				LoadBpmInfo(line);
 				return false;
 			}
-			if (line.StartsWith("#NSEKAI_NOTE", StringComparison.Ordinal))
-			{
-				LoadNoteExtras(line);
-				return true;
-			}
-			if (line.StartsWith("#NSEKAI_CAMERA", StringComparison.Ordinal))
-			{
-				LoadStageCamera(line);
-				return true;
-			}
-			if (line.StartsWith("#NSEKAI_STAGE_STYLE", StringComparison.Ordinal))
-			{
-				LoadStageStyle(line);
-				return true;
-			}
-			if (line.StartsWith("#NSEKAI_STAGE_MASK", StringComparison.Ordinal))
-			{
-				LoadStageMask(line);
-				return true;
-			}
-			if (line.StartsWith("#NSEKAI_STAGE_PIVOT", StringComparison.Ordinal))
-			{
-				LoadStagePivot(line);
-				return true;
-			}
-			if (line.StartsWith("#NSEKAI_STAGE_WINDOW", StringComparison.Ordinal))
-			{
-				LoadStageWindow(line);
-				return true;
-			}
-			if (line.StartsWith("#NSEKAI_STAGE", StringComparison.Ordinal))
-			{
-				LoadStageTransform(line);
-				return true;
-			}
 			return false;
-		}
-
-		/// <summary>
-		/// Reads the camera header the Sonolus LevelData converter writes:
-		/// <c>#NSEKAI_CAMERA "bar'step:lane:size:zoom:rotate:tilt:ease,..."</c>.
-		/// </summary>
-		private void LoadStageCamera(string lineStr)
-		{
-			int headerIndex = lineStr.IndexOf("#NSEKAI_CAMERA", StringComparison.Ordinal);
-			if (headerIndex < 0)
-			{
-				return;
-			}
-
-			string normalized = lineStr.Substring(headerIndex + "#NSEKAI_CAMERA".Length).Replace("\"", string.Empty).Trim();
-			foreach (string entry in normalized.Split(','))
-			{
-				string[] parts = entry.Trim().Split(':');
-				if (parts.Length < 6)
-				{
-					continue;
-				}
-				string[] position = parts[0].Split('\'');
-				if (position.Length != 2)
-				{
-					continue;
-				}
-				int bar = ParseInt(position[0], 0);
-				int step = ParseInt(position[1], 0);
-				if (bar < 0 || step < 0)
-				{
-					continue;
-				}
-				stageCameraInfos.Add(new StageCameraInfo
-				{
-					Bar = bar,
-					Step = step,
-					Lane = ParseFloat(parts[1], 0f),
-					Size = ParseFloat(parts[2], LiveStageCameraTimeline.StageHalfWidth),
-					Zoom = ParseFloat(parts[3], 1f),
-					Rotate = ParseFloat(parts[4], 0f),
-					Tilt = ParseFloat(parts[5], LiveStageCameraTimeline.DefaultTilt),
-					Ease = parts.Length > 6 ? ParseInt(parts[6], 1) : 1,
-					ZoomTargetLane = parts.Length > 7 ? ParseFloat(parts[7], 0f) : 0f,
-					ZoomTargetY = parts.Length > 8 ? ParseFloat(parts[8], 0f) : 0f,
-					ZoomVerticalAlign = parts.Length > 9 ? ParseInt(parts[9], 0) : 0
-				});
-			}
-		}
-
-		/// <summary>
-		/// Reads the stage transform header the Sonolus LevelData converter writes:
-		/// <c>#NSEKAI_STAGE "bar'step:rotate:xLaneTranslate:yLaneTranslate:elevation:anchor:rotationCenter:xOffset:yOffset:ease,..."</c>.
-		/// A chart from another tool has no dynamic stage, so the header stays absent.
-		/// </summary>
-		private void LoadStageTransform(string lineStr)
-		{
-			int headerIndex = lineStr.IndexOf("#NSEKAI_STAGE", StringComparison.Ordinal);
-			if (headerIndex < 0)
-			{
-				return;
-			}
-
-			string normalized = lineStr.Substring(headerIndex + "#NSEKAI_STAGE".Length).Replace("\"", string.Empty).Trim();
-			foreach (string entry in normalized.Split(','))
-			{
-				string[] parts = entry.Trim().Split(':');
-				if (parts.Length < 10)
-				{
-					continue;
-				}
-				string[] position = parts[0].Split('\'');
-				if (position.Length != 2)
-				{
-					continue;
-				}
-				int bar = ParseInt(position[0], 0);
-				int step = ParseInt(position[1], 0);
-				if (bar < 0 || step < 0)
-				{
-					continue;
-				}
-				stageTransformInfos.Add(new StageTransformInfo
-				{
-					Bar = bar,
-					Step = step,
-					Rotate = ParseFloat(parts[1], 0f),
-					XLaneTranslate = ParseFloat(parts[2], 0f),
-					YLaneTranslate = ParseFloat(parts[3], 0f),
-					Elevation = ParseFloat(parts[4], 0f),
-					Anchor = ParseInt(parts[5], 0),
-					RotationCenter = ParseInt(parts[6], 0),
-					RotationCenterXOffset = ParseFloat(parts[7], 0f),
-					RotationCenterYOffset = ParseFloat(parts[8], 0f),
-					Ease = ParseInt(parts[9], 1)
-				});
-			}
-		}
-
-		private void BuildStageCameraList()
-		{
-			if (stageCameraInfos == null || stageCameraInfos.Count == 0)
-			{
-				return;
-			}
-
-			List<LiveStageCameraEvent> cameraEvents = new List<LiveStageCameraEvent>(stageCameraInfos.Count);
-			foreach (StageCameraInfo info in stageCameraInfos.OrderBy(value => value.Bar).ThenBy(value => value.Step))
-			{
-				float meter = Mathf.Max(1f, musicScore.GetTimeSignature(info.Bar));
-				float progress = info.Step / (meter * ticksPerBeat);
-				MusicScoreInfo scoreInfo = MusicScore.GenerateNoteMusicScoreInfo(info.Bar, progress, musicScore.musicScoreInfoArray);
-				cameraEvents.Add(new LiveStageCameraEvent
-				{
-					time = scoreInfo.time,
-					lane = info.Lane,
-					size = info.Size > 0f ? info.Size : LiveStageCameraTimeline.StageHalfWidth,
-					zoom = info.Zoom > 0f ? info.Zoom : 1f,
-					rotate = info.Rotate,
-					tilt = info.Tilt > 0f ? info.Tilt : LiveStageCameraTimeline.DefaultTilt,
-					zoomTargetLane = info.ZoomTargetLane,
-					zoomTargetY = info.ZoomTargetY,
-					zoomVerticalAlign = info.ZoomVerticalAlign == 1 ? 1 : 0,
-					ease = info.Ease < 0 || info.Ease > 41 ? 0 : info.Ease
-				});
-			}
-
-			musicScore.StageEventList = cameraEvents;
-		}
-
-		/// <summary>
-		/// Turns the dynamic stage moves from bar space into chart time and arms the stage track.
-		/// </summary>
-		private void BuildStageTransformList()
-		{
-			if (stageTransformInfos == null || stageTransformInfos.Count == 0)
-			{
-				return;
-			}
-
-			List<LiveStageTransformEvent> stageEvents = new List<LiveStageTransformEvent>(stageTransformInfos.Count);
-			foreach (StageTransformInfo info in stageTransformInfos.OrderBy(value => value.Bar).ThenBy(value => value.Step))
-			{
-				float meter = Mathf.Max(1f, musicScore.GetTimeSignature(info.Bar));
-				float progress = info.Step / (meter * ticksPerBeat);
-				MusicScoreInfo scoreInfo = MusicScore.GenerateNoteMusicScoreInfo(info.Bar, progress, musicScore.musicScoreInfoArray);
-				stageEvents.Add(new LiveStageTransformEvent
-				{
-					time = scoreInfo.time,
-					rotate = info.Rotate,
-					xLaneTranslate = info.XLaneTranslate,
-					yLaneTranslate = info.YLaneTranslate,
-					elevation = info.Elevation,
-					anchor = info.Anchor == 1 ? 1 : 0,
-					rotationCenter = info.RotationCenter < 0 || info.RotationCenter > 3 ? 0 : info.RotationCenter,
-					rotationCenterXOffset = info.RotationCenterXOffset,
-					rotationCenterYOffset = info.RotationCenterYOffset,
-					ease = info.Ease < 0 || info.Ease > 41 ? 0 : info.Ease
-				});
-			}
-
-			musicScore.StageTransformEventList = stageEvents;
-		}
-
-		/// <summary>
-		/// Reads the stage style header the Sonolus LevelData converter writes:
-		/// <c>#NSEKAI_STAGE_STYLE "bar'step:laneColor:laneAlpha:judgeLineAlpha:divisionLineAlpha:noteAlpha:ease,..."</c>.
-		/// </summary>
-		private void LoadStageStyle(string lineStr)
-		{
-			int headerIndex = lineStr.IndexOf("#NSEKAI_STAGE_STYLE", StringComparison.Ordinal);
-			if (headerIndex < 0)
-			{
-				return;
-			}
-
-			string normalized = lineStr.Substring(headerIndex + "#NSEKAI_STAGE_STYLE".Length).Replace("\"", string.Empty).Trim();
-			foreach (string entry in normalized.Split(','))
-			{
-				string[] parts = entry.Trim().Split(':');
-				if (parts.Length < 7)
-				{
-					continue;
-				}
-				string[] position = parts[0].Split('\'');
-				if (position.Length != 2)
-				{
-					continue;
-				}
-				int bar = ParseInt(position[0], 0);
-				int step = ParseInt(position[1], 0);
-				if (bar < 0 || step < 0)
-				{
-					continue;
-				}
-				stageStyleInfos.Add(new StageStyleInfo
-				{
-					Bar = bar,
-					Step = step,
-					LaneColor = ParseInt(parts[1], 0),
-					LaneAlpha = ParseFloat(parts[2], 1f),
-					JudgeLineAlpha = ParseFloat(parts[3], 1f),
-					DivisionLineAlpha = ParseFloat(parts[4], 1f),
-					NoteAlpha = ParseFloat(parts[5], 1f),
-					Ease = ParseInt(parts[6], 1),
-					JudgeLineColor = parts.Length > 7 ? ParseInt(parts[7], 0) : 0,
-					JudgeLineStyle = parts.Length > 8 ? ParseInt(parts[8], 0) : 0,
-					LeftBorderStyle = parts.Length > 9 ? ParseInt(parts[9], 0) : 0,
-					RightBorderStyle = parts.Length > 10 ? ParseInt(parts[10], 0) : 0,
-					FullWidth = parts.Length > 11 ? ParseInt(parts[11], 0) : 0
-				});
-			}
-		}
-
-		/// <summary>
-		/// Reads the stage mask header the Sonolus LevelData converter writes:
-		/// <c>#NSEKAI_STAGE_MASK "bar'step:lane:size:maskNotes:ease,..."</c>.
-		/// </summary>
-		private void LoadStageMask(string lineStr)
-		{
-			int headerIndex = lineStr.IndexOf("#NSEKAI_STAGE_MASK", StringComparison.Ordinal);
-			if (headerIndex < 0)
-			{
-				return;
-			}
-
-			string normalized = lineStr.Substring(headerIndex + "#NSEKAI_STAGE_MASK".Length).Replace("\"", string.Empty).Trim();
-			foreach (string entry in normalized.Split(','))
-			{
-				string[] parts = entry.Trim().Split(':');
-				if (parts.Length < 5)
-				{
-					continue;
-				}
-				string[] position = parts[0].Split('\'');
-				if (position.Length != 2)
-				{
-					continue;
-				}
-				int bar = ParseInt(position[0], 0);
-				int step = ParseInt(position[1], 0);
-				if (bar < 0 || step < 0)
-				{
-					continue;
-				}
-				stageMaskInfos.Add(new StageMaskInfo
-				{
-					Bar = bar,
-					Step = step,
-					Lane = ParseFloat(parts[1], 0f),
-					Size = ParseFloat(parts[2], 6f),
-					MaskNotes = ParseInt(parts[3], 0),
-					Ease = ParseInt(parts[4], 1)
-				});
-			}
-		}
-
-		/// <summary>Turns the stage style moves from bar space into chart time.</summary>
-		private void BuildStageStyleList()
-		{
-			if (stageStyleInfos == null || stageStyleInfos.Count == 0)
-			{
-				return;
-			}
-
-			List<LiveStageStyleEvent> styleEvents = new List<LiveStageStyleEvent>(stageStyleInfos.Count);
-			foreach (StageStyleInfo info in stageStyleInfos.OrderBy(value => value.Bar).ThenBy(value => value.Step))
-			{
-				MusicScoreInfo scoreInfo = GenerateStageScoreInfo(info.Bar, info.Step);
-				styleEvents.Add(new LiveStageStyleEvent
-				{
-					time = scoreInfo.time,
-					laneColor = info.LaneColor < LiveNoteStyle.Default || info.LaneColor > LiveNoteStyle.Black ? LiveNoteStyle.Default : info.LaneColor,
-					laneAlpha = Mathf.Clamp01(info.LaneAlpha),
-					judgeLineAlpha = Mathf.Clamp01(info.JudgeLineAlpha),
-					divisionLineAlpha = Mathf.Clamp01(info.DivisionLineAlpha),
-					noteAlpha = Mathf.Clamp01(info.NoteAlpha),
-					judgeLineColor = info.JudgeLineColor < 0 || info.JudgeLineColor > 7 ? 0 : info.JudgeLineColor,
-					judgeLineStyle = info.JudgeLineStyle == 1 ? 1 : 0,
-					leftBorderStyle = info.LeftBorderStyle < 0 || info.LeftBorderStyle > 3 ? 0 : info.LeftBorderStyle,
-					rightBorderStyle = info.RightBorderStyle < 0 || info.RightBorderStyle > 3 ? 0 : info.RightBorderStyle,
-					fullWidth = info.FullWidth != 0 ? 1 : 0,
-					ease = info.Ease < 0 || info.Ease > 41 ? 0 : info.Ease
-				});
-			}
-
-			musicScore.StageStyleEventList = styleEvents;
-		}
-
-		/// <summary>Turns the stage mask moves from bar space into chart time.</summary>
-		private void BuildStageMaskList()
-		{
-			if (stageMaskInfos == null || stageMaskInfos.Count == 0)
-			{
-				return;
-			}
-
-			List<LiveStageMaskEvent> maskEvents = new List<LiveStageMaskEvent>(stageMaskInfos.Count);
-			foreach (StageMaskInfo info in stageMaskInfos.OrderBy(value => value.Bar).ThenBy(value => value.Step))
-			{
-				MusicScoreInfo scoreInfo = GenerateStageScoreInfo(info.Bar, info.Step);
-				maskEvents.Add(new LiveStageMaskEvent
-				{
-					time = scoreInfo.time,
-					lane = info.Lane,
-					size = Mathf.Max(0f, info.Size),
-					maskNotes = info.MaskNotes != 0 ? 1 : 0,
-					ease = info.Ease < 0 || info.Ease > 41 ? 0 : info.Ease
-				});
-			}
-
-			musicScore.StageMaskEventList = maskEvents;
-		}
-
-		/// <summary>
-		/// Reads the stage pivot header the Sonolus LevelData converter writes:
-		/// <c>#NSEKAI_STAGE_PIVOT "bar'step:lane:divisionSize:divisionParity:yOffset:ease,..."</c>.
-		/// </summary>
-		private void LoadStagePivot(string lineStr)
-		{
-			int headerIndex = lineStr.IndexOf("#NSEKAI_STAGE_PIVOT", StringComparison.Ordinal);
-			if (headerIndex < 0)
-			{
-				return;
-			}
-
-			string normalized = lineStr.Substring(headerIndex + "#NSEKAI_STAGE_PIVOT".Length).Replace("\"", string.Empty).Trim();
-			foreach (string entry in normalized.Split(','))
-			{
-				string[] parts = entry.Trim().Split(':');
-				if (parts.Length < 6)
-				{
-					continue;
-				}
-				string[] position = parts[0].Split('\'');
-				if (position.Length != 2)
-				{
-					continue;
-				}
-				int bar = ParseInt(position[0], 0);
-				int step = ParseInt(position[1], 0);
-				if (bar < 0 || step < 0)
-				{
-					continue;
-				}
-				stagePivotInfos.Add(new StagePivotInfo
-				{
-					Bar = bar,
-					Step = step,
-					Lane = ParseFloat(parts[1], 0f),
-					DivisionSize = ParseFloat(parts[2], 1f),
-					DivisionParity = ParseInt(parts[3], 0),
-					YOffset = ParseFloat(parts[4], 0f),
-					Ease = ParseInt(parts[5], 1)
-				});
-			}
-		}
-
-		/// <summary>Reads the <c>#NSEKAI_STAGE_WINDOW "fromStart:untilEnd"</c> header.</summary>
-		private void LoadStageWindow(string lineStr)
-		{
-			int headerIndex = lineStr.IndexOf("#NSEKAI_STAGE_WINDOW", StringComparison.Ordinal);
-			if (headerIndex < 0)
-			{
-				return;
-			}
-
-			string normalized = lineStr.Substring(headerIndex + "#NSEKAI_STAGE_WINDOW".Length).Replace("\"", string.Empty).Trim();
-			string[] parts = normalized.Split(':');
-			if (parts.Length < 2)
-			{
-				return;
-			}
-
-			hasStageWindowInfo = true;
-			stageWindowInfo.FromStart = ParseInt(parts[0], 0) != 0 ? 1 : 0;
-			stageWindowInfo.UntilEnd = ParseInt(parts[1], 0) != 0 ? 1 : 0;
-		}
-
-		/// <summary>Turns the stage pivots from bar space into chart time.</summary>
-		private void BuildStagePivotList()
-		{
-			if (stagePivotInfos == null || stagePivotInfos.Count == 0)
-			{
-				return;
-			}
-
-			List<LiveStagePivotEvent> pivotEvents = new List<LiveStagePivotEvent>(stagePivotInfos.Count);
-			foreach (StagePivotInfo info in stagePivotInfos.OrderBy(value => value.Bar).ThenBy(value => value.Step))
-			{
-				MusicScoreInfo scoreInfo = GenerateStageScoreInfo(info.Bar, info.Step);
-				pivotEvents.Add(new LiveStagePivotEvent
-				{
-					time = scoreInfo.time,
-					lane = info.Lane,
-					divisionSize = Mathf.Max(0.01f, info.DivisionSize),
-					divisionParity = info.DivisionParity == 1 ? 1 : 0,
-					yOffset = info.YOffset,
-					ease = info.Ease < 0 || info.Ease > 41 ? 0 : info.Ease
-				});
-			}
-
-			musicScore.StagePivotEventList = pivotEvents;
-		}
-
-		/// <summary>
-		/// Arms the stage draw window when the chart has one. The first and last mask times
-		/// give the stage its default window, the way the engine reads them.
-		/// </summary>
-		private void BuildStageWindow()
-		{
-			if (!hasStageWindowInfo)
-			{
-				return;
-			}
-
-			bool hasMask = stageMaskInfos != null && stageMaskInfos.Count > 0;
-			float firstMaskTime = 0f;
-			float lastMaskTime = 0f;
-			if (hasMask)
-			{
-				firstMaskTime = float.PositiveInfinity;
-				lastMaskTime = float.NegativeInfinity;
-				foreach (StageMaskInfo info in stageMaskInfos)
-				{
-					float time = GenerateStageScoreInfo(info.Bar, info.Step).time;
-					if (time < firstMaskTime)
-					{
-						firstMaskTime = time;
-					}
-					if (time > lastMaskTime)
-					{
-						lastMaskTime = time;
-					}
-				}
-			}
-
-			musicScore.StageWindow = new LiveStageWindow
-			{
-				fromStart = stageWindowInfo.FromStart,
-				untilEnd = stageWindowInfo.UntilEnd,
-				hasMask = hasMask ? 1 : 0,
-				firstMaskTime = firstMaskTime,
-				lastMaskTime = lastMaskTime
-			};
-		}
-
-		private MusicScoreInfo GenerateStageScoreInfo(int bar, int step)
-		{
-			float meter = Mathf.Max(1f, musicScore.GetTimeSignature(bar));
-			float progress = step / (meter * ticksPerBeat);
-			return MusicScore.GenerateNoteMusicScoreInfo(bar, progress, musicScore.musicScoreInfoArray);
-		}
-
-		/// <summary>
-		/// Reads the raised-note header the Sonolus LevelData converter writes:
-		/// <c>#NSEKAI_NOTE "bar'meterStep:lane:elevation,..."</c>. The header is a Custom SEKAI
-		/// extension, so a chart from any other tool simply has no raised notes.
-		/// </summary>
-		private void LoadNoteExtras(string lineStr)
-		{
-			int headerIndex = lineStr.IndexOf("#NSEKAI_NOTE", StringComparison.Ordinal);
-			if (headerIndex < 0)
-			{
-				return;
-			}
-
-			string normalized = lineStr.Substring(headerIndex + "#NSEKAI_NOTE".Length).Replace("\"", string.Empty).Trim();
-			foreach (string entry in normalized.Split(','))
-			{
-				string[] parts = entry.Trim().Split(':');
-				if (parts.Length < 3)
-				{
-					continue;
-				}
-				string[] position = parts[0].Split('\'');
-				if (position.Length != 2)
-				{
-					continue;
-				}
-				int bar = ParseInt(position[0], 0);
-				int step = ParseInt(position[1], 0);
-				int lane = ParseInt(parts[1], 0);
-				float elevation = ParseFloat(parts[2], 0f);
-				int style = parts.Length > 3 ? ParseInt(parts[3], 0) : 0;
-				if (style < LiveNoteStyle.Default || style > LiveNoteStyle.Black)
-				{
-					style = LiveNoteStyle.Default;
-				}
-				if (bar < 0 || step < 0 || lane < 0 || lane > LaneMaxIndex)
-				{
-					continue;
-				}
-				if (Mathf.Approximately(elevation, 0f) && style == LiveNoteStyle.Default)
-				{
-					continue;
-				}
-				noteExtras[(bar, step, lane)] = new NoteExtra { Elevation = elevation, Style = style };
-			}
-		}
-
-		private void ApplyNoteElevations()
-		{
-			if (noteExtras == null || noteExtras.Count == 0)
-			{
-				return;
-			}
-
-			foreach (NoteBase note in musicScoreNoteList)
-			{
-				ApplyNoteElevation(note);
-				if (note?.NoteList == null)
-				{
-					continue;
-				}
-
-				foreach (NoteBase child in note.NoteList)
-				{
-					ApplyNoteElevation(child);
-				}
-			}
-		}
-
-		private void ApplyNoteElevation(NoteBase note)
-		{
-			if (note == null)
-			{
-				return;
-			}
-
-			MusicScoreInfo info = note.MusicScoreInfo;
-			int meter = Mathf.Max(1, Mathf.RoundToInt(info.timeSignature));
-			int step = Mathf.RoundToInt(info.barProgress * meter * ticksPerBeat);
-			if (noteExtras.TryGetValue((info.bar, step, note.DefaultLeftLane), out NoteExtra extra))
-			{
-				note.Elevation = extra.Elevation;
-				note.Style = extra.Style;
-			}
 		}
 
 		private void LoadBpmInfo(string lineStr)
@@ -1559,29 +810,6 @@ namespace Sekai.SUS
 						break;
 					}
 				}
-				else if (longNo == -1 && laneType == 6)
-				{
-					// Extended Next SEKAI / NextRUSH+ notes. 1 damage, 2 hidden damage tick,
-					// 3 fake tap, 4 fake flick left, 5 fake flick right.
-					switch (noteCode)
-					{
-					case 1:
-						AddNoteInfo(bar, barProgress, lane, width, NoteCategory.Damage, speedRatio);
-						break;
-					case 2:
-						AddNoteInfo(bar, barProgress, lane, width, NoteCategory.Damage, speedRatio, isHidden: true);
-						break;
-					case 3:
-						AddNoteInfo(bar, barProgress, lane, width, NoteCategory.Fake, speedRatio);
-						break;
-					case 4:
-						AddNoteInfo(bar, barProgress, lane, width, NoteCategory.FakeFlick, speedRatio, direction: NoteDirection.Left);
-						break;
-					case 5:
-						AddNoteInfo(bar, barProgress, lane, width, NoteCategory.FakeFlick, speedRatio, direction: NoteDirection.Right);
-						break;
-					}
-				}
 				else if (longNo != -1 && laneType == 3)
 				{
 					switch (noteCode)
@@ -1630,7 +858,7 @@ namespace Sekai.SUS
 			infos.Add(new EventInfo(bar, barProgress, eventType));
 		}
 
-		private void AddNoteInfo(int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type = NoteType.Default, NoteDirection direction = NoteDirection.Default, NoteLineType lineType = NoteLineType.Linear, int longNo = -1, bool isHidden = false)
+		private void AddNoteInfo(int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type = NoteType.Default, NoteDirection direction = NoteDirection.Default, NoteLineType lineType = NoteLineType.Linear, int longNo = -1)
 		{
 			if (width == -1 || lane < 0 || width + lane >= 13)
 			{
@@ -1642,14 +870,14 @@ namespace Sekai.SUS
 			}
 			else
 			{
-				AddNormalNoteInfo(bar, barProgress, lane, width, category, speedRatio, type, direction, lineType, longNo, isHidden);
+				AddNormalNoteInfo(bar, barProgress, lane, width, category, speedRatio, type, direction, lineType, longNo);
 				UpdateGuideFromNormalNote(bar, barProgress, lane, category, type, direction, lineType, speedRatio, longNo);
 			}
 		}
 
-		private void AddNormalNoteInfo(int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type = NoteType.Default, NoteDirection direction = NoteDirection.Default, NoteLineType lineType = NoteLineType.Linear, int longNo = -1, bool isHidden = false)
+		private void AddNormalNoteInfo(int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type = NoteType.Default, NoteDirection direction = NoteDirection.Default, NoteLineType lineType = NoteLineType.Linear, int longNo = -1)
 		{
-			AddNoteInfoToDictionary(noteInfoDict, bar, barProgress, lane, width, category, speedRatio, type, direction, lineType, longNo, isHidden);
+			AddNoteInfoToDictionary(noteInfoDict, bar, barProgress, lane, width, category, speedRatio, type, direction, lineType, longNo);
 		}
 
 		private void AddGuideInfo(int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type = NoteType.Default, NoteDirection direction = NoteDirection.Default, NoteLineType lineType = NoteLineType.Linear, int longNo = -1)
@@ -1825,14 +1053,6 @@ namespace Sekai.SUS
 			timeSignaturesInfos = new List<TimeSignatureInfo>();
 			bpmMap = new Dictionary<string, float>();
 			bpmInfos = new List<BpmInfo>();
-			noteExtras = new Dictionary<(int Bar, int Step, int Lane), NoteExtra>();
-			stageCameraInfos = new List<StageCameraInfo>();
-			stageTransformInfos = new List<StageTransformInfo>();
-			stageStyleInfos = new List<StageStyleInfo>();
-			stageMaskInfos = new List<StageMaskInfo>();
-			stagePivotInfos = new List<StagePivotInfo>();
-			stageWindowInfo = default;
-			hasStageWindowInfo = false;
 			highSpeedInfos = new List<HighSpeedInfo>();
 			volumeInfos = new List<VolumeInfo>();
 			tmpPair = null;
@@ -1884,7 +1104,7 @@ namespace Sekai.SUS
 			return barTicks <= 0f ? 0f : tickOffset / barTicks;
 		}
 
-		private void AddNoteInfoToDictionary(Dictionary<float, Dictionary<int, NoteInfo>> target, int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type, NoteDirection direction, NoteLineType lineType, int longNoValue, bool isHidden = false)
+		private void AddNoteInfoToDictionary(Dictionary<float, Dictionary<int, NoteInfo>> target, int bar, float barProgress, int lane, int width, NoteCategory category, float speedRatio, NoteType type, NoteDirection direction, NoteLineType lineType, int longNoValue)
 		{
 			float key = bar + barProgress;
 			if (!target.TryGetValue(key, out Dictionary<int, NoteInfo> laneDict))
@@ -1898,7 +1118,7 @@ namespace Sekai.SUS
 			}
 			else
 			{
-				laneDict[lane] = new NoteInfo(bar, barProgress, lane, width, category, type, direction, lineType, speedRatio, longNoValue, isHidden);
+				laneDict[lane] = new NoteInfo(bar, barProgress, lane, width, category, type, direction, lineType, speedRatio, longNoValue);
 			}
 		}
 

@@ -191,38 +191,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 
 		public List<MusicScoreEventData> MusicScoreEventDataList { get; set; }
 
-		/// <summary>
-		/// Next SEKAI camera moves. They are kept with the chart, so a reopened chart still shows
-		/// its camera. An empty list leaves the stage static.
-		/// </summary>
-		public List<LiveStageCameraEvent> StageEventList { get; set; }
-
-		/// <summary>
-		/// Dynamic stage moves. They are kept with the chart, so a reopened chart still turns and
-		/// lifts its stage. An empty list leaves the stage still.
-		/// </summary>
-		public List<LiveStageTransformEvent> StageTransformEventList { get; set; }
-
-		/// <summary>
-		/// Dynamic stage styles. They carry the lane colour and the lane visibility of the chart.
-		/// </summary>
-		public List<LiveStageStyleEvent> StageStyleEventList { get; set; }
-
-		/// <summary>
-		/// Dynamic stage masks. They carry the lane band that the stage shows.
-		/// </summary>
-		public List<LiveStageMaskEvent> StageMaskEventList { get; set; }
-
-		/// <summary>
-		/// Dynamic stage pivots. They carry the lane numbering and the judge line height.
-		/// </summary>
-		public List<LiveStagePivotEvent> StagePivotEventList { get; set; }
-
-		/// <summary>
-		/// The draw window of the dynamic stage. A null window keeps the stage for the whole chart.
-		/// </summary>
-		public LiveStageWindow StageWindow { get; set; }
-
 		[JsonIgnore]
 		public EventBase[] EventArray { get; set; }
 
@@ -316,11 +284,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 		{
 			InitializeRuntimeState();
 			MusicScoreEventDataList = new List<MusicScoreEventData>();
-			StageEventList = new List<LiveStageCameraEvent>();
-			StageTransformEventList = new List<LiveStageTransformEvent>();
-			StageStyleEventList = new List<LiveStageStyleEvent>();
-			StageMaskEventList = new List<LiveStageMaskEvent>();
-			StagePivotEventList = new List<LiveStagePivotEvent>();
 			NoteList = new List<MusicScoreNoteBase>();
 			InvalidPlacements = new List<InvalidPlacementInfo>();
 			SelectedNoteIdList = new List<int>();
@@ -343,22 +306,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 			{
 				return;
 			}
-			StageEventList = musicScore.StageEventList != null
-				? new List<LiveStageCameraEvent>(musicScore.StageEventList)
-				: new List<LiveStageCameraEvent>();
-			StageTransformEventList = musicScore.StageTransformEventList != null
-				? new List<LiveStageTransformEvent>(musicScore.StageTransformEventList)
-				: new List<LiveStageTransformEvent>();
-			StageStyleEventList = musicScore.StageStyleEventList != null
-				? new List<LiveStageStyleEvent>(musicScore.StageStyleEventList)
-				: new List<LiveStageStyleEvent>();
-			StageMaskEventList = musicScore.StageMaskEventList != null
-				? new List<LiveStageMaskEvent>(musicScore.StageMaskEventList)
-				: new List<LiveStageMaskEvent>();
-			StagePivotEventList = musicScore.StagePivotEventList != null
-				? new List<LiveStagePivotEvent>(musicScore.StagePivotEventList)
-				: new List<LiveStagePivotEvent>();
-			StageWindow = musicScore.StageWindow;
 			AddEventRange(ConvertEventList(musicScore.musicScoreInfoArray));
 			EventArray = FilterOutSkillFeverEvents(musicScore.EventArray);
 			if (musicScore.NoteArray != null)
@@ -1671,22 +1618,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Models
 			NoteBase[] noteArray = ConvertNoteArray(conversionData.NoteList, musicScoreInfos, liveBundleBuildData, conversionData, filterBeforeTicks);
 			EventBase[] eventArray = FilterEventArray(EventArray, filterBeforeTicks, musicScoreInfos);
 			MusicScore musicScore = new MusicScore(musicScoreInfos, eventArray, noteArray);
-			musicScore.StageEventList = StageEventList != null
-				? new List<LiveStageCameraEvent>(StageEventList)
-				: null;
-			musicScore.StageTransformEventList = StageTransformEventList != null
-				? new List<LiveStageTransformEvent>(StageTransformEventList)
-				: null;
-			musicScore.StageStyleEventList = StageStyleEventList != null
-				? new List<LiveStageStyleEvent>(StageStyleEventList)
-				: null;
-			musicScore.StageMaskEventList = StageMaskEventList != null
-				? new List<LiveStageMaskEvent>(StageMaskEventList)
-				: null;
-			musicScore.StagePivotEventList = StagePivotEventList != null
-				? new List<LiveStagePivotEvent>(StagePivotEventList)
-				: null;
-			musicScore.StageWindow = StageWindow;
 			if (filterBeforeTicks.HasValue && filterBeforeTicks.Value >= 1L)
 			{
 				musicScore.FilterBeforeTimeSec = MusicScoreMakerUtility.GetTimeFromTicks(filterBeforeTicks.Value, musicScoreInfos);

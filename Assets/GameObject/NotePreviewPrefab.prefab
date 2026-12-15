@@ -139,10 +139,6 @@ MonoBehaviour:
     _noteCategory: 8
     _noteDirection: 0
     sprite: {fileID: 21300000, guid: 6fb80e266dd74274f963b034d134ddd2, type: 2}
-  - _noteType: 0
-    _noteCategory: 16
-    _noteDirection: 0
-    sprite: {fileID: 21300000, guid: 3d7c1a5e9b2f4c60a84e1f6d2b90c735, type: 2}
   - _noteType: 1
     _noteCategory: 0
     _noteDirection: 0

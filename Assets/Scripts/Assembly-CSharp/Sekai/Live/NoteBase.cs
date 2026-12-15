@@ -341,31 +341,6 @@ namespace Sekai.Live
 			set;
 		}
 
-		/// <summary>
-		/// Next SEKAI note height, in lane widths. The live view lifts the note by this amount;
-		/// 0 is the normal stage height.
-		/// </summary>
-		[JsonIgnore]
-		public float Elevation
-		{
-			[CompilerGenerated]
-			get;
-			[CompilerGenerated]
-			set;
-		}
-
-		/// <summary>
-		/// Next SEKAI note colour style. 0 keeps the note skin colour.
-		/// </summary>
-		[JsonIgnore]
-		public int Style
-		{
-			[CompilerGenerated]
-			get;
-			[CompilerGenerated]
-			set;
-		}
-
 		public float offsetTime
 		{
 			[CompilerGenerated]

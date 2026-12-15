@@ -25,8 +25,6 @@ namespace Sekai
 			public INote pairNote;
 
 			public int noteId;
-
-			public int style;
 		}
 
 		private static readonly int LaneCount;
@@ -180,7 +178,6 @@ namespace Sekai
 				return;
 			}
 
-			ApplyEffectStyle(list[lane]);
 			list[lane].transform.localPosition = new Vector3(LiveUtility.CalcLaneTransformX(lane), 0f, 0f);
 			list[lane].Play();
 		}
@@ -201,7 +198,6 @@ namespace Sekai
 					continue;
 				}
 
-				ApplyEffectStyle(controller);
 				controller.transform.localPosition = new Vector3(LiveUtility.CalcLaneTransformX(lane), 0f, 0f);
 				controller.Play();
 			}
@@ -216,7 +212,6 @@ namespace Sekai
 				return;
 			}
 
-			ApplyEffectStyle(controller);
 			controller.transform.localPosition = new Vector3(LiveUtility.CalcLaneTransformX(GetLaneCenter()), 0f, 0f);
 			controller.Play();
 		}
@@ -234,7 +229,6 @@ namespace Sekai
 				return;
 			}
 
-			ApplyEffectStyle(controller);
 			controller.transform.localPosition = new Vector3(LiveUtility.CalcLaneTransformX(GetLaneCenter()), 0f, 0f);
 			controller.transform.localScale = new Vector3(noteInfo.laneEnd - noteInfo.laneStart + 1f, 1f, 1f);
 			float z = noteInfo.direction == NoteDirection.Right ? -15f : noteInfo.direction == NoteDirection.Left ? 15f : 0f;
@@ -249,8 +243,6 @@ namespace Sekai
 				ParticleSystemController controller = tapLaneEffectList[lane];
 				if (controller != null)
 				{
-					// A tap on an empty lane has no note, so the effect keeps its own colour.
-					controller.SetStyleTint(Color.white, false);
 					controller.transform.localPosition = new Vector3(LiveUtility.CalcLaneTransformX(lane), 0f, 0f);
 					controller.Play();
 				}
@@ -311,8 +303,7 @@ namespace Sekai
 				laneStart = note.LaneStart,
 				laneEnd = note.LaneEnd,
 				pairNote = note.PairNote,
-				noteId = note.Id,
-				style = note.Style
+				noteId = note.Id
 			};
 			switch (noteInfo.category)
 			{
@@ -334,8 +325,6 @@ namespace Sekai
 				case NoteCategory.FrictionHideLong:
 				case NoteCategory.Combo:
 				case NoteCategory.Hidden:
-				case NoteCategory.Damage:
-					// A damage note never plays a note effect or a note SE.
 					return;
 				default:
 					PlayLaneEffect();
@@ -372,7 +361,6 @@ namespace Sekai
 				return;
 			}
 
-			ApplyEffectStyle(controller);
 			controller.transform.localPosition = new Vector3(LiveUtility.CalcLaneTransformX(GetLaneCenter()), 0f, 0f);
 			controller.Play();
 		}
@@ -390,24 +378,8 @@ namespace Sekai
 				return;
 			}
 
-			ApplyEffectStyle(controller);
 			controller.transform.localPosition = new Vector3(LiveUtility.CalcLaneTransformX(GetLaneCenter()), 0f, 0f);
 			controller.Play();
-		}
-
-		/// <summary>
-		/// Tints a note effect with the colour of its note. A note without a Next SEKAI style
-		/// keeps the effect colour that the effect prefab carries.
-		/// </summary>
-		private void ApplyEffectStyle(ParticleSystemController controller)
-		{
-			if (controller == null)
-			{
-				return;
-			}
-
-			bool styled = LiveNoteStyle.IsStyled(noteInfo.style);
-			controller.SetStyleTint(styled ? LiveNoteStyle.GetColor(noteInfo.style) : Color.white, styled);
 		}
 
 		private void PlaySe()

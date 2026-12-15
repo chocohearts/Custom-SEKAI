@@ -1498,7 +1498,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Utilities
 
 		public static bool IsNoteCategoryWithoutSe(NoteCategory category)
 		{
-			return category == NoteCategory.Hidden || category == NoteCategory.Damage || IsGuideCategory(category);
+			return category == NoteCategory.Hidden || IsGuideCategory(category);
 		}
 
 		public static bool ShouldFlipNoteIcon(NoteCategory noteCategory, NoteDirection noteDirection)
@@ -1572,8 +1572,6 @@ namespace Sekai.MusicScoreMaker.Ingame.Utilities
 				return "notes_icon_long_among" + criticalSuffix;
 			case NoteCategory.Hidden:
 				return "notes_icon_clear_among" + lineSuffix + criticalSuffix;
-			case NoteCategory.Damage:
-				return "notes_icon_clear";
 			default:
 				return "notes_icon_normal" + criticalSuffix;
 			}

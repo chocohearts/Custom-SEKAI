@@ -85,14 +85,6 @@ namespace Sekai.SUS
 			private set;
 		}
 
-		public bool IsHidden
-		{
-			[CompilerGenerated]
-			get;
-			[CompilerGenerated]
-			private set;
-		}
-
 		public float SpeedRatio
 		{
 			[CompilerGenerated]
@@ -101,7 +93,7 @@ namespace Sekai.SUS
 			set;
 		}
 
-		public NoteInfo(int bar, float barProgress, int lane, int width, NoteCategory category, NoteType type, NoteDirection direction, NoteLineType lineType, float speedRatio, int longNo = -1, bool isHidden = false)
+		public NoteInfo(int bar, float barProgress, int lane, int width, NoteCategory category, NoteType type, NoteDirection direction, NoteLineType lineType, float speedRatio, int longNo = -1)
 		{
 			Bar = bar;
 			BarProgress = barProgress;
@@ -114,7 +106,6 @@ namespace Sekai.SUS
 			SpeedRatio = speedRatio;
 			LongNo = longNo;
 			IsSkip = category == NoteCategory.Skip;
-			IsHidden = isHidden;
 		}
 
 		public void Update(NoteCategory category, NoteType type, NoteDirection direction, NoteLineType lineType, float speedRatio, int longNo = -1)
