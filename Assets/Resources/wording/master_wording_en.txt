@@ -1,12 +1,19 @@
+MSG_BPM_CHANGE_NOTES_OUTSIDE_AUDIO_REMOVE_CONFIRM,Changing the BPM moves some data outside the audio length.\nDelete that data and change the BPM?
+MSG_CHANGE_BPM_AT_TIMING,Changes the BPM at the selected timing.
+MSG_CHANGE_HIGH_SPEED_AT_TIMING,Changes Hi-Speed at the selected timing.
+MSG_CHANGE_TIME_SIGNATURE_AT_TIMING,Changes the chart time signature at the selected timing.
 MSG_CUSTOM_QUANTIZE_DIALOG,Set the number of grid divisions in one bar.\nYou can set it based on quarter notes.
 MSG_DATA_DOWNLOADING,Downloading data
 MSG_FRIEND_INVITE_APPROVE,The invitation was approved.
 MSG_FRIEND_INVITE_REJECT,The invitation was rejected.
+MSG_INPUT_CUSTOM_MUSIC_SCORE_ID_NOT_FOUND,No music score was found for the entered ID.
 MSG_LOADING_WARNING,* Use a stable connection. Downloading may take a while depending on your connection.
+MSG_MSM_CUSTOM_MUSIC_SCORE_DERIVATION_WORK_NOT_UPDATED,You cannot publish because there are too few changes from the base chart.
 MSG_MSM_INVALID_PLACEMENT_COMBO_COUNT_OVERFLOW,The max combo count is exceeded ({1}/{0})
 MSG_MSM_INVALID_PLACEMENT_COMBO_COUNT_UNDERFLOW,The combo count is below the minimum ({1}/{0})
 MSG_MSM_INVALID_PLACEMENT_TAP_NOTES_UNDERFLOW,The total of normal / flick / long notes is too low ({1}/{0})
 MSG_MUSIC_SCORE_MAKER_NO_NOTES_FOR_TEST_PLAY,No notes are placed after the playback start position.\nTest play cannot start.
+MSG_MUSIC_SCORE_MAKER_TEST_PLAY_FINISH,End test play?
 MSG_PAUSE_LIVE,Show paused. \nResume play?
 MSG_PAUSE_LIVE_ABORT,Quit the show and return to home screen. \nProceed?
 MSG_PAUSE_LIVE_RETRY,Retry the song from the beginning?

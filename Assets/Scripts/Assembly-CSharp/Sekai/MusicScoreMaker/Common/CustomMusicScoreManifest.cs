@@ -62,7 +62,8 @@ namespace Sekai.MusicScoreMaker.Common
 			}
 			if (string.IsNullOrWhiteSpace(title))
 			{
-				title = "Untitled";
+				string untitled = WordingManager.Get("WORD_CMS_UNTITLED");
+				title = string.IsNullOrWhiteSpace(untitled) ? "Untitled" : untitled;
 			}
 			if (string.IsNullOrWhiteSpace(scoreTitle))
 			{

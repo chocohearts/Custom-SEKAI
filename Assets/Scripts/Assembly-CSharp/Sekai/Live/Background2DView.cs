@@ -13,6 +13,9 @@ namespace Sekai.Live
 		private const string DefaultBackgroundAssetName = "default";
 		private const float BaseAspect = 16f / 9f;
 		private const string MovieQuadName = "OpenSekaiMovieQuad";
+		private const string MvLineQuadName = "OpenSekaiMvLineQuad";
+		private const string MvLineResourceName = "cms_mv_line";
+		private const int MvLineRenderQueue = 3100;
 		private const int DefaultMovieTextureWidth = 1920;
 		private const int DefaultMovieTextureHeight = 1080;
 
@@ -48,6 +51,11 @@ namespace Sekai.Live
 		private Mesh movieQuadMesh;
 		private MeshRenderer movieQuadRenderer;
 		private Material movieMaterial;
+		private GameObject mvLineQuadObject;
+		private Mesh mvLineQuadMesh;
+		private MeshRenderer mvLineQuadRenderer;
+		private Material mvLineMaterial;
+		private Texture2D mvLineTexture;
 		private bool movieModeActive;
 		private bool pendingMoviePlay;
 		private float pendingMovieStartTime;
@@ -288,6 +296,7 @@ namespace Sekai.Live
 			movieRenderer.enabled = false;
 
 			EnsureMovieQuad();
+			EnsureMvLineOverlay();
 			SetupVideoPlayer(moviePlaybackPath);
 			UpdateMovieRenderTarget();
 			movieCamera.enabled = true;
@@ -479,6 +488,101 @@ namespace Sekai.Live
 			}
 		}
 
+		private void EnsureMvLineOverlay()
+		{
+			if (mvLineTexture == null)
+			{
+				mvLineTexture = Resources.Load<Texture2D>(MvLineResourceName);
+			}
+			if (mvLineTexture == null)
+			{
+				return;
+			}
+
+			if (mvLineQuadObject == null)
+			{
+				Transform parent = movieModeRoot != null ? movieModeRoot.transform : transform;
+				mvLineQuadObject = new GameObject(MvLineQuadName);
+				mvLineQuadObject.layer = gameObject.layer;
+				mvLineQuadObject.transform.SetParent(parent, false);
+				mvLineQuadObject.transform.localPosition = Vector3.zero;
+				mvLineQuadObject.transform.localRotation = Quaternion.identity;
+				MeshFilter meshFilter = mvLineQuadObject.AddComponent<MeshFilter>();
+				mvLineQuadMesh = CreateMovieQuadMesh();
+				mvLineQuadMesh.name = "OpenSekai MV Line Quad";
+				meshFilter.sharedMesh = mvLineQuadMesh;
+				mvLineQuadRenderer = mvLineQuadObject.AddComponent<MeshRenderer>();
+				mvLineQuadRenderer.shadowCastingMode = ShadowCastingMode.Off;
+				mvLineQuadRenderer.receiveShadows = false;
+				mvLineMaterial = CreateMvLineMaterial();
+				mvLineQuadRenderer.sharedMaterial = mvLineMaterial;
+				ApplyMvLineTexture();
+			}
+
+			mvLineQuadObject.SetActive(true);
+			RefreshMvLineOverlay();
+		}
+
+		private Material CreateMvLineMaterial()
+		{
+			Material material = null;
+			if (movieRenderer != null && movieRenderer.sharedMaterial != null)
+			{
+				material = new Material(movieRenderer.sharedMaterial);
+			}
+			else
+			{
+				Shader shader = Shader.Find("Sprites/Default");
+				if (shader != null)
+				{
+					material = new Material(shader);
+				}
+			}
+			if (material == null)
+			{
+				return null;
+			}
+
+			material.name = "OpenSekai MV Line Material";
+			material.renderQueue = MvLineRenderQueue;
+			return material;
+		}
+
+		private void ApplyMvLineTexture()
+		{
+			if (mvLineMaterial == null || mvLineTexture == null)
+			{
+				return;
+			}
+
+			mvLineMaterial.mainTexture = mvLineTexture;
+			if (mvLineMaterial.HasProperty("_Color"))
+			{
+				mvLineMaterial.SetColor("_Color", Color.white);
+			}
+			if (mvLineMaterial.HasProperty("_RendererColor"))
+			{
+				mvLineMaterial.SetColor("_RendererColor", Color.white);
+			}
+			if (mvLineMaterial.HasProperty("_EnableExternalAlpha"))
+			{
+				mvLineMaterial.SetFloat("_EnableExternalAlpha", 0f);
+			}
+		}
+
+		private void RefreshMvLineOverlay()
+		{
+			LiveSettingData settings = baseController?.Settings;
+			bool visible = movieModeActive
+				&& mvLineTexture != null
+				&& mvLineMaterial != null
+				&& (settings?.UsesCustomMusicScore2DMVLine ?? true);
+			if (mvLineQuadRenderer != null)
+			{
+				mvLineQuadRenderer.enabled = visible;
+			}
+		}
+
 		private void UpdateMovieRenderTarget()
 		{
 			if (movieCamera == null)
@@ -511,21 +615,39 @@ namespace Sekai.Live
 			{
 				targetAspect = BaseAspect;
 			}
-			float videoAspect = GetMovieAspect();
 			float viewHeight = movieCamera.orthographic ? movieCamera.orthographicSize * 2f : 10f;
 			float viewWidth = viewHeight * targetAspect;
+			Vector2 movieSize = CalculateCoverQuadSize(viewWidth, viewHeight, GetMovieAspect(), targetAspect);
+			movieQuadObject.transform.localScale = new Vector3(movieSize.x, movieSize.y, 1f);
+			if (mvLineQuadObject != null)
+			{
+				Vector2 mvLineSize = CalculateCoverQuadSize(viewWidth, viewHeight, GetMvLineAspect(), targetAspect);
+				mvLineQuadObject.transform.localScale = new Vector3(mvLineSize.x, mvLineSize.y, 1f);
+			}
+		}
+
+		private static Vector2 CalculateCoverQuadSize(float viewWidth, float viewHeight, float sourceAspect, float targetAspect)
+		{
 			float quadWidth = viewWidth;
 			float quadHeight = viewHeight;
-			if (videoAspect > targetAspect)
+			if (sourceAspect > targetAspect)
 			{
-				quadWidth = quadHeight * videoAspect;
+				quadWidth = quadHeight * sourceAspect;
 			}
-			else if (videoAspect > 0f)
+			else if (sourceAspect > 0f)
 			{
-				quadHeight = quadWidth / videoAspect;
+				quadHeight = quadWidth / sourceAspect;
 			}
+			return new Vector2(quadWidth, quadHeight);
+		}
 
-			movieQuadObject.transform.localScale = new Vector3(quadWidth, quadHeight, 1f);
+		private float GetMvLineAspect()
+		{
+			if (mvLineTexture != null && mvLineTexture.height > 0)
+			{
+				return (float)mvLineTexture.width / mvLineTexture.height;
+			}
+			return BaseAspect;
 		}
 
 		private float GetMovieAspect()
@@ -710,6 +832,14 @@ namespace Sekai.Live
 			{
 				movieQuadObject.SetActive(false);
 			}
+			if (mvLineQuadObject != null)
+			{
+				mvLineQuadObject.SetActive(false);
+			}
+			if (mvLineQuadRenderer != null)
+			{
+				mvLineQuadRenderer.enabled = false;
+			}
 			if (movieRenderer != null)
 			{
 				movieRenderer.enabled = false;
@@ -846,6 +976,16 @@ namespace Sekai.Live
 			{
 				Destroy(movieQuadMesh);
 				movieQuadMesh = null;
+			}
+			if (mvLineMaterial != null)
+			{
+				Destroy(mvLineMaterial);
+				mvLineMaterial = null;
+			}
+			if (mvLineQuadMesh != null)
+			{
+				Destroy(mvLineQuadMesh);
+				mvLineQuadMesh = null;
 			}
 		}
 

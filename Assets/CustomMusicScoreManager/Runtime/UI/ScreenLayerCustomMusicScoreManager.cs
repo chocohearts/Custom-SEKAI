@@ -28,37 +28,35 @@ namespace Sekai.CustomMusicScoreManager
 
 		private const int MaxManifestFieldColumnCount = 3;
 
-		private const float ManifestFieldMinWidth = 300f;
+		private const float ManifestFieldMinWidth = 240f;
 
-		private const float ManifestFieldSpacingX = 22f;
+		private const float ManifestFieldSpacingX = 18f;
 
-		private const float ManifestFieldLeftPadding = 20f;
+		private const float ManifestFieldSpacingY = 14f;
 
-		private const float ManifestFieldRightScrollPadding = 44f;
+		private const float ManifestFieldLeftPadding = 0f;
 
-		private const float ActionButtonWidth = 196f;
+		private const float ManifestFieldRightScrollPadding = 14f;
 
-		private const float ActionButtonHeight = 54f;
+		private const float ManifestFieldHeight = 92f;
 
-		private const float ActionButtonSpacing = 12f;
+		private const float ManifestFieldControlHeight = 48f;
 
-		private const float ActionButtonsTop = 256f;
+		private const float ListPanelWidth = 610f;
 
-		private const float ActionButtonsToFormGap = 22f;
+		private const float PanelGap = 28f;
 
-		private const float ManifestFormBottom = 112f;
+		private const float TopBarHeight = 74f;
 
-		private const float BestResultPreferredWidth = 500f;
+		private const float DetailHeaderHeight = 176f;
 
-		private const float BestResultMinWidth = 420f;
+		private const float DetailBottomBarHeight = 86f;
 
-		private const float BestResultHeight = 168f;
+		private const float DifficultyCardHeight = 84f;
 
-		private const float BestResultTop = 28f;
+		private const float DifficultyCardSpacing = 10f;
 
-		private const float BestResultRight = 28f;
-
-		private const float BestResultGap = 24f;
+		private const float SecondaryActionHeight = 44f;
 
 		private const int SekaiBestMaxListCount = 120;
 
@@ -76,31 +74,109 @@ namespace Sekai.CustomMusicScoreManager
 
 		private const int MaxTeamPower = 999999;
 
-		private const float SettingsDialogWidth = 1250f;
+		private const float SettingsDialogWidth = 1440f;
 
-		private const float SettingsDialogHeight = 1000f;
+		private const float SettingsDialogHeight = 860f;
 
-		private const float SettingsTabWidth = 172f;
+		private const float SettingsSidebarWidth = 256f;
 
-		private const float SettingsTabHeight = 44f;
+		private const float SettingsContentLeft = 288f;
 
-		private const float SettingRowHeight = 54f;
+		private const float SettingsContentRight = 26f;
 
-		private const float SettingControlWidth = 232f;
+		private const float SettingsContentTop = 22f;
 
-		private const float SettingFieldHeight = 44f;
+		private const float SettingsContentBottom = 22f;
 
-		private static readonly Color32 SettingsTabActiveColor = new Color32(24, 29, 36, 255);
+		private const float SettingsColumnGap = 40f;
 
-		private static readonly Color32 SettingsTabInactiveColor = new Color32(40, 47, 57, 255);
+		private const float SettingsColumnWidth = 543f;
 
-		private static readonly Color32 SettingsTabActiveTextColor = new Color32(240, 245, 250, 255);
+		private static readonly Color32 BgLavender = new Color32(236, 236, 247, 255);
 
-		private static readonly Color32 SettingsTabInactiveTextColor = new Color32(158, 170, 183, 255);
+		private static readonly Color32 BgLightShape = new Color32(246, 246, 252, 220);
 
-		private static readonly Color32 SettingsAccentColor = new Color32(92, 168, 255, 255);
+		private static readonly Color32 CardSurface = new Color32(250, 250, 254, 255);
 
-		private static readonly Color32 SettingsRowDividerColor = new Color32(52, 61, 73, 255);
+		private static readonly Color32 CardShadowColor = new Color32(75, 79, 132, 36);
+
+		private static readonly Color32 InkDark = new Color32(52, 58, 86, 255);
+
+		private static readonly Color32 InkMuted = new Color32(122, 128, 154, 255);
+
+		private static readonly Color32 InkSoft = new Color32(154, 160, 182, 255);
+
+		private static readonly Color32 Slate = new Color32(76, 71, 102, 255);
+
+		private static readonly Color32 SlateLight = new Color32(97, 92, 124, 255);
+
+		private static readonly Color32 AccentCyan = new Color32(69, 182, 218, 255);
+
+		private static readonly Color32 AccentCyanDark = new Color32(32, 142, 180, 255);
+
+		private static readonly Color32 AccentCyanSoft = new Color32(228, 245, 251, 255);
+
+		private static readonly Color32 InputBackground = new Color32(236, 236, 247, 255);
+
+		private static readonly Color32 OutlineColor = new Color32(216, 220, 236, 255);
+
+		private static readonly Color32 DividerColor = new Color32(230, 232, 242, 255);
+
+		private static readonly Color32 RowSelectedColor = new Color32(232, 244, 251, 255);
+
+		private static readonly Color32 DangerColor = new Color32(211, 75, 103, 255);
+
+		private static readonly Color32 SuccessColor = new Color32(43, 170, 138, 255);
+
+		private static readonly Color32 WarningColor = new Color32(224, 146, 66, 255);
+
+		private static readonly Color32 JacketFallbackColor = new Color32(112, 108, 142, 255);
+
+		private static readonly Color32 SettingsTabActiveColor = new Color32(76, 71, 102, 255);
+
+		private static readonly Color32 SettingsTabInactiveColor = new Color32(236, 236, 247, 255);
+
+		private static readonly Color32 SettingsTabActiveTextColor = new Color32(255, 255, 255, 255);
+
+		private static readonly Color32 SettingsTabInactiveTextColor = new Color32(110, 116, 142, 255);
+
+		private static readonly Color32 SettingsAccentColor = new Color32(69, 182, 218, 255);
+
+		private static readonly Color32 SettingsRowDividerColor = new Color32(230, 232, 242, 255);
+
+		private static readonly Color32 SettingsNavSelectedFill = new Color32(228, 244, 251, 255);
+
+		private static readonly Color32 SettingsNavSelectedOutline = new Color32(88, 189, 223, 255);
+
+		private static readonly Color32 SettingsNavText = new Color32(122, 128, 154, 255);
+
+		private static readonly Color32 SettingsPillOutline = new Color32(207, 205, 228, 255);
+
+		private static readonly Color32 SettingsTrough = new Color32(241, 240, 248, 255);
+
+		private static readonly Color32 SettingsHairline = new Color32(216, 214, 236, 255);
+
+		private static readonly Color32 SettingsValueChip = new Color32(239, 239, 247, 255);
+
+		private static readonly Color32 SettingsMutedText = new Color32(134, 132, 166, 255);
+
+		private static readonly Color32 SettingsPreviewBg = new Color32(61, 59, 89, 255);
+
+		private static readonly Color32 SettingsSwitchOff = new Color32(207, 205, 228, 255);
+
+		private static readonly Color32[] DifficultyColors =
+		{
+			new Color32(34, 166, 110, 255),
+			new Color32(38, 139, 200, 255),
+			new Color32(206, 156, 34, 255),
+			new Color32(224, 73, 108, 255),
+			new Color32(177, 77, 224, 255),
+			new Color32(203, 67, 165, 255)
+		};
+
+		private static readonly Dictionary<string, Sprite> RoundedSpriteCache = new Dictionary<string, Sprite>();
+
+		private static Sprite _circleSprite;
 
 		private static readonly string[] DifficultyTypes =
 		{
@@ -130,18 +206,33 @@ namespace Sekai.CustomMusicScoreManager
 
 		private readonly List<RowView> _rows = new List<RowView>();
 		private RectTransform _listContent;
-		private RectTransform _actionButtonsContent;
 		private ScrollRect _manifestFormScroll;
-		private RectTransform _manifestFormScrollRect;
 		private RectTransform _manifestFieldGrid;
 		private GridLayoutGroup _manifestFieldLayout;
-		private HorizontalLayoutGroup _actionButtonsLayout;
 		private TextMeshProUGUI _emptyText;
+		private TextMeshProUGUI _listCountText;
 		private TextMeshProUGUI _statusText;
 		private RectTransform _detailPanel;
+		private RectTransform _detailBody;
+		private RectTransform _detailLeftColumn;
+		private RectTransform _detailRightColumn;
 		private TextMeshProUGUI _detailTitle;
+		private TextMeshProUGUI _detailSubtitle;
 		private TextMeshProUGUI _detailMeta;
+		private TextMeshProUGUI _detailBadgeText;
 		private TextMeshProUGUI _detailStatus;
+		private Image _detailStatusChip;
+		private GridLayoutGroup _difficultyGridLayout;
+		private GridLayoutGroup _secondaryActionsLayout;
+		private TextMeshProUGUI _difficultySummaryText;
+		private TextMeshProUGUI _jacketNoteText;
+		private readonly List<Button> _difficultyButtons = new List<Button>();
+		private readonly List<Image> _difficultyCardFills = new List<Image>();
+		private readonly List<Image> _difficultyCardOutlines = new List<Image>();
+		private readonly List<TextMeshProUGUI> _difficultyCardNames = new List<TextMeshProUGUI>();
+		private readonly List<TextMeshProUGUI> _difficultyCardLevels = new List<TextMeshProUGUI>();
+		private CustomMusicScorePlayHistoryRecord _bestRecord;
+		private float _lastDetailLeftWidth = -1f;
 		private RectTransform _bestResultPanel;
 		private TextMeshProUGUI _bestResultLeftText;
 		private TextMeshProUGUI _bestResultRightText;
@@ -160,36 +251,58 @@ namespace Sekai.CustomMusicScoreManager
 		private Button _videoSelectButton;
 		private RectTransform _settingsOverlay;
 		private ScrollRect _settingsScroll;
-		private readonly List<SettingsTabView> _settingsTabs = new List<SettingsTabView>();
-		private TMP_InputField _settingLiveBgmInput;
-		private TMP_InputField _settingLiveSeInput;
-		private TMP_InputField _settingNoteSpeedInput;
-		private TMP_InputField _settingTimingAdjustInput;
-		private TMP_InputField _settingNoteShowRateInput;
-		private TMP_InputField _settingNoteLineAlphaInput;
-		private TMP_InputField _settingGuideLineAlphaInput;
-		private TMP_InputField _settingBackgroundBrightnessInput;
+		private readonly List<SettingsNavView> _settingsNavItems = new List<SettingsNavView>();
+		private readonly List<RectTransform> _settingsPages = new List<RectTransform>();
+		private readonly List<Button> _settingAspectRatioButtons = new List<Button>();
+		private readonly List<Image> _settingAspectRatioFills = new List<Image>();
+		private readonly List<Image> _settingAspectRatioOutlines = new List<Image>();
+		private readonly List<TextMeshProUGUI> _settingAspectRatioLabels = new List<TextMeshProUGUI>();
+		private TextMeshProUGUI _settingNoteSpeedText;
+		private TextMeshProUGUI _settingTimingText;
+		private TextMeshProUGUI _settingHideRateText;
+		private TextMeshProUGUI _settingNoteAlphaText;
+		private TextMeshProUGUI _settingGuideAlphaText;
+		private TextMeshProUGUI _settingBrightnessText;
 		private TMP_InputField _settingTeamPowerInput;
-		private TextMeshProUGUI _settingNoteSkinLabel;
+		private float _settingNoteSpeedValue = LiveConfig.DefaultNoteSpeed;
+		private float _settingTimingValue = LiveConfig.DefaultNoteTiming;
+		private float _settingHideRateValue;
+		private float _settingNoteAlphaValue = 100f;
+		private float _settingGuideAlphaValue = 60f;
+		private float _settingBrightnessValue = 100f;
+		private SettingsSegmentedView _settingNoteSkinSeg;
 		private int _settingNoteSkinIndex;
-		private TextMeshProUGUI _settingNoteSeLabel;
+		private SettingsSegmentedView _settingNoteSeSeg;
 		private int _settingNoteSeIndex;
-		private TextMeshProUGUI _settingNoteEffectLabel;
+		private SettingsSegmentedView _settingNoteEffectSeg;
 		private int _settingNoteEffectIndex;
-		private TextMeshProUGUI _settingSimultaneousLineLabel;
-		private bool _settingSimultaneousLineEnabled;
-		private TextMeshProUGUI _settingMusicInfoDisplayModeLabel;
-		private int _settingMusicInfoDisplayMode;
-		private TextMeshProUGUI _settingLiveBackgroundModeLabel;
-		private int _settingLiveBackgroundMode;
-		private TextMeshProUGUI _settingFastLateFlickLabel;
+		private SettingsSegmentedView _settingMusicInfoSeg;
+		private int _settingMusicInfoDisplayMode = LiveSettingData.MusicInfoDisplayModeCustomScore;
+		private SettingsSegmentedView _settingLiveBackgroundSeg;
+		private int _settingLiveBackgroundMode = LiveSettingData.CustomMusicScoreBackgroundMode2DMV;
+		private SettingsSwitchView _settingMvLineSwitch;
+		private bool _settingMvLineEnabled = true;
+		private SettingsSegmentedView _settingLanguageSeg;
+		private SettingsSwitchView _settingSimultaneousLineSwitch;
+		private bool _settingSimultaneousLineEnabled = true;
+		private SettingsSwitchView _settingFastLateFlickSwitch;
 		private bool _settingFastLateFlickEnabled;
-		private TextMeshProUGUI _settingFullscreenLabel;
-		private TextMeshProUGUI _settingUiAspectRatioLabel;
-
-		private TextMeshProUGUI _settingLanguageLabel;
+		private SettingsSwitchView _settingFullscreenSwitch;
 		private bool _settingFullscreenEnabled;
 		private int _settingUiAspectRatioIndex;
+		private SettingsSliderView _settingBgmSlider;
+		private SettingsSliderView _settingSeSlider;
+		private float _settingBgmValue = 1f;
+		private float _settingSeValue = 1f;
+		private Image _settingSkinPreviewImage;
+		private TextMeshProUGUI _settingSkinPreviewEmptyText;
+		private Image _settingLongPreviewImage;
+		private Image _settingGuidePreviewImage;
+		private Sprite _settingSkinPreviewSprite;
+		private Sprite _settingLongPreviewSprite;
+		private Sprite _settingGuidePreviewSprite;
+		private uint _settingsLongTestPlaybackId;
+		private float _settingsLongTestEndTime;
 		private TMP_InputField _titleInput;
 		private TMP_InputField _scoreTitleInput;
 		private TMP_InputField _userInput;
@@ -199,9 +312,6 @@ namespace Sekai.CustomMusicScoreManager
 		private TMP_InputField _singerInput;
 		private TMP_InputField _collaborationLabelInput;
 		private TMP_InputField _descriptionInput;
-		private RectTransform _difficultyFieldRect;
-		private TextMeshProUGUI _difficultyLabel;
-		private Button _difficultyButton;
 		private int _difficultyIndex = 4;
 		private TMP_InputField _levelInput;
 		private TMP_InputField _durationInput;
@@ -260,6 +370,10 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void LateUpdate()
 		{
+			if (_settingsLongTestPlaybackId != 0 && Time.unscaledTime >= _settingsLongTestEndTime)
+			{
+				StopSettingsLongTestSound();
+			}
 			if (isActiveAndEnabled
 				&& _statusText != null
 				&& CustomMusicScoreVideoExporter.TryConsumeStatus(out string videoStatus))
@@ -270,13 +384,13 @@ namespace Sekai.CustomMusicScoreManager
 			RefreshExportMp4Button();
 #endif
 
-			UpdateActionButtonLayout();
+			UpdateDetailColumnLayout();
 			UpdateManifestFieldLayout();
-			UpdateDetailHeaderLayout();
 		}
 
 		protected override void OnExited()
 		{
+			StopSettingsLongTestSound();
 			CloseSekaiBestDialog();
 			ClearLoadedJacket();
 			base.OnExited();
@@ -288,462 +402,1428 @@ namespace Sekai.CustomMusicScoreManager
 			Stretch(root);
 
 			Image background = gameObject.GetComponent<Image>() ?? gameObject.AddComponent<Image>();
-			background.color = new Color32(21, 25, 31, 255);
+			background.color = BgLavender;
+			BuildBackdrop(root);
 
-			RectTransform topBar = CreatePanel("TopBar", root, new Color32(31, 37, 45, 255));
-			SetStretchTop(topBar, 0f, 0f, 0f, 108f);
+			RectTransform topBar = CreateRect("TopBar", root);
+			SetStretchTop(topBar, 32f, 22f, 32f, TopBarHeight);
 
-			TextMeshProUGUI title = CreateText("Title", topBar, $"Custom SEKAI {Application.version}", 40, FontStyles.Bold, TextAlignmentOptions.Left);
-			SetAnchor(title.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(36f, 0f), new Vector2(560f, 0f));
+			RectTransform brandHolder = CreateRect("BrandCard", topBar);
+			SetAnchor(brandHolder, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(364f, 0f));
+			RectTransform brand = CreateCardSurface(brandHolder, CardSurface, 24, 8f);
 
-			RectTransform toolbar = CreateRect("Toolbar", topBar);
-			SetAnchor(toolbar, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-36f, 0f), new Vector2(1180f, 0f));
+			Image logo = CreateRoundedImage("Logo", brand, AccentCyan, 14);
+			SetAnchor(logo.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(48f, 48f));
+			Sprite appIcon = Resources.Load<Sprite>("app_icon");
+			if (appIcon != null)
+			{
+				logo.sprite = appIcon;
+				logo.type = Image.Type.Simple;
+				logo.preserveAspect = true;
+				logo.color = Color.white;
+			}
+			else
+			{
+				TextMeshProUGUI logoText = CreateText("LogoText", logo.rectTransform, "SL", 21, FontStyles.Bold, TextAlignmentOptions.Center);
+				logoText.color = Color.white;
+				logoText.raycastTarget = false;
+				Stretch(logoText.rectTransform);
+			}
+
+			TextMeshProUGUI title = CreateText("Title", brand, "Custom SEKAI", 25, FontStyles.Bold, TextAlignmentOptions.Left);
+			SetStretchTop(title.rectTransform, 80f, 9f, 14f, 32f);
+			TextMeshProUGUI subtitle = CreateText("Subtitle", brand, string.Empty, 16, FontStyles.Normal, TextAlignmentOptions.Left);
+			subtitle.gameObject.AddComponent<LocalizedTMPText>().SetKey("WORD_CMS_SUBTITLE_FORMAT", Application.version);
+			subtitle.color = InkMuted;
+			SetStretchTop(subtitle.rectTransform, 80f, 40f, 12f, 24f);
+
+			RectTransform toolbarHolder = CreateRect("ToolbarCard", topBar);
+			SetAnchor(toolbarHolder, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(744f, 0f));
+			RectTransform toolbarCard = CreateCardSurface(toolbarHolder, CardSurface, 24, 8f);
+			RectTransform toolbar = CreateRect("Toolbar", toolbarCard);
+			SetStretchOffsets(toolbar, 10f, 10f, 10f, 10f);
 			HorizontalLayoutGroup toolbarLayout = toolbar.gameObject.AddComponent<HorizontalLayoutGroup>();
 			toolbarLayout.childAlignment = TextAnchor.MiddleRight;
 			toolbarLayout.childControlWidth = false;
 			toolbarLayout.childControlHeight = false;
-			toolbarLayout.spacing = 14f;
-			CreateLocalizedButton("SettingsButton", toolbar, "WORD_CMS_SETTINGS", OpenSettings, 150f, 56f);
-			CreateLocalizedButton("RefreshButton", toolbar, "WORD_CMS_REFRESH", RefreshList, 150f, 56f);
-			CreateLocalizedButton("NewButton", toolbar, "WORD_CMS_NEW", CreateEntry, 132f, 56f);
-			CreateLocalizedButton("ImportButton", toolbar, "WORD_CMS_IMPORT", ImportEntry, 150f, 56f);
-			CreateButton("SekaiBestButton", toolbar, "sekai.best", OpenSekaiBestDialog, 170f, 56f);
+			toolbarLayout.childForceExpandWidth = false;
+			toolbarLayout.childForceExpandHeight = false;
+			toolbarLayout.spacing = 8f;
+			Button settingsButton = CreateLocalizedButton("SettingsButton", toolbar, "WORD_CMS_SETTINGS", OpenSettings, 138f, 50f);
+			StylePillButton(settingsButton, InputBackground, Color.clear, InkDark);
+			Button refreshButton = CreateLocalizedButton("RefreshButton", toolbar, "WORD_CMS_REFRESH", RefreshList, 138f, 50f);
+			StylePillButton(refreshButton, InputBackground, Color.clear, InkDark);
+			Button newButton = CreateLocalizedButton("NewButton", toolbar, "WORD_CMS_NEW", CreateEntry, 120f, 50f);
+			StylePillButton(newButton, Slate, Color.clear, Color.white);
+			Button importButton = CreateLocalizedButton("ImportButton", toolbar, "WORD_CMS_IMPORT", ImportEntry, 136f, 50f);
+			StylePillButton(importButton, InputBackground, Color.clear, InkDark);
+			Button sekaiBestButton = CreateButton("SekaiBestButton", toolbar, "sekai.best", OpenSekaiBestDialog, 156f, 50f);
+			StylePillButton(sekaiBestButton, AccentCyanSoft, Color.clear, AccentCyanDark);
 
 			RectTransform body = CreateRect("Body", root);
-			SetStretchOffsets(body, 28f, 28f, 28f, 136f);
+			SetStretchOffsets(body, 32f, 28f, 32f, 122f);
 
-			RectTransform listPanel = CreatePanel("ListPanel", body, new Color32(26, 31, 38, 255));
-			SetAnchor(listPanel, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(28f, 0f), new Vector2(620f, 0f));
+			RectTransform listHolder = CreateRect("ListPanel", body);
+			SetAnchor(listHolder, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(ListPanelWidth, 0f));
+			RectTransform listPanel = CreateCardSurface(listHolder, CardSurface, 26, 8f);
 
-			RectTransform listHeader = CreateRect("ListHeader", listPanel);
-			SetStretchTop(listHeader, 18f, 20f, 18f, 50f);
-			TextMeshProUGUI listTitle = CreateLocalizedText("ListTitle", listHeader, "WORD_CMS_LOCAL_SCORES", 26, FontStyles.Bold, TextAlignmentOptions.Left);
-			Stretch(listTitle.rectTransform);
+			Image activeTab = CreateRoundedImage("ActiveTab", listPanel, AccentCyan, 21);
+			SetAnchor(activeTab.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -22f), new Vector2(232f, 44f));
+			TextMeshProUGUI listTitle = CreateLocalizedText("ListTitle", activeTab.rectTransform, "WORD_CMS_LOCAL_SCORES", 21, FontStyles.Bold, TextAlignmentOptions.Center);
+			listTitle.color = Color.white;
+			listTitle.raycastTarget = false;
+			SetStretchOffsets(listTitle.rectTransform, 12f, 0f, 12f, 0f);
+
+			Image countChip = CreateRoundedImage("CountChip", listPanel, InputBackground, 18);
+			SetAnchor(countChip.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(64f, 40f));
+			_listCountText = CreateText("Count", countChip.rectTransform, "0", 18, FontStyles.Bold, TextAlignmentOptions.Center);
+			_listCountText.color = InkMuted;
+			_listCountText.raycastTarget = false;
+			Stretch(_listCountText.rectTransform);
+
+			Image listDivider = CreateRoundedImage("Divider", listPanel, DividerColor, 1);
+			listDivider.raycastTarget = false;
+			SetStretchTop(listDivider.rectTransform, 24f, 82f, 24f, 2f);
 
 			ScrollRect scrollRect = CreateScrollRect("ScoreScroll", listPanel, out _listContent);
-			SetStretchOffsets(scrollRect.GetComponent<RectTransform>(), 16f, 16f, 16f, 88f);
+			SetStretchOffsets(scrollRect.GetComponent<RectTransform>(), 14f, 14f, 14f, 88f);
 
-			_emptyText = CreateLocalizedText("EmptyText", listPanel, "WORD_CMS_NO_LOCAL_SCORES", 24, FontStyles.Normal, TextAlignmentOptions.Center);
-			SetStretchOffsets(_emptyText.rectTransform, 28f, 100f, 28f, 100f);
+			_emptyText = CreateLocalizedText("EmptyText", listPanel, "WORD_CMS_NO_LOCAL_SCORES", 22, FontStyles.Normal, TextAlignmentOptions.Center);
+			_emptyText.color = InkMuted;
+			_emptyText.raycastTarget = false;
+			SetStretchOffsets(_emptyText.rectTransform, 32f, 100f, 32f, 140f);
 
-			RectTransform detailPanel = CreatePanel("DetailPanel", body, new Color32(28, 34, 42, 255));
+			RectTransform detailHolder = CreateRect("DetailPanel", body);
+			SetStretchOffsets(detailHolder, ListPanelWidth + PanelGap, 0f, 0f, 0f);
+			RectTransform detailPanel = CreateCardSurface(detailHolder, CardSurface, 26, 8f);
 			_detailPanel = detailPanel;
-			SetStretchOffsets(detailPanel, 688f, 0f, 0f, 0f);
 
-			_jacketImage = CreateImage("Jacket", detailPanel, new Color32(42, 49, 58, 255));
-			SetAnchor(_jacketImage.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -28f), new Vector2(200f, 200f));
-			_jacketImage.preserveAspect = true;
+			Image header = CreateRoundedImage("Header", detailPanel, Slate, 22, true, false);
+			SetStretchTop(header.rectTransform, 0f, 0f, 0f, DetailHeaderHeight);
+			RectTransform headerRect = header.rectTransform;
 
-			_detailTitle = CreateLocalizedText("DetailTitle", detailPanel, "WORD_CMS_SELECT_SCORE", 38, FontStyles.Bold, TextAlignmentOptions.Left);
-			SetStretchTop(_detailTitle.rectTransform, 252f, 30f, 30f, 54f);
+			RectTransform decor = CreateRect("Decoration", headerRect);
+			Stretch(decor);
+			decor.gameObject.AddComponent<RectMask2D>();
+			CreateHeaderStripe(decor, "StripeA", -250f, 120f, 18);
+			CreateHeaderStripe(decor, "StripeB", -150f, 84f, 12);
+			CreateHeaderStripe(decor, "StripeC", -396f, 44f, 10);
 
-			_detailMeta = CreateText("DetailMeta", detailPanel, string.Empty, 22, FontStyles.Normal, TextAlignmentOptions.Left);
-			SetStretchTop(_detailMeta.rectTransform, 252f, 88f, 30f, 88f);
+			Image jacketFrame = CreateRoundedImage("JacketFrame", headerRect, new Color32(255, 255, 255, 44), 24);
+			jacketFrame.raycastTarget = false;
+			SetAnchor(jacketFrame.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -18f), new Vector2(140f, 140f));
 
-			_detailStatus = CreateText("DetailStatus", detailPanel, string.Empty, 22, FontStyles.Bold, TextAlignmentOptions.Left);
-			SetStretchTop(_detailStatus.rectTransform, 252f, 184f, 30f, 38f);
+			_jacketImage = CreateImage("Jacket", headerRect, JacketFallbackColor);
+			ApplyRoundedSprite(_jacketImage, 20);
+			_jacketImage.raycastTarget = false;
+			SetAnchor(_jacketImage.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(28f, -22f), new Vector2(132f, 132f));
+			_jacketNoteText = CreateText("Note", _jacketImage.rectTransform, "♪", 46, FontStyles.Bold, TextAlignmentOptions.Center);
+			_jacketNoteText.color = new Color32(255, 255, 255, 210);
+			_jacketNoteText.raycastTarget = false;
+			Stretch(_jacketNoteText.rectTransform);
 
-			_bestResultPanel = CreatePanel("BestResult", detailPanel, new Color32(22, 27, 34, 255));
-			SetAnchor(_bestResultPanel, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-BestResultRight, -BestResultTop), new Vector2(BestResultPreferredWidth, BestResultHeight));
-			VerticalLayoutGroup bestResultLayout = _bestResultPanel.gameObject.AddComponent<VerticalLayoutGroup>();
-			bestResultLayout.padding = new RectOffset(18, 18, 14, 14);
-			bestResultLayout.spacing = 6f;
-			bestResultLayout.childControlWidth = true;
-			bestResultLayout.childControlHeight = true;
-			bestResultLayout.childForceExpandWidth = true;
-			bestResultLayout.childForceExpandHeight = false;
-			TextMeshProUGUI bestResultTitle = CreateLocalizedText("Title", _bestResultPanel, "WORD_CMS_BEST_RESULT", 22, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement bestResultTitleLayout = bestResultTitle.gameObject.AddComponent<LayoutElement>();
-			bestResultTitleLayout.minHeight = 30f;
-			bestResultTitleLayout.preferredHeight = 30f;
-			RectTransform bestResultContent = CreateRect("Content", _bestResultPanel);
-			LayoutElement bestResultContentLayout = bestResultContent.gameObject.AddComponent<LayoutElement>();
-			bestResultContentLayout.minHeight = 92f;
-			bestResultContentLayout.preferredHeight = 92f;
-			HorizontalLayoutGroup bestResultContentGroup = bestResultContent.gameObject.AddComponent<HorizontalLayoutGroup>();
-			bestResultContentGroup.spacing = 24f;
-			bestResultContentGroup.childControlWidth = true;
-			bestResultContentGroup.childControlHeight = true;
-			bestResultContentGroup.childForceExpandWidth = true;
-			bestResultContentGroup.childForceExpandHeight = true;
-			_bestResultLeftText = CreateText("LeftText", bestResultContent, string.Empty, 18, FontStyles.Normal, TextAlignmentOptions.Left);
-			_bestResultLeftText.enableWordWrapping = false;
-			_bestResultLeftText.overflowMode = TextOverflowModes.Overflow;
-			_bestResultLeftText.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-			_bestResultRightText = CreateText("RightText", bestResultContent, string.Empty, 18, FontStyles.Normal, TextAlignmentOptions.Left);
-			_bestResultRightText.enableWordWrapping = false;
-			_bestResultRightText.overflowMode = TextOverflowModes.Overflow;
-			_bestResultRightText.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-			_bestResultPanel.gameObject.SetActive(false);
+			Image badge = CreateRoundedImage("Badge", headerRect, new Color32(255, 255, 255, 38), 11);
+			badge.raycastTarget = false;
+			SetAnchor(badge.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(182f, -22f), new Vector2(132f, 32f));
+			_detailBadgeText = CreateText("Text", badge.rectTransform, string.Empty, 16, FontStyles.Bold, TextAlignmentOptions.Center);
+			_detailBadgeText.color = new Color32(234, 233, 245, 255);
+			_detailBadgeText.raycastTarget = false;
+			SetStretchOffsets(_detailBadgeText.rectTransform, 8f, 0f, 8f, 0f);
 
-			RectTransform actionButtons = CreateRect("ActionButtons", detailPanel);
-			SetStretchTop(actionButtons, 28f, ActionButtonsTop, 28f, ActionButtonHeight);
-			_actionButtonsContent = actionButtons;
-			_actionButtonsLayout = actionButtons.gameObject.AddComponent<HorizontalLayoutGroup>();
-			_actionButtonsLayout.spacing = ActionButtonSpacing;
-			_actionButtonsLayout.childAlignment = TextAnchor.MiddleLeft;
-			_actionButtonsLayout.childControlWidth = true;
-			_actionButtonsLayout.childControlHeight = true;
-			_actionButtonsLayout.childForceExpandWidth = true;
-			_actionButtonsLayout.childForceExpandHeight = false;
-			_editButton = CreateLocalizedButton("EditButton", actionButtons, "WORD_CMS_EDIT", OpenEditor, ActionButtonWidth, ActionButtonHeight);
-			_playButton = CreateLocalizedButton("PlayButton", actionButtons, "WORD_CMS_PLAY", PlaySelected, ActionButtonWidth, ActionButtonHeight);
-			_autoButton = CreateLocalizedButton("AutoButton", actionButtons, "WORD_CMS_AUTO", AutoPlaySelected, ActionButtonWidth, ActionButtonHeight);
-			_duplicateButton = CreateLocalizedButton("DuplicateButton", actionButtons, "WORD_CMS_DUPLICATE", DuplicateSelected, ActionButtonWidth, ActionButtonHeight);
-			_exportButton = CreateLocalizedButton("ExportButton", actionButtons, "WORD_CMS_EXPORT_ZIP", ExportSelected, ActionButtonWidth, ActionButtonHeight);
-#if UNITY_EDITOR || UNITY_STANDALONE
-			_exportMp4Button = CreateLocalizedButton("ExportMp4Button", actionButtons, "WORD_CMS_EXPORT_MP4", ExportMp4Selected, ActionButtonWidth, ActionButtonHeight);
-#endif
-			_deleteButton = CreateLocalizedButton("DeleteButton", actionButtons, "WORD_CMS_DELETE", DeleteSelected, ActionButtonWidth, ActionButtonHeight, new Color32(110, 49, 57, 255));
+			_detailTitle = CreateText("DetailTitle", headerRect, L("WORD_CMS_SELECT_SCORE"), 34, FontStyles.Bold, TextAlignmentOptions.Left);
+			_detailTitle.color = Color.white;
+			SetStretchTop(_detailTitle.rectTransform, 182f, 58f, 44f, 44f);
 
-			ScrollRect formScroll = CreateMaskedScrollRect("ManifestFormScroll", detailPanel, out RectTransform form);
+			_detailSubtitle = CreateText("DetailSubtitle", headerRect, string.Empty, 21, FontStyles.Normal, TextAlignmentOptions.Left);
+			_detailSubtitle.color = new Color32(216, 214, 232, 255);
+			SetStretchTop(_detailSubtitle.rectTransform, 182f, 102f, 44f, 30f);
+
+			_detailMeta = CreateText("DetailMeta", headerRect, string.Empty, 17, FontStyles.Normal, TextAlignmentOptions.Left);
+			_detailMeta.color = new Color32(194, 192, 216, 255);
+			SetStretchTop(_detailMeta.rectTransform, 182f, 136f, 44f, 26f);
+
+			_detailStatusChip = CreateRoundedImage("StatusChip", headerRect, new Color32(255, 255, 255, 36), 17);
+			_detailStatusChip.raycastTarget = false;
+			SetAnchor(_detailStatusChip.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-26f, -22f), new Vector2(168f, 34f));
+			_detailStatus = CreateText("Text", _detailStatusChip.rectTransform, string.Empty, 17, FontStyles.Bold, TextAlignmentOptions.Center);
+			_detailStatus.raycastTarget = false;
+			SetStretchOffsets(_detailStatus.rectTransform, 10f, 0f, 10f, 0f);
+
+			_detailBody = CreateRect("DetailBody", detailPanel);
+			SetStretchOffsets(_detailBody, 28f, DetailBottomBarHeight + 6f, 24f, DetailHeaderHeight + 4f);
+			_detailLeftColumn = CreateRect("LeftColumn", _detailBody);
+			_detailRightColumn = CreateRect("RightColumn", _detailBody);
+
+			ScrollRect leftScroll = CreateMaskedScrollRect("LeftScroll", _detailLeftColumn, out RectTransform leftContent);
+			Stretch(leftScroll.GetComponent<RectTransform>());
+			leftScroll.scrollSensitivity = 40f;
+			VerticalLayoutGroup leftLayout = leftContent.gameObject.AddComponent<VerticalLayoutGroup>();
+			leftLayout.padding = new RectOffset(0, 12, 0, 8);
+			leftLayout.spacing = 12f;
+			leftLayout.childControlWidth = true;
+			leftLayout.childControlHeight = false;
+			leftLayout.childForceExpandWidth = true;
+			leftLayout.childForceExpandHeight = false;
+			ContentSizeFitter leftFitter = leftContent.gameObject.AddComponent<ContentSizeFitter>();
+			leftFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+			CreateSectionHeader(leftContent, "WORD_CMS_FIELD_DIFFICULTY", 0f);
+
+			_difficultyGridLayout = CreateDifficultyGrid(leftContent);
+			_difficultyGridLayout.GetComponent<RectTransform>().gameObject.name = "DifficultyGrid";
+			for (int i = 0; i < DifficultyTypes.Length; i++)
+			{
+				CreateDifficultyCard(_difficultyGridLayout.transform, i);
+			}
+
+			_difficultySummaryText = CreateText("DifficultySummary", leftContent, string.Empty, 17, FontStyles.Normal, TextAlignmentOptions.Left);
+			_difficultySummaryText.color = InkMuted;
+			_difficultySummaryText.raycastTarget = false;
+			AddFixedHeight(_difficultySummaryText.gameObject, 24f);
+
+			CreateBestResultPanel(leftContent);
+			CreateSecondaryActions(leftContent);
+
+			RectTransform rightHeader = CreateRect("SettingsHeader", _detailRightColumn);
+			SetStretchTop(rightHeader, 0f, 0f, 0f, 38f);
+			RectTransform settingsTitle = CreateSectionHeader(rightHeader, "WORD_CMS_SETTINGS_TITLE", 130f);
+			Stretch(settingsTitle);
+			_saveManifestButton = CreateLocalizedButton("SaveManifestButton", rightHeader, "WORD_CMS_SAVE_MANIFEST", SaveSelectedManifest, 116f, 38f);
+			SetAnchor(_saveManifestButton.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-2f, 0f), new Vector2(116f, 38f));
+			StylePillButton(_saveManifestButton, CardSurface, AccentCyan, AccentCyanDark);
+
+			ScrollRect formScroll = CreateMaskedScrollRect("ManifestFormScroll", _detailRightColumn, out RectTransform form);
 			_manifestFormScroll = formScroll;
-			_manifestFormScrollRect = formScroll.GetComponent<RectTransform>();
-			SetStretchOffsets(_manifestFormScrollRect, 28f, ManifestFormBottom, 28f, ActionButtonsTop + ActionButtonHeight + ActionButtonsToFormGap);
+			SetStretchOffsets(formScroll.GetComponent<RectTransform>(), 0f, 0f, 0f, 48f);
+			formScroll.scrollSensitivity = 40f;
 			VerticalLayoutGroup formLayout = form.gameObject.AddComponent<VerticalLayoutGroup>();
-			formLayout.spacing = 14f;
-			formLayout.padding = new RectOffset(Mathf.RoundToInt(ManifestFieldLeftPadding), Mathf.RoundToInt(ManifestFieldRightScrollPadding), 20, 20);
+			formLayout.spacing = 0f;
+			formLayout.padding = new RectOffset(Mathf.RoundToInt(ManifestFieldLeftPadding), Mathf.RoundToInt(ManifestFieldRightScrollPadding), 14, 20);
 			formLayout.childControlWidth = true;
 			formLayout.childControlHeight = false;
+			formLayout.childForceExpandWidth = true;
+			formLayout.childForceExpandHeight = false;
 			ContentSizeFitter formFitter = form.gameObject.AddComponent<ContentSizeFitter>();
 			formFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
 			_manifestFieldGrid = CreateRect("FieldGrid", form);
 			_manifestFieldLayout = _manifestFieldGrid.gameObject.AddComponent<GridLayoutGroup>();
-			_manifestFieldLayout.cellSize = new Vector2(ManifestFieldMinWidth, 116f);
-			_manifestFieldLayout.spacing = new Vector2(ManifestFieldSpacingX, 20f);
+			_manifestFieldLayout.cellSize = new Vector2(ManifestFieldMinWidth, ManifestFieldHeight);
+			_manifestFieldLayout.spacing = new Vector2(ManifestFieldSpacingX, ManifestFieldSpacingY);
 			_manifestFieldLayout.startAxis = GridLayoutGroup.Axis.Horizontal;
 			_manifestFieldLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
 			_manifestFieldLayout.constraintCount = MaxManifestFieldColumnCount;
+			_manifestFieldLayout.childAlignment = TextAnchor.UpperLeft;
 			ContentSizeFitter fieldFitter = _manifestFieldGrid.gameObject.AddComponent<ContentSizeFitter>();
 			fieldFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-			_titleInput = CreateInputField(_manifestFieldGrid, "曲名", "title", "WORD_CMS_FIELD_TITLE");
-			_scoreTitleInput = CreateInputField(_manifestFieldGrid, "谱面标题", "scoreTitle", "WORD_CMS_FIELD_SCORE_TITLE");
-			_userInput = CreateInputField(_manifestFieldGrid, "作者", "userName", "WORD_CMS_FIELD_AUTHOR");
-			_audioInput = CreateInputField(_manifestFieldGrid, "音频", "audioFileName", ReplaceSelectedAudio, out _audioSelectButton, "WORD_CMS_FIELD_AUDIO");
-			_jacketInput = CreateInputField(_manifestFieldGrid, "封面", "jacketFileName", ReplaceSelectedJacket, out _jacketSelectButton, "WORD_CMS_FIELD_JACKET");
-			_scoreInput = CreateInputField(_manifestFieldGrid, "谱面", "scoreFileName", ReplaceSelectedScore, out _scoreSelectButton, "WORD_CMS_FIELD_SCORE");
-			_videoInput = CreateInputField(_manifestFieldGrid, "2DMV", "videoFileName", ReplaceSelectedVideo, out _videoSelectButton, "WORD_CMS_FIELD_VIDEO");
-			_fillerInput = CreateInputField(_manifestFieldGrid, "前置空白秒", "fillerSec", "WORD_CMS_FIELD_FILLER");
-			_durationInput = CreateInputField(_manifestFieldGrid, "编辑时长秒", "secForMusicScoreMaker", "WORD_CMS_FIELD_DURATION");
-			_difficultyButton = CreateDifficultySelector(_manifestFieldGrid);
-			_levelInput = CreateInputField(_manifestFieldGrid, "等级", "playLevel", "WORD_CMS_FIELD_LEVEL");
-			_composerInput = CreateInputField(_manifestFieldGrid, "作曲", "composer", "WORD_CMS_FIELD_COMPOSER");
-			_lyricistInput = CreateInputField(_manifestFieldGrid, "作词", "lyricist", "WORD_CMS_FIELD_LYRICIST");
-			_arrangerInput = CreateInputField(_manifestFieldGrid, "编曲", "arranger", "WORD_CMS_FIELD_ARRANGER");
-			_singerInput = CreateInputField(_manifestFieldGrid, "歌手", "singer", "WORD_CMS_FIELD_SINGER");
-			_collaborationLabelInput = CreateInputField(_manifestFieldGrid, "联动标签", "collaborationLabel", "WORD_CMS_FIELD_COLLABORATION");
-			_descriptionInput = CreateInputField(_manifestFieldGrid, "描述", "description", "WORD_CMS_FIELD_DESCRIPTION");
-			RectTransform saveRow = CreateRect("SaveManifestRow", detailPanel);
-			SetStretchBottom(saveRow, 28f, 28f, 28f, 64f);
-			HorizontalLayoutGroup saveRowGroup = saveRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-			saveRowGroup.childControlWidth = true;
-			saveRowGroup.childControlHeight = true;
-			saveRowGroup.childForceExpandWidth = false;
-			saveRowGroup.childForceExpandHeight = false;
-			saveRowGroup.childAlignment = TextAnchor.MiddleLeft;
-			_saveManifestButton = CreateLocalizedButton("SaveManifestButton", saveRow, "WORD_CMS_SAVE_MANIFEST", SaveSelectedManifest, 230f, 58f);
-			_statusText = CreateText("StatusText", saveRow, string.Empty, 21, FontStyles.Normal, TextAlignmentOptions.Right);
+			_titleInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_TITLE");
+			_scoreTitleInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_SCORE_TITLE");
+			_userInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_AUTHOR");
+			_levelInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_LEVEL");
+			_durationInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_DURATION");
+			_fillerInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_FILLER");
+			_composerInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_COMPOSER");
+			_lyricistInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_LYRICIST");
+			_arrangerInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_ARRANGER");
+			_singerInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_SINGER");
+			_collaborationLabelInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_COLLABORATION");
+			_descriptionInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_DESCRIPTION");
+			_audioInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_AUDIO", ReplaceSelectedAudio, out _audioSelectButton);
+			_jacketInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_JACKET", ReplaceSelectedJacket, out _jacketSelectButton);
+			_scoreInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_SCORE", ReplaceSelectedScore, out _scoreSelectButton);
+			_videoInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_VIDEO", ReplaceSelectedVideo, out _videoSelectButton);
+			_levelInput.onValueChanged.AddListener(OnLevelInputChanged);
+
+			Image bottomDivider = CreateRoundedImage("BottomDivider", detailPanel, DividerColor, 1);
+			bottomDivider.raycastTarget = false;
+			SetStretchBottom(bottomDivider.rectTransform, 24f, DetailBottomBarHeight, 24f, 2f);
+
+			RectTransform bottomBar = CreateRect("BottomBar", detailPanel);
+			SetStretchBottom(bottomBar, 26f, 16f, 22f, 54f);
+			HorizontalLayoutGroup bottomLayout = bottomBar.gameObject.AddComponent<HorizontalLayoutGroup>();
+			bottomLayout.spacing = 10f;
+			bottomLayout.childAlignment = TextAnchor.MiddleRight;
+			bottomLayout.childControlWidth = true;
+			bottomLayout.childControlHeight = true;
+			bottomLayout.childForceExpandWidth = false;
+			bottomLayout.childForceExpandHeight = false;
+
+			_statusText = CreateText("StatusText", bottomBar, string.Empty, 18, FontStyles.Normal, TextAlignmentOptions.Left);
+			_statusText.color = InkMuted;
 			_statusText.raycastTarget = false;
 			LayoutElement statusLayout = _statusText.gameObject.AddComponent<LayoutElement>();
 			statusLayout.flexibleWidth = 1f;
-			statusLayout.minHeight = 58f;
-			statusLayout.preferredHeight = 58f;
+			statusLayout.minWidth = 80f;
+			statusLayout.minHeight = 50f;
+			statusLayout.preferredHeight = 50f;
+
+			_autoButton = CreateLocalizedButton("AutoButton", bottomBar, "WORD_CMS_AUTO", AutoPlaySelected, 98f, 50f);
+			StylePillButton(_autoButton, CardSurface, OutlineColor, InkDark);
+			_editButton = CreateLocalizedButton("EditButton", bottomBar, "WORD_CMS_EDIT", OpenEditor, 98f, 50f);
+			StylePillButton(_editButton, CardSurface, OutlineColor, InkDark);
+			_playButton = CreateLocalizedButton("PlayButton", bottomBar, "WORD_CMS_PLAY", PlaySelected, 124f, 50f);
+			StylePillButton(_playButton, AccentCyan, Color.clear, Color.white);
 
 			BuildSettingsOverlay(root);
 			UpdateSelection(null);
 		}
 
+		private static readonly float[] SettingsFineSteps = { 1f, 0.1f, 0.01f };
+
 		private void BuildSettingsOverlay(RectTransform root)
 		{
-			_settingsOverlay = CreatePanel("SettingsOverlay", root, new Color32(0, 0, 0, 176));
+			_settingsOverlay = CreatePanel("SettingsOverlay", root, new Color32(46, 49, 82, 150));
 			Stretch(_settingsOverlay);
 			_settingsOverlay.gameObject.SetActive(false);
 
-			RectTransform dialog = CreatePanel("SettingsDialog", _settingsOverlay, new Color32(31, 37, 45, 255));
-			SetAnchor(dialog, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(SettingsDialogWidth, SettingsDialogHeight));
+			RectTransform dialogHolder = CreateRect("SettingsDialog", _settingsOverlay);
+			SetAnchor(dialogHolder, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(SettingsDialogWidth, SettingsDialogHeight));
+			RectTransform dialog = CreateCardSurface(dialogHolder, Color.white, 30, 10f);
 
-			VerticalLayoutGroup dialogLayout = dialog.gameObject.AddComponent<VerticalLayoutGroup>();
-			dialogLayout.padding = new RectOffset(28, 28, 24, 24);
-			dialogLayout.spacing = 12f;
-			dialogLayout.childControlWidth = true;
-			dialogLayout.childControlHeight = true;
-			dialogLayout.childForceExpandWidth = true;
-			dialogLayout.childForceExpandHeight = false;
+			LoadSettingsPreviewSprites();
+			BuildSettingsSidebar(dialog);
 
-			TextMeshProUGUI title = CreateLocalizedText("Title", dialog, "WORD_CMS_SETTINGS_TITLE", 34, FontStyles.Bold, TextAlignmentOptions.Left);
-			LayoutElement titleLayout = title.gameObject.AddComponent<LayoutElement>();
-			titleLayout.preferredHeight = 44f;
+			Image dividerImage = CreateImage("SidebarDivider", dialog, SettingsRowDividerColor);
+			dividerImage.raycastTarget = false;
+			RectTransform divider = dividerImage.rectTransform;
+			divider.anchorMin = new Vector2(0f, 0f);
+			divider.anchorMax = new Vector2(0f, 1f);
+			divider.pivot = new Vector2(0f, 0.5f);
+			divider.anchoredPosition = new Vector2(SettingsSidebarWidth, 0f);
+			divider.sizeDelta = new Vector2(1f, -34f);
 
-			RectTransform tabBar = CreateRect("SettingsTabs", dialog);
-			LayoutElement tabBarLayout = tabBar.gameObject.AddComponent<LayoutElement>();
-			tabBarLayout.preferredHeight = SettingsTabHeight;
-			tabBarLayout.minHeight = SettingsTabHeight;
-			HorizontalLayoutGroup tabBarGroup = tabBar.gameObject.AddComponent<HorizontalLayoutGroup>();
-			tabBarGroup.spacing = 4f;
-			tabBarGroup.childAlignment = TextAnchor.MiddleLeft;
-			tabBarGroup.childControlWidth = false;
-			tabBarGroup.childControlHeight = true;
-			tabBarGroup.childForceExpandWidth = false;
-			tabBarGroup.childForceExpandHeight = false;
-			CreateSettingsTab(tabBar, "WORD_CMS_SETTINGS_TAB_GENERAL");
-			CreateSettingsTab(tabBar, "WORD_CMS_SETTINGS_TAB_GAMEPLAY");
-			CreateSettingsTab(tabBar, "WORD_CMS_SETTINGS_TAB_APPEARANCE");
+			RectTransform contentArea = CreateRect("SettingsContent", dialog);
+			contentArea.anchorMin = Vector2.zero;
+			contentArea.anchorMax = Vector2.one;
+			contentArea.pivot = new Vector2(0.5f, 0.5f);
+			contentArea.offsetMin = new Vector2(SettingsContentLeft, SettingsContentBottom);
+			contentArea.offsetMax = new Vector2(-SettingsContentRight, -SettingsContentTop);
 
-			ScrollRect settingsScroll = CreateMaskedScrollRect("SettingsScroll", dialog, out RectTransform settingsContent);
-			_settingsScroll = settingsScroll;
-			settingsScroll.scrollSensitivity = 48f;
-			LayoutElement settingsScrollLayout = settingsScroll.gameObject.AddComponent<LayoutElement>();
-			settingsScrollLayout.preferredHeight = 440f;
-			settingsScrollLayout.minHeight = 240f;
-			settingsScrollLayout.flexibleHeight = 1f;
+			ScrollRect scroll = CreateMaskedScrollRect("SettingsScroll", contentArea, out RectTransform scrollContent);
+			_settingsScroll = scroll;
+			Stretch(scroll.GetComponent<RectTransform>());
+			scroll.scrollSensitivity = 48f;
+			scrollContent.sizeDelta = new Vector2(0f, 520f);
 
-			VerticalLayoutGroup settingsLayout = settingsContent.gameObject.AddComponent<VerticalLayoutGroup>();
-			settingsLayout.padding = new RectOffset(0, 0, 0, 0);
-			settingsLayout.spacing = 0f;
-			settingsLayout.childControlWidth = true;
-			settingsLayout.childControlHeight = false;
-			settingsLayout.childForceExpandWidth = true;
-			settingsLayout.childForceExpandHeight = false;
-			ContentSizeFitter settingsFitter = settingsContent.gameObject.AddComponent<ContentSizeFitter>();
-			settingsFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+			_settingsPages.Clear();
+			_settingsPages.Add(BuildSettingsNotesPage(scrollContent));
+			_settingsPages.Add(BuildSettingsLookPage(scrollContent));
+			_settingsPages.Add(BuildSettingsVolumePage(scrollContent));
+			_settingsPages.Add(BuildSettingsDeckPage(scrollContent));
+			_settingsPages.Add(BuildSettingsMorePage(scrollContent));
 
-			RectTransform generalPage = CreateSettingsPage("GeneralPage", settingsContent, 0);
-			CreateSettingSectionHeader(generalPage, "WORD_CMS_SETTINGS_SECTION_INTERFACE");
-			CreateSettingLanguageSelector(generalPage);
-			CreateSettingFullscreenSelector(generalPage);
-			CreateSettingUiAspectRatioSelector(generalPage);
-			CreateSettingSectionHeader(generalPage, "WORD_CMS_SETTINGS_SECTION_AUDIO");
-			_settingLiveBgmInput = CreateSettingInputRow(generalPage, "WORD_CMS_SETTING_MUSIC_VOLUME", "0.0 - 1.0");
-			_settingLiveSeInput = CreateSettingInputRow(generalPage, "WORD_CMS_SETTING_SE_VOLUME", "0.0 - 1.0");
-
-			RectTransform gameplayPage = CreateSettingsPage("GameplayPage", settingsContent, 1);
-			CreateSettingSectionHeader(gameplayPage, "WORD_CMS_SETTINGS_SECTION_NOTES");
-			_settingNoteSpeedInput = CreateSettingInputRow(gameplayPage, "WORD_CMS_SETTING_NOTE_SPEED", "1.0 - 12.0");
-			_settingTimingAdjustInput = CreateSettingInputRow(gameplayPage, "WORD_CMS_SETTING_TIMING_OFFSET", "-20.0 - 20.0");
-			_settingNoteShowRateInput = CreateSettingInputRow(gameplayPage, "WORD_CMS_SETTING_NOTE_HIDE_RATE", "0 - 100");
-			CreateSettingSectionHeader(gameplayPage, "WORD_CMS_SETTINGS_SECTION_JUDGMENT");
-			CreateSettingSimultaneousLineSelector(gameplayPage);
-			CreateSettingFastLateFlickSelector(gameplayPage);
-			CreateSettingSectionHeader(gameplayPage, "WORD_CMS_SETTINGS_SECTION_SCORE");
-			_settingTeamPowerInput = CreateSettingInputRow(gameplayPage, "WORD_CMS_SETTING_TEAM_POWER", "1 - 999999");
-
-			RectTransform appearancePage = CreateSettingsPage("AppearancePage", settingsContent, 2);
-			CreateSettingSectionHeader(appearancePage, "WORD_CMS_SETTINGS_SECTION_NOTES");
-			CreateSettingNoteSkinSelector(appearancePage);
-			CreateSettingNoteSeSelector(appearancePage);
-			CreateSettingNoteEffectSelector(appearancePage);
-			_settingNoteLineAlphaInput = CreateSettingInputRow(appearancePage, "WORD_CMS_SETTING_NOTE_ALPHA", "10 - 100");
-			_settingGuideLineAlphaInput = CreateSettingInputRow(appearancePage, "WORD_CMS_SETTING_GUIDE_ALPHA", "10 - 100");
-			CreateSettingSectionHeader(appearancePage, "WORD_CMS_SETTINGS_SECTION_LIVE");
-			_settingBackgroundBrightnessInput = CreateSettingInputRow(appearancePage, "WORD_CMS_SETTING_BG_BRIGHTNESS", "0 - 100");
-			CreateSettingMusicInfoDisplayModeSelector(appearancePage);
-			CreateSettingLiveBackgroundModeSelector(appearancePage);
-
-			RectTransform buttonRow = CreateRect("ButtonRow", dialog);
-			LayoutElement buttonRowLayout = buttonRow.gameObject.AddComponent<LayoutElement>();
-			buttonRowLayout.preferredHeight = 58f;
-			buttonRowLayout.minHeight = 58f;
-			HorizontalLayoutGroup buttonRowGroup = buttonRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-			buttonRowGroup.spacing = 14f;
-			buttonRowGroup.childAlignment = TextAnchor.MiddleRight;
-			buttonRowGroup.childControlWidth = false;
-			buttonRowGroup.childControlHeight = false;
-			buttonRowGroup.childForceExpandWidth = false;
-			buttonRowGroup.childForceExpandHeight = false;
-
-			CreateLocalizedButton("CancelButton", buttonRow, "WORD_CMS_CANCEL", CloseSettings, 150f, 52f);
-			CreateLocalizedButton("SaveButton", buttonRow, "WORD_CMS_SAVE", SaveSettings, 150f, 52f);
 			SetSettingsTab(0);
 		}
 
-		private void CreateSettingsTab(Transform parent, string wordingKey)
+		private void BuildSettingsSidebar(RectTransform dialog)
 		{
-			RectTransform tab = CreateRect("Tab", parent);
-			LayoutElement tabLayout = tab.gameObject.AddComponent<LayoutElement>();
-			tabLayout.preferredWidth = SettingsTabWidth;
-			tabLayout.minWidth = SettingsTabWidth;
-			tabLayout.preferredHeight = SettingsTabHeight;
-			tabLayout.minHeight = SettingsTabHeight;
+			RectTransform sidebar = CreateRect("Sidebar", dialog);
+			sidebar.anchorMin = new Vector2(0f, 0f);
+			sidebar.anchorMax = new Vector2(0f, 1f);
+			sidebar.pivot = new Vector2(0f, 0.5f);
+			sidebar.anchoredPosition = Vector2.zero;
+			sidebar.sizeDelta = new Vector2(SettingsSidebarWidth, 0f);
 
-			Image background = tab.gameObject.AddComponent<Image>();
-			background.color = SettingsTabInactiveColor;
-			Button button = tab.gameObject.AddComponent<Button>();
-			button.targetGraphic = background;
+			Button backButton = CreateSettingsPill(sidebar, "BackButton", L("WORD_CMS_BACK"), CloseSettings, 22f, 22f, 204f, 48f, false, 20, false);
+			AttachWordingKey(backButton, "WORD_CMS_BACK");
+			TextMeshProUGUI chevron = CreateText("Chevron", backButton.transform, "‹", 30, FontStyles.Normal, TextAlignmentOptions.Center);
+			chevron.color = SettingsMutedText;
+			chevron.raycastTarget = false;
+			SetAnchor(chevron.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(46f, 1f), new Vector2(24f, 32f));
+
+			_settingsNavItems.Clear();
+			string[] pageKeys =
+			{
+				"WORD_CMS_SETTINGS_PAGE_NOTES",
+				"WORD_CMS_SETTINGS_PAGE_LOOK",
+				"WORD_CMS_SETTINGS_PAGE_VOLUME",
+				"WORD_CMS_SETTINGS_PAGE_DECK",
+				"WORD_CMS_SETTINGS_PAGE_MORE"
+			};
+			float navY = 94f;
+			for (int i = 0; i < pageKeys.Length; i++)
+			{
+				RectTransform holder = CreateTopLeftRect("Nav" + i, sidebar, 22f, navY, 204f, 44f);
+				Image background = holder.gameObject.AddComponent<Image>();
+				background.color = new Color(0f, 0f, 0f, 0f);
+				ApplyRoundedSprite(background, 14);
+				Image outline = CreateRoundedOutline("Outline", holder, SettingsNavSelectedOutline, 14, 2f);
+				outline.raycastTarget = false;
+				Stretch(outline.rectTransform);
+				Button button = holder.gameObject.AddComponent<Button>();
+				button.targetGraphic = background;
+				button.transition = Selectable.Transition.ColorTint;
+				ColorBlock colors = button.colors;
+				colors.normalColor = Color.white;
+				colors.highlightedColor = new Color(0.95f, 0.97f, 1f, 1f);
+				colors.pressedColor = new Color(0.88f, 0.92f, 0.98f, 1f);
+				colors.selectedColor = Color.white;
+				colors.disabledColor = new Color(0.76f, 0.77f, 0.84f, 0.6f);
+				colors.fadeDuration = 0.08f;
+				button.colors = colors;
+				int index = i;
+				button.onClick.AddListener(() => SetSettingsTab(index));
+
+				TextMeshProUGUI label = CreateLocalizedText("Label", holder, pageKeys[i], 21, FontStyles.Normal, TextAlignmentOptions.Left);
+				label.color = SettingsNavText;
+				label.raycastTarget = false;
+				SetStretchOffsets(label.rectTransform, 18f, 0f, 8f, 0f);
+				_settingsNavItems.Add(new SettingsNavView(button, background, outline, label));
+				navY += 48f;
+			}
+
+			Button saveButton = CreateSettingsPill(sidebar, "SaveSettingsButton", L("WORD_CMS_SAVE"), SaveSettings, 0f, 0f, 204f, 48f, true, 21, true);
+			AttachWordingKey(saveButton, "WORD_CMS_SAVE");
+			RectTransform saveHolder = saveButton.transform.parent as RectTransform;
+			if (saveHolder != null)
+			{
+				saveHolder.anchorMin = new Vector2(0f, 0f);
+				saveHolder.anchorMax = new Vector2(0f, 0f);
+				saveHolder.pivot = new Vector2(0f, 0f);
+				saveHolder.anchoredPosition = new Vector2(22f, 22f);
+				saveHolder.sizeDelta = new Vector2(204f, 48f);
+			}
+		}
+
+		private RectTransform BuildSettingsNotesPage(RectTransform scrollContent)
+		{
+			RectTransform page = CreateSettingsPageObject("NotesPage", scrollContent);
+			SettingsColumn left = new SettingsColumn(page, "LeftColumn", 0f, SettingsColumnWidth);
+			SettingsColumn right = new SettingsColumn(page, "RightColumn", SettingsColumnWidth + SettingsColumnGap, SettingsColumnWidth);
+
+			AddSettingsSection(left, "WORD_CMS_SETTINGS_SECTION_SPEED", 0f);
+			_settingNoteSpeedText = AddSettingsFineStepper(left, "WORD_CMS_SETTING_NOTE_SPEED", () => _settingNoteSpeedValue, value => _settingNoteSpeedValue = value, LiveConfig.MinNoteSpeed, LiveConfig.MaxNoteSpeed, SettingsFineSteps, "0.00", 10f);
+			_settingTimingText = AddSettingsFineStepper(left, "WORD_CMS_SETTING_TIMING_OFFSET", () => _settingTimingValue, value => _settingTimingValue = value, LiveConfig.MinNoteTiming, LiveConfig.MaxNoteTiming, SettingsFineSteps, "0.00", 10f);
+			_settingHideRateText = AddSettingsHideStepper(left, "WORD_CMS_SETTING_NOTE_HIDE_RATE", () => _settingHideRateValue, value => _settingHideRateValue = value, 0f, 100f, 4f);
+			AddSettingsHint(left, "WORD_CMS_SETTING_HIDE_HINT", 2f, 10f);
+
+			AddSettingsSection(right, "WORD_CMS_SETTINGS_SECTION_LOOK_SOUND", 0f);
+			_settingNoteSkinSeg = AddSettingsChoiceRow(right, "WORD_CMS_SETTING_NOTE_SKIN", new[] { "1", "2" }, _settingNoteSkinIndex, OnSettingNoteSkinSelected, 270f, 10f);
+			AddSettingsSkinPreview(right, 10f);
+			_settingNoteAlphaText = AddSettingsCompactStepper(right, "WORD_CMS_SETTING_NOTE_ALPHA", () => _settingNoteAlphaValue, value =>
+			{
+				_settingNoteAlphaValue = value;
+				UpdateSettingsLinePreviews();
+			}, MinVisualAlphaPercent, MaxVisualAlphaPercent, 5f, "F0", 6f);
+			_settingGuideAlphaText = AddSettingsCompactStepper(right, "WORD_CMS_SETTING_GUIDE_ALPHA", () => _settingGuideAlphaValue, value =>
+			{
+				_settingGuideAlphaValue = value;
+				UpdateSettingsLinePreviews();
+			}, MinVisualAlphaPercent, MaxVisualAlphaPercent, 5f, "F0", 10f);
+			AddSettingsLinePreviews(right, 12f);
+			_settingNoteSeSeg = AddSettingsChoiceRow(right, "WORD_CMS_SETTING_NOTE_SE", new[] { "1", "2" }, _settingNoteSeIndex, OnSettingNoteSeSelected, 270f, 6f);
+			AddSettingsTapTestRow(right, 6f);
+
+			ApplySettingsPageHeight(page, left, right);
+			return page;
+		}
+
+		private RectTransform BuildSettingsLookPage(RectTransform scrollContent)
+		{
+			RectTransform page = CreateSettingsPageObject("LookPage", scrollContent);
+			SettingsColumn left = new SettingsColumn(page, "LeftColumn", 0f, SettingsColumnWidth);
+			SettingsColumn right = new SettingsColumn(page, "RightColumn", SettingsColumnWidth + SettingsColumnGap, SettingsColumnWidth);
+
+			AddSettingsSection(left, "WORD_CMS_SETTINGS_PAGE_LOOK", 0f);
+			_settingBrightnessText = AddSettingsCompactStepper(left, "WORD_CMS_SETTING_BG_BRIGHTNESS", () => _settingBrightnessValue, value => _settingBrightnessValue = value, LiveConfig.MinBrightness, LiveConfig.MaxBrightness, 10f, "F0", 8f);
+			_settingNoteEffectSeg = AddSettingsChoiceRow(left, "WORD_CMS_SETTING_NOTE_EFFECT", new[] { L("WORD_CMS_SETTING_EFFECT_STANDARD"), L("WORD_CMS_SETTING_EFFECT_COMPACT") }, _settingNoteEffectIndex, OnSettingNoteEffectSelected, 270f, 8f);
+			_settingMusicInfoSeg = AddSettingsChoiceRow(left, "WORD_CMS_SETTING_MUSIC_INFO", new[] { L("WORD_CMS_MODE_CUSTOM_SCORE"), L("WORD_CMS_MODE_NORMAL") }, _settingMusicInfoDisplayMode == LiveSettingData.MusicInfoDisplayModeNormal ? 1 : 0, OnSettingMusicInfoSelected, 320f, 8f, 16);
+			_settingLiveBackgroundSeg = AddSettingsChoiceRow(left, "WORD_CMS_SETTING_LIVE_BACKGROUND", new[] { "2DMV", L("WORD_CMS_COVER") }, _settingLiveBackgroundMode == LiveSettingData.CustomMusicScoreBackgroundModeJacket ? 1 : 0, OnSettingLiveBackgroundSelected, 270f, 8f);
+			_settingMvLineSwitch = AddSettingsSwitchRow(left, "WORD_CMS_SETTING_MV_LINE", _settingMvLineEnabled, value => _settingMvLineEnabled = value, "WORD_CMS_SETTING_MV_LINE_HINT", 8f);
+
+			AddSettingsSection(right, "WORD_CMS_SETTINGS_SECTION_ASSIST", 0f);
+			_settingSimultaneousLineSwitch = AddSettingsSwitchRow(right, "WORD_CMS_SETTING_MULTI_LINE", _settingSimultaneousLineEnabled, value => _settingSimultaneousLineEnabled = value, "WORD_CMS_SETTING_MULTI_LINE_HINT", 8f);
+			_settingFastLateFlickSwitch = AddSettingsSwitchRow(right, "WORD_CMS_SETTING_JUDGE_DISPLAY", _settingFastLateFlickEnabled, value => _settingFastLateFlickEnabled = value, "WORD_CMS_SETTING_JUDGE_DISPLAY_HINT", 4f);
+
+			ApplySettingsPageHeight(page, left, right);
+			return page;
+		}
+
+		private RectTransform BuildSettingsVolumePage(RectTransform scrollContent)
+		{
+			RectTransform page = CreateSettingsPageObject("VolumePage", scrollContent);
+			SettingsColumn left = new SettingsColumn(page, "LeftColumn", 0f, SettingsColumnWidth);
+			SettingsColumn right = new SettingsColumn(page, "RightColumn", SettingsColumnWidth + SettingsColumnGap, SettingsColumnWidth);
+
+			AddSettingsSection(left, "WORD_CMS_SETTINGS_SECTION_LIVE_VOLUME", 0f);
+			_settingBgmSlider = AddSettingsVolumeSlider(left, "WORD_CMS_SETTING_SONG_VOLUME", _settingBgmValue, value => _settingBgmValue = value, 6f);
+			_settingSeSlider = AddSettingsVolumeSlider(left, "WORD_CMS_SETTING_TAP_VOLUME", _settingSeValue, value => _settingSeValue = value, 8f);
+			AddSettingsHint(left, "WORD_CMS_SETTINGS_VOLUME_HINT", 4f, 10f);
+
+			ApplySettingsPageHeight(page, left, right);
+			return page;
+		}
+
+		private RectTransform BuildSettingsDeckPage(RectTransform scrollContent)
+		{
+			RectTransform page = CreateSettingsPageObject("DeckPage", scrollContent);
+			SettingsColumn left = new SettingsColumn(page, "LeftColumn", 0f, SettingsColumnWidth);
+			SettingsColumn right = new SettingsColumn(page, "RightColumn", SettingsColumnWidth + SettingsColumnGap, SettingsColumnWidth);
+
+			AddSettingsSection(left, "WORD_CMS_SETTINGS_SECTION_DECK", 0f);
+			RectTransform row = left.Add("TeamPowerRow", 48f, 6f);
+			TextMeshProUGUI label = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_TEAM_POWER", 21, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.color = InkDark;
+			label.raycastTarget = false;
+			SetStretchOffsets(label.rectTransform, 0f, 0f, 214f, 0f);
+			_settingTeamPowerInput = CreateSettingsInputChip(row, left.Width - 200f, 3f, 200f, 42f);
+			AddSettingsHint(left, "WORD_CMS_SETTING_TEAM_POWER_HINT", 2f, 10f);
+
+			ApplySettingsPageHeight(page, left, right);
+			return page;
+		}
+
+		private RectTransform BuildSettingsMorePage(RectTransform scrollContent)
+		{
+			RectTransform page = CreateSettingsPageObject("MorePage", scrollContent);
+			SettingsColumn left = new SettingsColumn(page, "LeftColumn", 0f, SettingsColumnWidth);
+			SettingsColumn right = new SettingsColumn(page, "RightColumn", SettingsColumnWidth + SettingsColumnGap, SettingsColumnWidth);
+
+			AddSettingsSection(left, "WORD_CMS_SETTINGS_SECTION_GENERAL", 0f);
+			_settingLanguageSeg = AddSettingsFullChoice(left, "WORD_CMS_LANGUAGE", GetSettingsLanguageLabels(), GetSettingLanguageIndex(), OnSettingLanguageSelected, 12f, 17);
+			if (ShouldShowDesktopFullscreenSetting())
+			{
+				_settingFullscreenSwitch = AddSettingsSwitchRow(left, "WORD_CMS_SETTING_FULLSCREEN", _settingFullscreenEnabled, value => _settingFullscreenEnabled = value, null, 8f);
+			}
+
+			AddSettingsSection(right, "WORD_CMS_SETTINGS_SECTION_INTERFACE", 0f);
+			AddSettingsAspectRatioGrid(right, 8f);
+
+			ApplySettingsPageHeight(page, left, right);
+			return page;
+		}
+
+		private static RectTransform CreateSettingsPageObject(string name, RectTransform scrollContent)
+		{
+			RectTransform page = CreateRect(name, scrollContent);
+			page.anchorMin = new Vector2(0f, 1f);
+			page.anchorMax = new Vector2(1f, 1f);
+			page.pivot = new Vector2(0.5f, 1f);
+			page.anchoredPosition = Vector2.zero;
+			page.sizeDelta = new Vector2(0f, 520f);
+			return page;
+		}
+
+		private static void ApplySettingsPageHeight(RectTransform page, SettingsColumn left, SettingsColumn right)
+		{
+			page.sizeDelta = new Vector2(0f, Mathf.Max(left.Y, right.Y) + 24f);
+		}
+
+		private static void AddSettingsSection(SettingsColumn col, string titleKey, float gapBefore)
+		{
+			col.Space(gapBefore);
+			RectTransform row = col.Add("Section", 42f, 6f);
+			Image bar = CreateRoundedImage("Accent", row, AccentCyan, 2);
+			bar.raycastTarget = false;
+			SetAnchor(bar.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(6f, 0f), new Vector2(7f, 26f));
+			bar.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -12f);
+
+			TextMeshProUGUI title = CreateLocalizedText("Title", row, titleKey, 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			title.color = InkDark;
+			title.raycastTarget = false;
+			SetStretchOffsets(title.rectTransform, 24f, 0f, 0f, 0f);
+		}
+
+		private static void AddSettingsHint(SettingsColumn col, string wordingKey, float gapBefore, float gapAfter)
+		{
+			col.Space(gapBefore);
+			RectTransform row = col.Add("Hint", 42f, gapAfter);
+			TextMeshProUGUI text = CreateLocalizedText("Text", row, wordingKey, 15, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+			text.color = SettingsMutedText;
+			text.enableWordWrapping = true;
+			text.overflowMode = TextOverflowModes.Overflow;
+			text.raycastTarget = false;
+			Stretch(text.rectTransform);
+		}
+
+		private static string FormatSettingsNumber(float value, string format)
+		{
+			return value.ToString(format, CultureInfo.InvariantCulture);
+		}
+
+		private static void AttachWordingKey(Button button, string wordingKey)
+		{
+			if (button == null)
+			{
+				return;
+			}
+			TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+			if (label != null)
+			{
+				label.gameObject.AddComponent<LocalizedTMPText>().SetKey(wordingKey);
+			}
+		}
+
+		private static RectTransform CreateTopLeftRect(string name, Transform parent, float x, float y, float width, float height)
+		{
+			RectTransform rect = CreateRect(name, parent);
+			SetAnchor(rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -y), new Vector2(width, height));
+			return rect;
+		}
+
+		private static Button CreateSettingsPill(Transform parent, string name, string label, UnityEngine.Events.UnityAction onClick, float x, float y, float width, float height, bool accent = false, int fontSize = 20, bool bold = true)
+		{
+			RectTransform holder = CreateTopLeftRect(name, parent, x, y, width, height);
+			int radius = Mathf.RoundToInt(height * 0.5f);
+
+			Image shadow = CreateRoundedImage("Shadow", holder, new Color32(75, 79, 132, 34), radius);
+			shadow.raycastTarget = false;
+			Stretch(shadow.rectTransform);
+			shadow.rectTransform.offsetMin = new Vector2(0f, -3f);
+			shadow.rectTransform.offsetMax = new Vector2(0f, -1f);
+
+			GameObject surfaceObject = new GameObject("Surface", typeof(RectTransform), typeof(Image), typeof(Button));
+			surfaceObject.transform.SetParent(holder, false);
+			RectTransform surfaceRect = surfaceObject.GetComponent<RectTransform>();
+			Stretch(surfaceRect);
+			Image surface = surfaceObject.GetComponent<Image>();
+			surface.color = accent ? AccentCyan : Color.white;
+			ApplyRoundedSprite(surface, radius);
+			if (!accent)
+			{
+				Image outline = CreateImage("Outline", surfaceRect, SettingsPillOutline);
+				outline.raycastTarget = false;
+				Stretch(outline.rectTransform);
+				ApplyRoundedOutlineSprite(outline, radius, 2f);
+			}
+
+			Button button = surfaceObject.GetComponent<Button>();
+			button.targetGraphic = surface;
 			button.transition = Selectable.Transition.ColorTint;
 			ColorBlock colors = button.colors;
 			colors.normalColor = Color.white;
-			colors.highlightedColor = new Color32(226, 236, 246, 255);
-			colors.pressedColor = new Color32(198, 216, 232, 255);
+			colors.highlightedColor = new Color(0.95f, 0.97f, 1f, 1f);
+			colors.pressedColor = new Color(0.86f, 0.92f, 0.98f, 1f);
 			colors.selectedColor = Color.white;
-			colors.disabledColor = new Color32(120, 126, 132, 120);
+			colors.disabledColor = new Color(0.76f, 0.77f, 0.84f, 0.6f);
+			colors.fadeDuration = 0.08f;
 			button.colors = colors;
-			int index = _settingsTabs.Count;
-			button.onClick.AddListener(() => SetSettingsTab(index));
+			if (onClick != null)
+			{
+				button.onClick.AddListener(onClick);
+			}
 
-			TextMeshProUGUI label = CreateLocalizedText("Label", tab, wordingKey, 21, FontStyles.Bold, TextAlignmentOptions.Center);
+			TextMeshProUGUI text = CreateText("Label", surfaceRect, label, fontSize, bold ? FontStyles.Bold : FontStyles.Normal, TextAlignmentOptions.Center);
+			text.color = accent ? Color.white : InkDark;
+			text.raycastTarget = false;
+			Stretch(text.rectTransform);
+			text.rectTransform.offsetMin = new Vector2(8f, 0f);
+			text.rectTransform.offsetMax = new Vector2(-8f, 0f);
+			return button;
+		}
+
+		private SettingsSegmentedView CreateSettingsSegmented(Transform parent, string name, string[] labels, int selected, float x, float y, float width, float height, Action<int> onSelected, int fontSize = 19)
+		{
+			RectTransform holder = CreateTopLeftRect(name, parent, x, y, width, height);
+			Image trough = holder.gameObject.AddComponent<Image>();
+			trough.color = SettingsTrough;
+			int radius = Mathf.RoundToInt(height * 0.5f);
+			ApplyRoundedSprite(trough, radius);
+			Image outline = CreateImage("Outline", holder, SettingsHairline);
+			outline.raycastTarget = false;
+			Stretch(outline.rectTransform);
+			ApplyRoundedOutlineSprite(outline, radius, 1f);
+
+			int count = labels.Length;
+			const float pad = 4f;
+			const float gap = 4f;
+			float segmentWidth = (width - pad * 2f - gap * (count - 1)) / count;
+			float segmentHeight = height - pad * 2f;
+			SettingsSegmentedView view = new SettingsSegmentedView
+			{
+				Fills = new Image[count],
+				Labels = new TextMeshProUGUI[count],
+				Buttons = new Button[count]
+			};
+
+			for (int i = 0; i < count; i++)
+			{
+				RectTransform segRect = CreateTopLeftRect("Segment" + i, holder, pad + i * (segmentWidth + gap), pad, segmentWidth, segmentHeight);
+				Image fill = segRect.gameObject.AddComponent<Image>();
+				ApplyRoundedSprite(fill, Mathf.RoundToInt(segmentHeight * 0.5f));
+				Button button = segRect.gameObject.AddComponent<Button>();
+				button.targetGraphic = fill;
+				button.transition = Selectable.Transition.None;
+				int index = i;
+				button.onClick.AddListener(() => onSelected?.Invoke(index));
+
+				TextMeshProUGUI label = CreateText("Label", segRect, labels[i], fontSize, FontStyles.Normal, TextAlignmentOptions.Center);
+				label.raycastTarget = false;
+				Stretch(label.rectTransform);
+				label.rectTransform.offsetMin = new Vector2(4f, 0f);
+				label.rectTransform.offsetMax = new Vector2(-4f, 0f);
+
+				view.Fills[i] = fill;
+				view.Labels[i] = label;
+				view.Buttons[i] = button;
+			}
+
+			UpdateSettingsSegmented(view, selected);
+			return view;
+		}
+
+		private static void UpdateSettingsSegmented(SettingsSegmentedView view, int selected)
+		{
+			if (view == null || view.Fills == null)
+			{
+				return;
+			}
+			view.Selected = Mathf.Clamp(selected, 0, view.Fills.Length - 1);
+			for (int i = 0; i < view.Fills.Length; i++)
+			{
+				bool on = i == view.Selected;
+				if (view.Fills[i] != null)
+				{
+					view.Fills[i].color = on ? AccentCyan : new Color(0f, 0f, 0f, 0f);
+				}
+				if (view.Labels[i] != null)
+				{
+					view.Labels[i].fontStyle = on ? FontStyles.Bold : FontStyles.Normal;
+					view.Labels[i].color = on ? Color.white : InkDark;
+				}
+			}
+		}
+
+		private static void SetSettingsSegmentedLabel(SettingsSegmentedView view, int index, string text)
+		{
+			if (view == null || view.Labels == null || index < 0 || index >= view.Labels.Length || view.Labels[index] == null)
+			{
+				return;
+			}
+			view.Labels[index].text = text;
+		}
+
+		private TextMeshProUGUI AddSettingsFineStepper(SettingsColumn col, string labelKey, Func<float> getter, Action<float> setter, float min, float max, float[] steps, string format, float gapAfter)
+		{
+			float value = Mathf.Clamp(getter != null ? getter() : min, min, max);
+			RectTransform header = col.Add("StepperHeader", 36f, 8f);
+			TextMeshProUGUI label = CreateLocalizedText("Label", header, labelKey, 21, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.color = InkDark;
 			label.raycastTarget = false;
-			label.color = SettingsTabInactiveTextColor;
-			Stretch(label.rectTransform);
+			SetStretchOffsets(label.rectTransform, 0f, 0f, 124f, 0f);
 
-			Image underline = CreateImage("Underline", tab, SettingsAccentColor);
-			underline.raycastTarget = false;
-			SetStretchBottom(underline.rectTransform, 0f, 0f, 0f, 3f);
+			Image chip = CreateRoundedImage("ValueChip", header, SettingsValueChip, 10);
+			chip.raycastTarget = false;
+			SetAnchor(chip.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, 0f), new Vector2(96f, 34f));
+			TextMeshProUGUI valueText = CreateText("Value", chip.rectTransform, FormatSettingsNumber(value, format), 19, FontStyles.Normal, TextAlignmentOptions.Center);
+			valueText.color = InkDark;
+			valueText.raycastTarget = false;
+			Stretch(valueText.rectTransform);
 
-			_settingsTabs.Add(new SettingsTabView(button, background, underline, label));
+			RectTransform buttons = col.Add("StepperButtons", 44f, gapAfter);
+			int stepCount = steps.Length;
+			int buttonCount = stepCount * 2;
+			const float gap = 8f;
+			float buttonWidth = (col.Width - gap * (buttonCount - 1)) / buttonCount;
+			for (int i = 0; i < buttonCount; i++)
+			{
+				bool minus = i < stepCount;
+				float step = steps[minus ? i : buttonCount - 1 - i];
+				float delta = minus ? -step : step;
+				string text = (minus ? "−" : "+") + step.ToString("0.##", CultureInfo.InvariantCulture);
+				Button button = CreateSettingsPill(buttons, "StepButton", text, null, i * (buttonWidth + gap), 0f, buttonWidth, 44f, false, 19, true);
+				button.onClick.AddListener(() =>
+				{
+					float current = getter != null ? Mathf.Clamp(getter(), min, max) : value;
+					float next = Mathf.Clamp(Mathf.Round((current + delta) * 100f) / 100f, min, max);
+					if (Mathf.Approximately(next, current))
+					{
+						return;
+					}
+					value = next;
+					valueText.text = FormatSettingsNumber(value, format);
+					setter?.Invoke(value);
+				});
+			}
+			return valueText;
+		}
+
+		private TextMeshProUGUI AddSettingsHideStepper(SettingsColumn col, string labelKey, Func<float> getter, Action<float> setter, float min, float max, float gapAfter)
+		{
+			float value = Mathf.Clamp(Mathf.Round(getter != null ? getter() : min), min, max);
+			RectTransform row = col.Add("HideStepperRow", 44f, gapAfter);
+			const float gap = 8f;
+			const float buttonWidth = 60f;
+			const float chipWidth = 68f;
+			const float buttonHeight = 40f;
+			float totalWidth = buttonWidth * 4f + chipWidth + gap * 4f;
+			TextMeshProUGUI label = CreateLocalizedText("Label", row, labelKey, 21, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.color = InkDark;
+			label.raycastTarget = false;
+			SetStretchOffsets(label.rectTransform, 0f, 0f, totalWidth + 12f, 0f);
+
+			TextMeshProUGUI valueText = null;
+			float x = row.sizeDelta.x - totalWidth;
+			float[] deltas = { -10f, -1f, 0f, 1f, 10f };
+			for (int i = 0; i < deltas.Length; i++)
+			{
+				float delta = deltas[i];
+				if (delta == 0f)
+				{
+					Image chip = CreateRoundedImage("ValueChip", row, SettingsValueChip, 10);
+					chip.raycastTarget = false;
+					SetAnchor(chip.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -3f), new Vector2(chipWidth, 38f));
+					valueText = CreateText("Value", chip.rectTransform, FormatSettingsNumber(value, "F0"), 19, FontStyles.Normal, TextAlignmentOptions.Center);
+					valueText.color = InkDark;
+					valueText.raycastTarget = false;
+					Stretch(valueText.rectTransform);
+					x += chipWidth + gap;
+					continue;
+				}
+				bool minus = delta < 0f;
+				string text = (minus ? "−" : "+") + Mathf.Abs(delta).ToString("0", CultureInfo.InvariantCulture);
+				Button button = CreateSettingsPill(row, "HideStep", text, null, x, 2f, buttonWidth, buttonHeight, false, 19, true);
+				button.onClick.AddListener(() =>
+				{
+					float current = getter != null ? Mathf.Clamp(Mathf.Round(getter()), min, max) : value;
+					float next = Mathf.Clamp(Mathf.Round(current + delta), min, max);
+					if (Mathf.Approximately(next, current))
+					{
+						return;
+					}
+					value = next;
+					if (valueText != null)
+					{
+						valueText.text = FormatSettingsNumber(value, "F0");
+					}
+					setter?.Invoke(value);
+				});
+				x += buttonWidth + gap;
+			}
+			return valueText;
+		}
+
+		private TextMeshProUGUI AddSettingsCompactStepper(SettingsColumn col, string labelKey, Func<float> getter, Action<float> setter, float min, float max, float step, string format, float gapAfter)
+		{
+			float value = Mathf.Clamp(getter != null ? getter() : min, min, max);
+			RectTransform row = col.Add("CompactStepperRow", 46f, gapAfter);
+			const float gap = 8f;
+			const float buttonWidth = 44f;
+			const float chipWidth = 76f;
+			const float height = 40f;
+			float totalWidth = buttonWidth * 2f + chipWidth + gap * 2f;
+			TextMeshProUGUI label = CreateLocalizedText("Label", row, labelKey, 21, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.color = InkDark;
+			label.raycastTarget = false;
+			SetStretchOffsets(label.rectTransform, 0f, 0f, totalWidth + 12f, 0f);
+
+			float startX = row.sizeDelta.x - totalWidth;
+			Button minusButton = CreateSettingsPill(row, "Minus", "−", null, startX, 3f, buttonWidth, height, false, 22, true);
+			Image chip = CreateRoundedImage("ValueChip", row, SettingsValueChip, 10);
+			chip.raycastTarget = false;
+			SetAnchor(chip.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(startX + buttonWidth + gap, -3f), new Vector2(chipWidth, height));
+			TextMeshProUGUI valueText = CreateText("Value", chip.rectTransform, FormatSettingsNumber(value, format), 19, FontStyles.Normal, TextAlignmentOptions.Center);
+			valueText.color = InkDark;
+			valueText.raycastTarget = false;
+			Stretch(valueText.rectTransform);
+			Button plusButton = CreateSettingsPill(row, "Plus", "+", null, startX + buttonWidth + gap + chipWidth + gap, 3f, buttonWidth, height, false, 22, true);
+
+			minusButton.onClick.AddListener(() =>
+			{
+				float current = getter != null ? Mathf.Clamp(getter(), min, max) : value;
+				float next = Mathf.Clamp(Mathf.Round(current - step), min, max);
+				if (Mathf.Approximately(next, current))
+				{
+					return;
+				}
+				value = next;
+				valueText.text = FormatSettingsNumber(value, format);
+				setter?.Invoke(value);
+			});
+			plusButton.onClick.AddListener(() =>
+			{
+				float current = getter != null ? Mathf.Clamp(getter(), min, max) : value;
+				float next = Mathf.Clamp(Mathf.Round(current + step), min, max);
+				if (Mathf.Approximately(next, current))
+				{
+					return;
+				}
+				value = next;
+				valueText.text = FormatSettingsNumber(value, format);
+				setter?.Invoke(value);
+			});
+			return valueText;
+		}
+
+		private SettingsSegmentedView AddSettingsChoiceRow(SettingsColumn col, string labelKey, string[] labels, int selected, Action<int> onSelected, float controlWidth, float gapAfter, int fontSize = 19)
+		{
+			RectTransform row = col.Add("ChoiceRow", 48f, gapAfter);
+			TextMeshProUGUI label = CreateLocalizedText("Label", row, labelKey, 21, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.color = InkDark;
+			label.raycastTarget = false;
+			SetStretchOffsets(label.rectTransform, 0f, 0f, controlWidth + 16f, 0f);
+			return CreateSettingsSegmented(row, "Segmented", labels, selected, row.sizeDelta.x - controlWidth, 2f, controlWidth, 44f, onSelected, fontSize);
+		}
+
+		private SettingsSegmentedView AddSettingsFullChoice(SettingsColumn col, string labelKey, string[] labels, int selected, Action<int> onSelected, float gapAfter, int fontSize = 19)
+		{
+			RectTransform row = col.Add("FullChoiceRow", 88f, gapAfter);
+			TextMeshProUGUI label = CreateLocalizedText("Label", row, labelKey, 21, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.color = InkDark;
+			label.raycastTarget = false;
+			SetStretchTop(label.rectTransform, 0f, 0f, 0f, 28f);
+			return CreateSettingsSegmented(row, "Segmented", labels, selected, 0f, 34f, col.Width, 44f, onSelected, fontSize);
+		}
+
+		private void AddSettingsSkinPreview(SettingsColumn col, float gapAfter)
+		{
+			RectTransform box = col.Add("SkinPreview", 96f, gapAfter);
+			Image background = box.gameObject.AddComponent<Image>();
+			background.color = SettingsTrough;
+			ApplyRoundedSprite(background, 16);
+			background.raycastTarget = false;
+
+			_settingSkinPreviewImage = CreateImage("Preview", box, Color.white);
+			_settingSkinPreviewImage.raycastTarget = false;
+			_settingSkinPreviewImage.preserveAspect = true;
+			_settingSkinPreviewImage.enabled = false;
+			SetAnchor(_settingSkinPreviewImage.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(col.Width - 48f, 76f));
+
+			_settingSkinPreviewEmptyText = CreateLocalizedText("Empty", box, "WORD_CMS_SETTING_SKIN_PREVIEW_EMPTY", 17, FontStyles.Normal, TextAlignmentOptions.Center);
+			_settingSkinPreviewEmptyText.color = SettingsMutedText;
+			_settingSkinPreviewEmptyText.raycastTarget = false;
+			Stretch(_settingSkinPreviewEmptyText.rectTransform);
+		}
+
+		private void AddSettingsLinePreviews(SettingsColumn col, float gapAfter)
+		{
+			RectTransform row = col.Add("LinePreviews", 112f, gapAfter);
+			float boxWidth = (col.Width - 12f) * 0.5f;
+			CreateSettingsLinePreviewBox(row, "LongPreview", 0f, boxWidth, 112f, "WORD_CMS_SETTING_NOTE_LONG_PREVIEW", _settingLongPreviewSprite, out _settingLongPreviewImage);
+			CreateSettingsLinePreviewBox(row, "GuidePreview", boxWidth + 12f, boxWidth, 112f, "WORD_CMS_SETTING_GUIDE_PREVIEW", _settingGuidePreviewSprite, out _settingGuidePreviewImage);
+			UpdateSettingsLinePreviews();
+		}
+
+		private void CreateSettingsLinePreviewBox(Transform parent, string name, float x, float width, float height, string labelKey, Sprite sprite, out Image previewImage)
+		{
+			RectTransform box = CreateTopLeftRect(name, parent, x, 0f, width, height);
+			Image background = box.gameObject.AddComponent<Image>();
+			background.color = SettingsPreviewBg;
+			ApplyRoundedSprite(background, 16);
+			background.raycastTarget = false;
+			RectMask2D mask = box.gameObject.AddComponent<RectMask2D>();
+			mask.padding = Vector4.zero;
+
+			previewImage = CreateImage("Preview", box, Color.white);
+			previewImage.sprite = sprite;
+			previewImage.preserveAspect = true;
+			previewImage.raycastTarget = false;
+			previewImage.enabled = sprite != null;
+			SetAnchor(previewImage.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width * 0.68f, height));
+
+			TextMeshProUGUI label = CreateLocalizedText("Label", box, labelKey, 17, FontStyles.Bold, TextAlignmentOptions.TopLeft);
+			label.color = Color.white;
+			label.raycastTarget = false;
+			SetStretchTop(label.rectTransform, 14f, 8f, 14f, 24f);
+		}
+
+		private void AddSettingsTapTestRow(SettingsColumn col, float gapAfter)
+		{
+			RectTransform row = col.Add("TapTestRow", 44f, gapAfter);
+			const float labelWidth = 116f;
+			const float gap = 8f;
+			float buttonWidth = (col.Width - labelWidth - gap * 3f) / 4f;
+			TextMeshProUGUI label = CreateLocalizedText("Label", row, "WORD_CMS_SETTING_TAP_TEST", 20, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.color = InkDark;
+			label.raycastTarget = false;
+			SetAnchor(label.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(labelWidth - 8f, 44f));
+
+			string[] keys = { "WORD_CMS_SETTING_TAP", "WORD_CMS_SETTING_FLICK", "WORD_CMS_SETTING_LONG", "WORD_CMS_SETTING_TRACE" };
+			string[] cues = { LiveSoundDefine.SE_LIVE_PERFECT, LiveSoundDefine.SE_LIVE_FLICK, LiveSoundDefine.SE_LIVE_LONG, LiveSoundDefine.SE_LIVE_TRACE };
+			for (int i = 0; i < keys.Length; i++)
+			{
+				int index = i;
+				Button button = CreateSettingsPill(row, "TestButton" + i, L(keys[i]), null, labelWidth + i * (buttonWidth + gap), 1f, buttonWidth, 42f, false, 18, true);
+				AttachWordingKey(button, keys[i]);
+				button.onClick.AddListener(() => PlaySettingTestSound(cues[index], index == 2));
+			}
+		}
+
+		private SettingsSwitchView AddSettingsSwitchRow(SettingsColumn col, string labelKey, bool initial, Action<bool> onChanged, string hintKey, float gapAfter)
+		{
+			RectTransform row = col.Add("SwitchRow", 46f, hintKey == null ? gapAfter : 0f);
+			TextMeshProUGUI label = CreateLocalizedText("Label", row, labelKey, 21, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.color = InkDark;
+			label.raycastTarget = false;
+			SetStretchOffsets(label.rectTransform, 0f, 0f, 82f, 0f);
+
+			RectTransform trackRect = CreateRect("Switch", row);
+			SetAnchor(trackRect, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(54f, 30f));
+			Image track = trackRect.gameObject.AddComponent<Image>();
+			ApplyRoundedSprite(track, 15);
+			Button button = trackRect.gameObject.AddComponent<Button>();
+			button.targetGraphic = track;
+			button.transition = Selectable.Transition.ColorTint;
+			ColorBlock colors = button.colors;
+			colors.normalColor = Color.white;
+			colors.highlightedColor = new Color(0.95f, 0.96f, 1f, 1f);
+			colors.pressedColor = new Color(0.88f, 0.9f, 0.97f, 1f);
+			colors.selectedColor = Color.white;
+			colors.disabledColor = new Color(0.76f, 0.77f, 0.84f, 0.6f);
+			colors.fadeDuration = 0.08f;
+			button.colors = colors;
+
+			Image knob = CreateRoundedImage("Knob", trackRect, Color.white, 11);
+			knob.raycastTarget = false;
+			SetAnchor(knob.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22f, 22f));
+
+			SettingsSwitchView view = new SettingsSwitchView(track, knob.rectTransform, initial);
+			UpdateSettingsSwitch(view, initial);
+			button.onClick.AddListener(() =>
+			{
+				view.Value = !view.Value;
+				UpdateSettingsSwitch(view, view.Value);
+				onChanged?.Invoke(view.Value);
+			});
+
+			if (!string.IsNullOrEmpty(hintKey))
+			{
+				AddSettingsHint(col, hintKey, 2f, gapAfter);
+			}
+			return view;
+		}
+
+		private static void UpdateSettingsSwitch(SettingsSwitchView view, bool on)
+		{
+			if (view == null)
+			{
+				return;
+			}
+			view.Value = on;
+			if (view.Track != null)
+			{
+				view.Track.color = on ? AccentCyan : SettingsSwitchOff;
+			}
+			if (view.Knob != null)
+			{
+				view.Knob.anchoredPosition = new Vector2(on ? 40f : 14f, 0f);
+			}
+		}
+
+		private SettingsSliderView AddSettingsVolumeSlider(SettingsColumn col, string labelKey, float initial, Action<float> onChanged, float gapAfter)
+		{
+			float value = Mathf.Clamp01(initial);
+			RectTransform row = col.Add("VolumeRow", 48f, gapAfter);
+			TextMeshProUGUI label = CreateLocalizedText("Label", row, labelKey, 21, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.color = InkDark;
+			label.raycastTarget = false;
+			SetAnchor(label.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(114f, 48f));
+
+			RectTransform sliderRect = CreateRect("Slider", row);
+			sliderRect.anchorMin = new Vector2(0f, 0.5f);
+			sliderRect.anchorMax = new Vector2(1f, 0.5f);
+			sliderRect.pivot = new Vector2(0.5f, 0.5f);
+			sliderRect.offsetMin = new Vector2(124f, -14f);
+			sliderRect.offsetMax = new Vector2(-64f, 14f);
+
+			Image track = CreateRoundedImage("Track", sliderRect, new Color32(226, 224, 239, 255), 3);
+			track.raycastTarget = false;
+			SetAnchor(track.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(0f, 6f));
+
+			RectTransform fillArea = CreateRect("Fill Area", sliderRect);
+			fillArea.anchorMin = new Vector2(0f, 0.5f);
+			fillArea.anchorMax = new Vector2(1f, 0.5f);
+			fillArea.pivot = new Vector2(0.5f, 0.5f);
+			fillArea.offsetMin = new Vector2(0f, -3f);
+			fillArea.offsetMax = new Vector2(0f, 3f);
+			Image fill = CreateRoundedImage("Fill", fillArea, AccentCyan, 3);
+			fill.raycastTarget = false;
+			RectTransform fillRect = fill.rectTransform;
+			fillRect.anchorMin = Vector2.zero;
+			fillRect.anchorMax = Vector2.one;
+			fillRect.pivot = new Vector2(0.5f, 0.5f);
+			fillRect.offsetMin = Vector2.zero;
+			fillRect.offsetMax = Vector2.zero;
+
+			RectTransform handleArea = CreateRect("Handle Slide Area", sliderRect);
+			Stretch(handleArea);
+			Image handle = CreateRoundedImage("Handle", handleArea, Color.white, 11);
+			handle.raycastTarget = true;
+			Image handleRing = CreateImage("Ring", handle.rectTransform, SettingsPillOutline);
+			handleRing.raycastTarget = false;
+			Stretch(handleRing.rectTransform);
+			ApplyRoundedOutlineSprite(handleRing, 11, 2f);
+			RectTransform handleRect = handle.rectTransform;
+			handleRect.anchorMin = new Vector2(0f, 0.5f);
+			handleRect.anchorMax = new Vector2(0f, 0.5f);
+			handleRect.pivot = new Vector2(0.5f, 0.5f);
+			handleRect.sizeDelta = new Vector2(22f, 22f);
+
+			Slider slider = sliderRect.gameObject.AddComponent<Slider>();
+			slider.fillRect = fillRect;
+			slider.handleRect = handleRect;
+			slider.targetGraphic = handle;
+			slider.direction = Slider.Direction.LeftToRight;
+			slider.minValue = 0f;
+			slider.maxValue = 1f;
+			slider.wholeNumbers = false;
+			slider.transition = Selectable.Transition.None;
+			slider.value = value;
+
+			TextMeshProUGUI valueText = CreateText("Value", row, Mathf.RoundToInt(value * 100f).ToString(CultureInfo.InvariantCulture), 19, FontStyles.Normal, TextAlignmentOptions.Right);
+			valueText.color = InkDark;
+			valueText.raycastTarget = false;
+			SetAnchor(valueText.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(48f, 48f));
+
+			SettingsSliderView view = new SettingsSliderView(slider, valueText, value);
+			slider.onValueChanged.AddListener(v =>
+			{
+				view.Value = v;
+				if (valueText != null)
+				{
+					valueText.text = Mathf.RoundToInt(v * 100f).ToString(CultureInfo.InvariantCulture);
+				}
+				onChanged?.Invoke(v);
+			});
+			return view;
+		}
+
+		private static void UpdateSettingsSlider(SettingsSliderView view, float value)
+		{
+			if (view == null)
+			{
+				return;
+			}
+			value = Mathf.Clamp01(value);
+			view.Value = value;
+			if (view.Slider != null)
+			{
+				view.Slider.SetValueWithoutNotify(value);
+			}
+			if (view.ValueText != null)
+			{
+				view.ValueText.text = Mathf.RoundToInt(value * 100f).ToString(CultureInfo.InvariantCulture);
+			}
+		}
+
+		private void AddSettingsAspectRatioGrid(SettingsColumn col, float gapAfter)
+		{
+			RectTransform block = col.Add("AspectRatioBlock", 128f, gapAfter);
+			TextMeshProUGUI label = CreateLocalizedText("Label", block, "WORD_CMS_SETTING_UI_ASPECT_RATIO", 21, FontStyles.Normal, TextAlignmentOptions.Left);
+			label.color = InkDark;
+			label.raycastTarget = false;
+			SetStretchTop(label.rectTransform, 0f, 0f, 0f, 28f);
+
+			const int columns = 4;
+			const float gap = 8f;
+			const float buttonHeight = 42f;
+			float buttonWidth = (col.Width - gap * (columns - 1)) / columns;
+			_settingAspectRatioButtons.Clear();
+			_settingAspectRatioFills.Clear();
+			_settingAspectRatioOutlines.Clear();
+			_settingAspectRatioLabels.Clear();
+			int count = ScreenConfig.UiAspectRatioPresets.Length;
+			for (int i = 0; i < count; i++)
+			{
+				int index = i;
+				float x = (i % columns) * (buttonWidth + gap);
+				float y = 36f + (i / columns) * (buttonHeight + gap);
+				Button button = CreateSettingsPill(block, "Aspect" + i, GetAspectRatioLabel(i), null, x, y, buttonWidth, buttonHeight, false, 18, true);
+				button.onClick.AddListener(() => SetSettingUiAspectRatioIndex(index));
+				Image surface = button.GetComponent<Image>();
+				Transform outlineTransform = button.transform.Find("Outline");
+				Image outline = outlineTransform != null ? outlineTransform.GetComponent<Image>() : null;
+				TextMeshProUGUI buttonLabel = button.GetComponentInChildren<TextMeshProUGUI>(true);
+				_settingAspectRatioButtons.Add(button);
+				_settingAspectRatioFills.Add(surface);
+				_settingAspectRatioOutlines.Add(outline);
+				_settingAspectRatioLabels.Add(buttonLabel);
+			}
+			SetSettingUiAspectRatioIndex(_settingUiAspectRatioIndex);
+		}
+
+		private static TMP_InputField CreateSettingsInputChip(Transform parent, float x, float y, float width, float height)
+		{
+			RectTransform holder = CreateTopLeftRect("Input", parent, x, y, width, height);
+			Image background = holder.gameObject.AddComponent<Image>();
+			background.color = SettingsTrough;
+			ApplyRoundedSprite(background, 12);
+			Image outline = CreateImage("Outline", holder, SettingsHairline);
+			outline.raycastTarget = false;
+			Stretch(outline.rectTransform);
+			ApplyRoundedOutlineSprite(outline, 12, 1f);
+
+			RectTransform textArea = CreateRect("Text Area", holder);
+			textArea.gameObject.AddComponent<RectMask2D>();
+			SetStretchOffsets(textArea, 12f, 6f, 12f, 6f);
+			TextMeshProUGUI text = CreateText("Text", textArea, string.Empty, 20, FontStyles.Normal, TextAlignmentOptions.Center);
+			text.color = InkDark;
+			text.raycastTarget = false;
+			Stretch(text.rectTransform);
+			TextMeshProUGUI placeholder = CreateText("Placeholder", textArea, "1 - 999999", 19, FontStyles.Normal, TextAlignmentOptions.Center);
+			placeholder.color = SettingsMutedText;
+			placeholder.raycastTarget = false;
+			Stretch(placeholder.rectTransform);
+
+			TMP_InputField input = holder.gameObject.AddComponent<TMP_InputField>();
+			input.textViewport = textArea;
+			input.textComponent = text;
+			input.placeholder = placeholder;
+			input.targetGraphic = background;
+			input.lineType = TMP_InputField.LineType.SingleLine;
+			input.characterLimit = 7;
+			return input;
+		}
+
+		private void LoadSettingsPreviewSprites()
+		{
+			if (_settingSkinPreviewSprite == null)
+			{
+				_settingSkinPreviewSprite = Resources.Load<Sprite>("cms_note_preview_custom02");
+			}
+			if (_settingLongPreviewSprite == null)
+			{
+				_settingLongPreviewSprite = Resources.Load<Sprite>("cms_note_preview_long");
+			}
+			if (_settingGuidePreviewSprite == null)
+			{
+				_settingGuidePreviewSprite = Resources.Load<Sprite>("cms_note_preview_guide");
+			}
+		}
+
+		private void UpdateSettingsSkinPreview()
+		{
+			if (_settingSkinPreviewImage == null)
+			{
+				return;
+			}
+			Sprite sprite = _settingNoteSkinIndex == 1 ? _settingSkinPreviewSprite : null;
+			_settingSkinPreviewImage.sprite = sprite;
+			_settingSkinPreviewImage.enabled = sprite != null;
+			_settingSkinPreviewImage.color = Color.white;
+			if (_settingSkinPreviewEmptyText != null)
+			{
+				_settingSkinPreviewEmptyText.gameObject.SetActive(sprite == null);
+			}
+		}
+
+		private void UpdateSettingsLinePreviews()
+		{
+			if (_settingLongPreviewImage != null)
+			{
+				Color color = Color.white;
+				color.a = Mathf.Clamp01(_settingNoteAlphaValue / 100f);
+				_settingLongPreviewImage.color = color;
+			}
+			if (_settingGuidePreviewImage != null)
+			{
+				Color color = Color.white;
+				color.a = Mathf.Clamp01(_settingGuideAlphaValue / 100f);
+				_settingGuidePreviewImage.color = color;
+			}
+		}
+
+		private void PlaySettingTestSound(string cueName, bool isLong)
+		{
+			StopSettingsLongTestSound();
+			try
+			{
+				SoundManager sound = SoundManager.Instance;
+				if (sound == null)
+				{
+					return;
+				}
+				sound.LoadSoundBundle("live/tap_se/" + LiveConfig.GetNoteSeName(_settingNoteSeIndex), true);
+				sound.ResumeIngameSe();
+				if (isLong)
+				{
+					_settingsLongTestPlaybackId = sound.PlayIngameSE(cueName);
+					_settingsLongTestEndTime = Time.unscaledTime + 2f;
+				}
+				else
+				{
+					sound.PlayIngameSEOneShot(cueName);
+				}
+			}
+			catch (Exception exception)
+			{
+				Debug.LogWarning("[CustomMusicScoreManager] Could not play the test sound: " + exception.Message);
+			}
+		}
+
+		private void StopSettingsLongTestSound()
+		{
+			if (_settingsLongTestPlaybackId == 0)
+			{
+				return;
+			}
+			uint playbackId = _settingsLongTestPlaybackId;
+			_settingsLongTestPlaybackId = 0;
+			try
+			{
+				SoundManager sound = SoundManager.Instance;
+				if (sound != null)
+				{
+					sound.StopSE(playbackId);
+				}
+			}
+			catch (Exception)
+			{
+			}
+		}
+
+		private void OnSettingNoteSkinSelected(int index)
+		{
+			_settingNoteSkinIndex = Mathf.Clamp(index, 0, NoteSkinTypeCount - 1);
+			UpdateSettingsSegmented(_settingNoteSkinSeg, _settingNoteSkinIndex);
+			UpdateSettingsSkinPreview();
+		}
+
+		private void OnSettingNoteSeSelected(int index)
+		{
+			_settingNoteSeIndex = Mathf.Clamp(index, 0, NoteSeTypeCount - 1);
+			UpdateSettingsSegmented(_settingNoteSeSeg, _settingNoteSeIndex);
+		}
+
+		private void OnSettingNoteEffectSelected(int index)
+		{
+			_settingNoteEffectIndex = Mathf.Clamp(index, 0, NoteEffectTypeCount - 1);
+			UpdateSettingsSegmented(_settingNoteEffectSeg, _settingNoteEffectIndex);
+		}
+
+		private void OnSettingMusicInfoSelected(int index)
+		{
+			_settingMusicInfoDisplayMode = index == 1 ? LiveSettingData.MusicInfoDisplayModeNormal : LiveSettingData.MusicInfoDisplayModeCustomScore;
+			UpdateSettingsSegmented(_settingMusicInfoSeg, _settingMusicInfoDisplayMode == LiveSettingData.MusicInfoDisplayModeNormal ? 1 : 0);
+		}
+
+		private void OnSettingLiveBackgroundSelected(int index)
+		{
+			_settingLiveBackgroundMode = index == 1 ? LiveSettingData.CustomMusicScoreBackgroundModeJacket : LiveSettingData.CustomMusicScoreBackgroundMode2DMV;
+			UpdateSettingsSegmented(_settingLiveBackgroundSeg, _settingLiveBackgroundMode == LiveSettingData.CustomMusicScoreBackgroundModeJacket ? 1 : 0);
+		}
+
+		private void OnSettingLanguageSelected(int index)
+		{
+			Language[] languages = LanguageUtility.SupportedLanguages;
+			if (index < 0 || index >= languages.Length)
+			{
+				return;
+			}
+			Language next = languages[index];
+			if (next != WordingManager.CurrentLanguage)
+			{
+				WordingManager.SetLanguage(next);
+				RefreshDynamicSettingsLabels();
+				RefreshList();
+				SetStatus(L("WORD_CMS_SETTINGS_SAVED"));
+			}
+			UpdateSettingsSegmented(_settingLanguageSeg, GetSettingLanguageIndex());
+		}
+
+		private static string[] GetSettingsLanguageLabels()
+		{
+			Language[] languages = LanguageUtility.SupportedLanguages;
+			string[] labels = new string[languages.Length];
+			for (int i = 0; i < languages.Length; i++)
+			{
+				labels[i] = LanguageUtility.GetNativeName(languages[i]);
+			}
+			return labels;
+		}
+
+		private static int GetSettingLanguageIndex()
+		{
+			Language[] languages = LanguageUtility.SupportedLanguages;
+			int index = Array.IndexOf(languages, WordingManager.CurrentLanguage);
+			return index >= 0 ? index : 0;
+		}
+
+		private static string GetAspectRatioLabel(int index)
+		{
+			string id = ScreenConfig.GetUiAspectRatioId(index);
+			return id == ScreenConfig.UiAspectRatioDevice ? L("WORD_CMS_ASPECT_DEVICE") : id;
+		}
+
+		private void RefreshDynamicSettingsLabels()
+		{
+			SetSettingsSegmentedLabel(_settingNoteEffectSeg, 0, L("WORD_CMS_SETTING_EFFECT_STANDARD"));
+			SetSettingsSegmentedLabel(_settingNoteEffectSeg, 1, L("WORD_CMS_SETTING_EFFECT_COMPACT"));
+			SetSettingsSegmentedLabel(_settingMusicInfoSeg, 0, L("WORD_CMS_MODE_CUSTOM_SCORE"));
+			SetSettingsSegmentedLabel(_settingMusicInfoSeg, 1, L("WORD_CMS_MODE_NORMAL"));
+			SetSettingsSegmentedLabel(_settingLiveBackgroundSeg, 0, "2DMV");
+			SetSettingsSegmentedLabel(_settingLiveBackgroundSeg, 1, L("WORD_CMS_COVER"));
+			if (_settingLanguageSeg != null && _settingLanguageSeg.Labels != null)
+			{
+				Language[] languages = LanguageUtility.SupportedLanguages;
+				for (int i = 0; i < _settingLanguageSeg.Labels.Length && i < languages.Length; i++)
+				{
+					if (_settingLanguageSeg.Labels[i] != null)
+					{
+						_settingLanguageSeg.Labels[i].text = LanguageUtility.GetNativeName(languages[i]);
+					}
+				}
+			}
+			for (int i = 0; i < _settingAspectRatioLabels.Count; i++)
+			{
+				if (_settingAspectRatioLabels[i] != null)
+				{
+					_settingAspectRatioLabels[i].text = GetAspectRatioLabel(i);
+				}
+			}
+		}
+
+		private void SetSettingUiAspectRatioIndex(int index)
+		{
+			_settingUiAspectRatioIndex = Mathf.Clamp(index, 0, ScreenConfig.UiAspectRatioPresets.Length - 1);
+			for (int i = 0; i < _settingAspectRatioFills.Count; i++)
+			{
+				bool selected = i == _settingUiAspectRatioIndex;
+				if (_settingAspectRatioFills[i] != null)
+				{
+					_settingAspectRatioFills[i].color = selected ? AccentCyan : Color.white;
+				}
+				if (i < _settingAspectRatioOutlines.Count && _settingAspectRatioOutlines[i] != null)
+				{
+					_settingAspectRatioOutlines[i].gameObject.SetActive(!selected);
+				}
+				if (i < _settingAspectRatioLabels.Count && _settingAspectRatioLabels[i] != null)
+				{
+					_settingAspectRatioLabels[i].color = selected ? Color.white : InkDark;
+				}
+			}
 		}
 
 		private void SetSettingsTab(int index)
 		{
-			if (_settingsTabs.Count == 0)
+			if (_settingsPages.Count == 0)
 			{
 				return;
 			}
-
-			index = Mathf.Clamp(index, 0, _settingsTabs.Count - 1);
-			for (int i = 0; i < _settingsTabs.Count; i++)
+			index = Mathf.Clamp(index, 0, _settingsPages.Count - 1);
+			for (int i = 0; i < _settingsPages.Count; i++)
 			{
-				SettingsTabView tab = _settingsTabs[i];
-				bool isSelected = i == index;
-				if (tab.Background != null)
+				if (_settingsPages[i] != null)
 				{
-					tab.Background.color = isSelected ? SettingsTabActiveColor : SettingsTabInactiveColor;
-				}
-				if (tab.Label != null)
-				{
-					tab.Label.color = isSelected ? SettingsTabActiveTextColor : SettingsTabInactiveTextColor;
-				}
-				if (tab.Underline != null)
-				{
-					tab.Underline.gameObject.SetActive(isSelected);
-				}
-				if (tab.Page != null)
-				{
-					tab.Page.gameObject.SetActive(isSelected);
+					_settingsPages[i].gameObject.SetActive(i == index);
 				}
 			}
-
-			if (_settingsScroll != null)
+			for (int i = 0; i < _settingsNavItems.Count; i++)
 			{
+				SettingsNavView nav = _settingsNavItems[i];
+				bool selected = i == index;
+				if (nav.Background != null)
+				{
+					nav.Background.color = selected ? SettingsNavSelectedFill : new Color(0f, 0f, 0f, 0f);
+				}
+				if (nav.Outline != null)
+				{
+					nav.Outline.gameObject.SetActive(selected);
+				}
+				if (nav.Label != null)
+				{
+					nav.Label.color = selected ? InkDark : SettingsNavText;
+					nav.Label.fontStyle = selected ? FontStyles.Bold : FontStyles.Normal;
+				}
+			}
+			if (_settingsScroll != null && _settingsScroll.content != null)
+			{
+				float height = _settingsPages[index] != null ? Mathf.Max(_settingsPages[index].sizeDelta.y, 10f) : 520f;
+				_settingsScroll.content.sizeDelta = new Vector2(0f, height + 8f);
 				_settingsScroll.verticalNormalizedPosition = 1f;
-				if (_settingsScroll.content != null)
-				{
-					LayoutRebuilder.ForceRebuildLayoutImmediate(_settingsScroll.content);
-				}
+				LayoutRebuilder.ForceRebuildLayoutImmediate(_settingsScroll.content);
 			}
-		}
-
-		private RectTransform CreateSettingsPage(string name, Transform parent, int tabIndex)
-		{
-			RectTransform page = CreateRect(name, parent);
-			page.anchorMin = new Vector2(0f, 1f);
-			page.anchorMax = new Vector2(1f, 1f);
-			page.pivot = new Vector2(0.5f, 1f);
-			VerticalLayoutGroup pageLayout = page.gameObject.AddComponent<VerticalLayoutGroup>();
-			pageLayout.padding = new RectOffset(0, 0, 0, 0);
-			pageLayout.spacing = 0f;
-			pageLayout.childControlWidth = true;
-			pageLayout.childControlHeight = true;
-			pageLayout.childForceExpandWidth = true;
-			pageLayout.childForceExpandHeight = false;
-			ContentSizeFitter pageFitter = page.gameObject.AddComponent<ContentSizeFitter>();
-			pageFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-			if (tabIndex >= 0 && tabIndex < _settingsTabs.Count)
-			{
-				_settingsTabs[tabIndex].Page = page;
-			}
-			return page;
-		}
-
-		private void CreateSettingSectionHeader(Transform parent, string titleKey)
-		{
-			RectTransform header = CreateRect("SectionHeader", parent);
-			LayoutElement headerLayout = header.gameObject.AddComponent<LayoutElement>();
-			headerLayout.preferredHeight = 52f;
-			headerLayout.minHeight = 52f;
-
-			TextMeshProUGUI label = CreateLocalizedText("Title", header, titleKey, 20, FontStyles.Bold, TextAlignmentOptions.BottomLeft);
-			label.color = new Color32(150, 162, 176, 255);
-			label.raycastTarget = false;
-			SetStretchOffsets(label.rectTransform, 2f, 14f, 2f, 10f);
-
-			Image line = CreateImage("Line", header, SettingsRowDividerColor);
-			line.raycastTarget = false;
-			SetStretchBottom(line.rectTransform, 0f, 0f, 0f, 1f);
-		}
-
-		private RectTransform CreateSettingRow(Transform parent, string labelKey)
-		{
-			RectTransform row = CreateRect("SettingRow", parent);
-			LayoutElement rowLayout = row.gameObject.AddComponent<LayoutElement>();
-			rowLayout.preferredHeight = SettingRowHeight;
-			rowLayout.minHeight = SettingRowHeight;
-
-			HorizontalLayoutGroup rowGroup = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-			rowGroup.spacing = 24f;
-			rowGroup.childAlignment = TextAnchor.MiddleLeft;
-			rowGroup.childControlWidth = true;
-			rowGroup.childControlHeight = true;
-			rowGroup.childForceExpandWidth = false;
-			rowGroup.childForceExpandHeight = false;
-
-			TextMeshProUGUI label = CreateLocalizedText("Label", row, labelKey, 23, FontStyles.Normal, TextAlignmentOptions.Left);
-			label.raycastTarget = false;
-			LayoutElement labelLayout = label.gameObject.AddComponent<LayoutElement>();
-			labelLayout.flexibleWidth = 1f;
-			labelLayout.preferredHeight = SettingRowHeight;
-			labelLayout.minHeight = SettingRowHeight;
-
-			Image divider = CreateImage("Divider", row, SettingsRowDividerColor);
-			divider.raycastTarget = false;
-			LayoutElement dividerLayout = divider.gameObject.AddComponent<LayoutElement>();
-			dividerLayout.ignoreLayout = true;
-			SetStretchBottom(divider.rectTransform, 0f, 0f, 0f, 1f);
-			return row;
-		}
-
-		private TMP_InputField CreateSettingInputRow(Transform parent, string labelKey, string placeholder)
-		{
-			RectTransform row = CreateSettingRow(parent, labelKey);
-
-			GameObject fieldObject = new GameObject("Field", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
-			fieldObject.transform.SetParent(row, false);
-			RectTransform fieldRect = fieldObject.GetComponent<RectTransform>();
-			LayoutElement fieldLayout = fieldObject.AddComponent<LayoutElement>();
-			fieldLayout.preferredWidth = SettingControlWidth;
-			fieldLayout.minWidth = SettingControlWidth;
-			fieldLayout.preferredHeight = SettingFieldHeight;
-			fieldLayout.minHeight = SettingFieldHeight;
-			fieldObject.GetComponent<Image>().color = new Color32(22, 26, 32, 255);
-
-			RectTransform textArea = CreateRect("Text Area", fieldRect);
-			textArea.gameObject.AddComponent<RectMask2D>();
-			SetStretchOffsets(textArea, 14f, 7f, 14f, 7f);
-
-			TextMeshProUGUI text = CreateText("Text", textArea, string.Empty, 22, FontStyles.Normal, TextAlignmentOptions.Left);
-			SetStretchOffsets(text.rectTransform, 4f, 0f, 4f, 0f);
-			text.raycastTarget = false;
-
-			TextMeshProUGUI placeholderText = CreateText("Placeholder", textArea, placeholder, 22, FontStyles.Normal, TextAlignmentOptions.Left);
-			SetStretchOffsets(placeholderText.rectTransform, 4f, 0f, 4f, 0f);
-			placeholderText.color = new Color32(136, 146, 158, 180);
-			placeholderText.raycastTarget = false;
-
-			TMP_InputField input = fieldObject.GetComponent<TMP_InputField>();
-			input.textViewport = textArea;
-			input.textComponent = text;
-			input.placeholder = placeholderText;
-			input.targetGraphic = fieldObject.GetComponent<Image>();
-			return input;
-		}
-
-		private Button CreateSettingCycleRow(Transform parent, string labelKey, UnityEngine.Events.UnityAction onClick, out TextMeshProUGUI valueLabel)
-		{
-			RectTransform row = CreateSettingRow(parent, labelKey);
-			Button button = CreateButton("Button", row, string.Empty, onClick, SettingControlWidth, SettingFieldHeight);
-			valueLabel = button.GetComponentInChildren<TextMeshProUGUI>(true);
-			return button;
 		}
 
 		private void OpenSettings()
@@ -752,24 +1832,70 @@ namespace Sekai.CustomMusicScoreManager
 			ApplicationLocalSettings.VolumeSettings liveVolume = localSettings.LiveVolume ?? localSettings.SetupLiveVolume();
 			LiveSettingData liveSettingData = LiveSettingData.LoadFromStorage();
 
-			_settingLiveBgmInput.SetTextWithoutNotify(FormatSettingValue(liveVolume.Bgm));
-			_settingLiveSeInput.SetTextWithoutNotify(FormatSettingValue(liveVolume.Se));
-			_settingNoteSpeedInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.NoteSpeed));
-			_settingTimingAdjustInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.TimingAdjustData));
-			_settingNoteShowRateInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData._noteShowRate * 100f));
-			_settingNoteLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetNoteAlpha() * 100f));
-			_settingGuideLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetGuideAlpha() * 100f));
-			_settingBackgroundBrightnessInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.Brightness * 100f));
-			_settingTeamPowerInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.TeamPower ?? Sekai.Core.Live.ScoreLogic.DefaultTeamPower));
-			SetSettingNoteSkinIndex(liveSettingData.NoteSkinIndex);
-			SetSettingNoteSeIndex(liveSettingData.NoteSeIndex);
-			SetSettingNoteEffectIndex(liveSettingData.NoteEffect);
-			SetSettingSimultaneousLine(liveSettingData.UseSimultaneousPushingLine);
-			SetSettingMusicInfoDisplayMode(liveSettingData.CustomMusicScoreMusicInfoDisplayMode ?? LiveSettingData.MusicInfoDisplayModeCustomScore);
-			SetSettingLiveBackgroundMode(liveSettingData.CustomMusicScoreLiveBackgroundMode ?? LiveSettingData.CustomMusicScoreBackgroundMode2DMV);
-			SetSettingFastLateFlick(liveSettingData.IsFastLateFlick);
-			SetSettingFullscreen(localSettings.FullscreenEnabled ?? Screen.fullScreen);
-			SetSettingUiAspectRatioIndex(ScreenConfig.GetUiAspectRatioIndex(localSettings.UiAspectRatio));
+			_settingBgmValue = Mathf.Clamp01(liveVolume.Bgm);
+			_settingSeValue = Mathf.Clamp01(liveVolume.Se);
+			_settingNoteSpeedValue = Mathf.Clamp(liveSettingData.NoteSpeed, LiveConfig.MinNoteSpeed, LiveConfig.MaxNoteSpeed);
+			_settingTimingValue = Mathf.Clamp(liveSettingData.TimingAdjustData, LiveConfig.MinNoteTiming, LiveConfig.MaxNoteTiming);
+			_settingHideRateValue = Mathf.Clamp(Mathf.Round(liveSettingData._noteShowRate * 100f), 0f, 100f);
+			_settingNoteAlphaValue = Mathf.Clamp(Mathf.Round(liveSettingData.GetNoteAlpha() * 100f), MinVisualAlphaPercent, MaxVisualAlphaPercent);
+			_settingGuideAlphaValue = Mathf.Clamp(Mathf.Round(liveSettingData.GetGuideAlpha() * 100f), MinVisualAlphaPercent, MaxVisualAlphaPercent);
+			_settingBrightnessValue = Mathf.Clamp(Mathf.Round(liveSettingData.Brightness * 100f), LiveConfig.MinBrightness, LiveConfig.MaxBrightness);
+			_settingNoteSkinIndex = Mathf.Clamp(liveSettingData.NoteSkinIndex, 0, NoteSkinTypeCount - 1);
+			_settingNoteSeIndex = Mathf.Clamp(liveSettingData.NoteSeIndex, 0, NoteSeTypeCount - 1);
+			_settingNoteEffectIndex = Mathf.Clamp(liveSettingData.NoteEffect, 0, NoteEffectTypeCount - 1);
+			_settingSimultaneousLineEnabled = liveSettingData.UseSimultaneousPushingLine;
+			_settingMusicInfoDisplayMode = liveSettingData.CustomMusicScoreMusicInfoDisplayMode ?? LiveSettingData.MusicInfoDisplayModeCustomScore;
+			_settingLiveBackgroundMode = liveSettingData.CustomMusicScoreLiveBackgroundMode ?? LiveSettingData.CustomMusicScoreBackgroundMode2DMV;
+			_settingMvLineEnabled = liveSettingData.UsesCustomMusicScore2DMVLine;
+			_settingFastLateFlickEnabled = liveSettingData.IsFastLateFlick;
+			_settingFullscreenEnabled = localSettings.FullscreenEnabled ?? Screen.fullScreen;
+			_settingUiAspectRatioIndex = ScreenConfig.GetUiAspectRatioIndex(localSettings.UiAspectRatio);
+
+			RefreshDynamicSettingsLabels();
+			if (_settingNoteSpeedText != null)
+			{
+				_settingNoteSpeedText.text = FormatSettingsNumber(_settingNoteSpeedValue, "0.00");
+			}
+			if (_settingTimingText != null)
+			{
+				_settingTimingText.text = FormatSettingsNumber(_settingTimingValue, "0.00");
+			}
+			if (_settingHideRateText != null)
+			{
+				_settingHideRateText.text = FormatSettingsNumber(_settingHideRateValue, "F0");
+			}
+			if (_settingNoteAlphaText != null)
+			{
+				_settingNoteAlphaText.text = FormatSettingsNumber(_settingNoteAlphaValue, "F0");
+			}
+			if (_settingGuideAlphaText != null)
+			{
+				_settingGuideAlphaText.text = FormatSettingsNumber(_settingGuideAlphaValue, "F0");
+			}
+			if (_settingBrightnessText != null)
+			{
+				_settingBrightnessText.text = FormatSettingsNumber(_settingBrightnessValue, "F0");
+			}
+			if (_settingTeamPowerInput != null)
+			{
+				_settingTeamPowerInput.SetTextWithoutNotify((liveSettingData.TeamPower ?? Sekai.Core.Live.ScoreLogic.DefaultTeamPower).ToString(CultureInfo.InvariantCulture));
+			}
+			UpdateSettingsSegmented(_settingNoteSkinSeg, _settingNoteSkinIndex);
+			UpdateSettingsSegmented(_settingNoteSeSeg, _settingNoteSeIndex);
+			UpdateSettingsSegmented(_settingNoteEffectSeg, _settingNoteEffectIndex);
+			UpdateSettingsSegmented(_settingMusicInfoSeg, _settingMusicInfoDisplayMode == LiveSettingData.MusicInfoDisplayModeNormal ? 1 : 0);
+			UpdateSettingsSegmented(_settingLiveBackgroundSeg, _settingLiveBackgroundMode == LiveSettingData.CustomMusicScoreBackgroundModeJacket ? 1 : 0);
+			UpdateSettingsSegmented(_settingLanguageSeg, GetSettingLanguageIndex());
+			UpdateSettingsSwitch(_settingSimultaneousLineSwitch, _settingSimultaneousLineEnabled);
+			UpdateSettingsSwitch(_settingFastLateFlickSwitch, _settingFastLateFlickEnabled);
+			UpdateSettingsSwitch(_settingMvLineSwitch, _settingMvLineEnabled);
+			UpdateSettingsSwitch(_settingFullscreenSwitch, _settingFullscreenEnabled);
+			SetSettingUiAspectRatioIndex(_settingUiAspectRatioIndex);
+			UpdateSettingsSlider(_settingBgmSlider, _settingBgmValue);
+			UpdateSettingsSlider(_settingSeSlider, _settingSeValue);
+			UpdateSettingsSkinPreview();
+			UpdateSettingsLinePreviews();
+
 			_settingsOverlay.gameObject.SetActive(true);
 			_settingsOverlay.SetAsLastSibling();
 			SetSettingsTab(0);
@@ -777,6 +1903,7 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CloseSettings()
 		{
+			StopSettingsLongTestSound();
 			if (_settingsOverlay != null)
 			{
 				_settingsOverlay.gameObject.SetActive(false);
@@ -789,46 +1916,42 @@ namespace Sekai.CustomMusicScoreManager
 			ApplicationLocalSettings.VolumeSettings liveVolume = localSettings.LiveVolume ?? localSettings.SetupLiveVolume();
 			LiveSettingData liveSettingData = LiveSettingData.LoadFromStorage();
 
-			liveVolume.Bgm = ParseClampedSetting(_settingLiveBgmInput.text, 0f, 1f, liveVolume.Bgm);
-			liveVolume.Se = ParseClampedSetting(_settingLiveSeInput.text, 0f, 1f, liveVolume.Se);
-			liveSettingData.NoteSpeed = ParseClampedSetting(_settingNoteSpeedInput.text, LiveConfig.MinNoteSpeed, LiveConfig.MaxNoteSpeed, liveSettingData.NoteSpeed);
-			liveSettingData.TimingAdjustData = ParseClampedSetting(
-				_settingTimingAdjustInput.text,
-				LiveConfig.MinNoteTiming,
-				LiveConfig.MaxNoteTiming,
-				liveSettingData.TimingAdjustData);
-			liveSettingData.SetNoteShowRate(ParseClampedSetting(
-				_settingNoteShowRateInput.text,
-				LiveConfig.MinNoteShowRate,
-				LiveConfig.MaxNoteShowRate,
-				liveSettingData._noteShowRate * 100f));
-			liveSettingData.NoteAlpha = ParseClampedSetting(
-				_settingNoteLineAlphaInput.text,
-				MinVisualAlphaPercent,
-				MaxVisualAlphaPercent,
-				liveSettingData.GetNoteAlpha() * 100f) / 100f;
-			liveSettingData.GuideAlpha = ParseClampedSetting(
-				_settingGuideLineAlphaInput.text,
-				MinVisualAlphaPercent,
-				MaxVisualAlphaPercent,
-				liveSettingData.GetGuideAlpha() * 100f) / 100f;
-			liveSettingData.Brightness = ParseClampedSetting(
-				_settingBackgroundBrightnessInput.text,
-				LiveConfig.MinBrightness,
-				LiveConfig.MaxBrightness,
-				liveSettingData.Brightness * 100f) / 100f;
+			float bgm = Mathf.Clamp01(_settingBgmSlider != null ? _settingBgmSlider.Value : _settingBgmValue);
+			float se = Mathf.Clamp01(_settingSeSlider != null ? _settingSeSlider.Value : _settingSeValue);
+			liveVolume.Bgm = bgm;
+			liveVolume.Se = se;
+
+			_settingNoteSpeedValue = Mathf.Clamp(Mathf.Round(_settingNoteSpeedValue * 100f) / 100f, LiveConfig.MinNoteSpeed, LiveConfig.MaxNoteSpeed);
+			_settingTimingValue = Mathf.Clamp(Mathf.Round(_settingTimingValue * 100f) / 100f, LiveConfig.MinNoteTiming, LiveConfig.MaxNoteTiming);
+			_settingHideRateValue = Mathf.Clamp(Mathf.Round(_settingHideRateValue), 0f, 100f);
+			_settingNoteAlphaValue = Mathf.Clamp(Mathf.Round(_settingNoteAlphaValue), MinVisualAlphaPercent, MaxVisualAlphaPercent);
+			_settingGuideAlphaValue = Mathf.Clamp(Mathf.Round(_settingGuideAlphaValue), MinVisualAlphaPercent, MaxVisualAlphaPercent);
+			_settingBrightnessValue = Mathf.Clamp(Mathf.Round(_settingBrightnessValue), LiveConfig.MinBrightness, LiveConfig.MaxBrightness);
+
+			liveSettingData.NoteSpeed = _settingNoteSpeedValue;
+			liveSettingData.TimingAdjustData = _settingTimingValue;
+			liveSettingData.SetNoteShowRate(_settingHideRateValue);
+			liveSettingData.NoteAlpha = _settingNoteAlphaValue / 100f;
+			liveSettingData.GuideAlpha = _settingGuideAlphaValue / 100f;
+			liveSettingData.Brightness = _settingBrightnessValue / 100f;
 			liveSettingData.NoteSkinIndex = _settingNoteSkinIndex;
 			liveSettingData.NoteSeIndex = _settingNoteSeIndex;
 			liveSettingData.NoteEffect = _settingNoteEffectIndex;
 			liveSettingData.UseSimultaneousPushingLine = _settingSimultaneousLineEnabled;
 			liveSettingData.CustomMusicScoreMusicInfoDisplayMode = _settingMusicInfoDisplayMode;
 			liveSettingData.CustomMusicScoreLiveBackgroundMode = _settingLiveBackgroundMode;
+			liveSettingData.CustomMusicScore2DMVLineEnabled = _settingMvLineEnabled;
 			liveSettingData.IsFastLateFlick = _settingFastLateFlickEnabled;
-			liveSettingData.TeamPower = Mathf.RoundToInt(ParseClampedSetting(
-				_settingTeamPowerInput.text,
-				MinTeamPower,
-				MaxTeamPower,
-				liveSettingData.TeamPower ?? Sekai.Core.Live.ScoreLogic.DefaultTeamPower));
+
+			int defaultTeamPower = liveSettingData.TeamPower ?? Sekai.Core.Live.ScoreLogic.DefaultTeamPower;
+			int teamPower = defaultTeamPower;
+			if (_settingTeamPowerInput != null
+				&& int.TryParse(_settingTeamPowerInput.text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedPower))
+			{
+				teamPower = Mathf.Clamp(parsedPower, MinTeamPower, MaxTeamPower);
+			}
+			liveSettingData.TeamPower = teamPower;
+
 			if (ShouldShowDesktopFullscreenSetting())
 			{
 				localSettings.FullscreenEnabled = _settingFullscreenEnabled;
@@ -852,270 +1975,12 @@ namespace Sekai.CustomMusicScoreManager
 			LiveConfig.SetNoteSeName(liveSettingData.NoteSeIndex);
 			LiveConfig.SetNoteEffectName(liveSettingData.NoteEffect);
 
-			_settingLiveBgmInput.SetTextWithoutNotify(FormatSettingValue(liveVolume.Bgm));
-			_settingLiveSeInput.SetTextWithoutNotify(FormatSettingValue(liveVolume.Se));
-			_settingNoteSpeedInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.NoteSpeed));
-			_settingTimingAdjustInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.TimingAdjustData));
-			_settingNoteShowRateInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData._noteShowRate * 100f));
-			_settingNoteLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetNoteAlpha() * 100f));
-			_settingGuideLineAlphaInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.GetGuideAlpha() * 100f));
-			_settingBackgroundBrightnessInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.Brightness * 100f));
-			_settingTeamPowerInput.SetTextWithoutNotify(FormatSettingValue(liveSettingData.TeamPower ?? 0));
-			SetSettingNoteSkinIndex(liveSettingData.NoteSkinIndex);
-			SetSettingNoteSeIndex(liveSettingData.NoteSeIndex);
-			SetSettingNoteEffectIndex(liveSettingData.NoteEffect);
-			SetSettingSimultaneousLine(liveSettingData.UseSimultaneousPushingLine);
-			SetSettingMusicInfoDisplayMode(liveSettingData.CustomMusicScoreMusicInfoDisplayMode ?? LiveSettingData.MusicInfoDisplayModeCustomScore);
-			SetSettingLiveBackgroundMode(liveSettingData.CustomMusicScoreLiveBackgroundMode ?? LiveSettingData.CustomMusicScoreBackgroundMode2DMV);
-			SetSettingFastLateFlick(liveSettingData.IsFastLateFlick);
-			SetSettingFullscreen(localSettings.FullscreenEnabled ?? Screen.fullScreen);
-			SetSettingUiAspectRatioIndex(ScreenConfig.GetUiAspectRatioIndex(uiAspectRatio));
+			if (_settingTeamPowerInput != null)
+			{
+				_settingTeamPowerInput.SetTextWithoutNotify(teamPower.ToString(CultureInfo.InvariantCulture));
+			}
 			CloseSettings();
 			SetStatus(L("WORD_CMS_SETTINGS_SAVED"));
-		}
-
-		private static float ParseClampedSetting(string text, float min, float max, float fallback)
-		{
-			if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
-			{
-				value = fallback;
-			}
-			return Mathf.Clamp(value, min, max);
-		}
-
-		private static string FormatSettingValue(float value)
-		{
-			return value.ToString("0.###", CultureInfo.InvariantCulture);
-		}
-
-		private void CreateSettingNoteSkinSelector(Transform parent)
-		{
-			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_NOTE_SKIN", CycleSettingNoteSkin, out _settingNoteSkinLabel);
-			SetSettingNoteSkinIndex(0);
-		}
-
-		private void CycleSettingNoteSkin()
-		{
-			SetSettingNoteSkinIndex((_settingNoteSkinIndex + 1) % NoteSkinTypeCount);
-		}
-
-		private void SetSettingNoteSkinIndex(int index)
-		{
-			_settingNoteSkinIndex = Mathf.Clamp(index, 0, NoteSkinTypeCount - 1);
-			if (_settingNoteSkinLabel != null)
-			{
-				_settingNoteSkinLabel.text = string.Format("custom{0:00}", _settingNoteSkinIndex + 1);
-			}
-		}
-
-		private void CreateSettingNoteSeSelector(Transform parent)
-		{
-			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_NOTE_SE", CycleSettingNoteSe, out _settingNoteSeLabel);
-			SetSettingNoteSeIndex(0);
-		}
-
-		private void CycleSettingNoteSe()
-		{
-			SetSettingNoteSeIndex((_settingNoteSeIndex + 1) % NoteSeTypeCount);
-		}
-
-		private void SetSettingNoteSeIndex(int index)
-		{
-			_settingNoteSeIndex = Mathf.Clamp(index, 0, NoteSeTypeCount - 1);
-			if (_settingNoteSeLabel != null)
-			{
-				_settingNoteSeLabel.text = LiveConfig.GetNoteSeViewName(_settingNoteSeIndex);
-			}
-		}
-
-		private void CreateSettingNoteEffectSelector(Transform parent)
-		{
-			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_NOTE_EFFECT", CycleSettingNoteEffect, out _settingNoteEffectLabel);
-			SetSettingNoteEffectIndex(0);
-		}
-
-		private void CycleSettingNoteEffect()
-		{
-			SetSettingNoteEffectIndex((_settingNoteEffectIndex + 1) % NoteEffectTypeCount);
-		}
-
-		private void SetSettingNoteEffectIndex(int index)
-		{
-			_settingNoteEffectIndex = Mathf.Clamp(index, 0, NoteEffectTypeCount - 1);
-			if (_settingNoteEffectLabel != null)
-			{
-				_settingNoteEffectLabel.text = string.Format("TYPE {0}", _settingNoteEffectIndex + 1);
-			}
-		}
-
-		private void CreateSettingSimultaneousLineSelector(Transform parent)
-		{
-			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_MULTI_LINE", CycleSettingSimultaneousLine, out _settingSimultaneousLineLabel);
-			SetSettingSimultaneousLine(true);
-		}
-
-		private void CycleSettingSimultaneousLine()
-		{
-			SetSettingSimultaneousLine(!_settingSimultaneousLineEnabled);
-		}
-
-		private void SetSettingSimultaneousLine(bool enabled)
-		{
-			_settingSimultaneousLineEnabled = enabled;
-			if (_settingSimultaneousLineLabel != null)
-			{
-				_settingSimultaneousLineLabel.text = enabled ? L("WORD_CMS_ON") : L("WORD_CMS_OFF");
-			}
-		}
-
-		private void CreateSettingMusicInfoDisplayModeSelector(Transform parent)
-		{
-			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_MUSIC_INFO", CycleSettingMusicInfoDisplayMode, out _settingMusicInfoDisplayModeLabel);
-			SetSettingMusicInfoDisplayMode(LiveSettingData.MusicInfoDisplayModeCustomScore);
-		}
-
-		private void CycleSettingMusicInfoDisplayMode()
-		{
-			int nextMode = _settingMusicInfoDisplayMode == LiveSettingData.MusicInfoDisplayModeCustomScore
-				? LiveSettingData.MusicInfoDisplayModeNormal
-				: LiveSettingData.MusicInfoDisplayModeCustomScore;
-			SetSettingMusicInfoDisplayMode(nextMode);
-		}
-
-		private void SetSettingMusicInfoDisplayMode(int mode)
-		{
-			_settingMusicInfoDisplayMode = mode == LiveSettingData.MusicInfoDisplayModeNormal
-				? LiveSettingData.MusicInfoDisplayModeNormal
-				: LiveSettingData.MusicInfoDisplayModeCustomScore;
-			if (_settingMusicInfoDisplayModeLabel != null)
-			{
-				_settingMusicInfoDisplayModeLabel.text = _settingMusicInfoDisplayMode == LiveSettingData.MusicInfoDisplayModeCustomScore
-					? L("WORD_CMS_MODE_CUSTOM_SCORE")
-					: L("WORD_CMS_MODE_NORMAL");
-			}
-		}
-
-		private void CreateSettingLiveBackgroundModeSelector(Transform parent)
-		{
-			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_LIVE_BACKGROUND", CycleSettingLiveBackgroundMode, out _settingLiveBackgroundModeLabel);
-			SetSettingLiveBackgroundMode(LiveSettingData.CustomMusicScoreBackgroundMode2DMV);
-		}
-
-		private void CycleSettingLiveBackgroundMode()
-		{
-			int nextMode = _settingLiveBackgroundMode == LiveSettingData.CustomMusicScoreBackgroundMode2DMV
-				? LiveSettingData.CustomMusicScoreBackgroundModeJacket
-				: LiveSettingData.CustomMusicScoreBackgroundMode2DMV;
-			SetSettingLiveBackgroundMode(nextMode);
-		}
-
-		private void SetSettingLiveBackgroundMode(int mode)
-		{
-			_settingLiveBackgroundMode = mode == LiveSettingData.CustomMusicScoreBackgroundModeJacket
-				? LiveSettingData.CustomMusicScoreBackgroundModeJacket
-				: LiveSettingData.CustomMusicScoreBackgroundMode2DMV;
-			if (_settingLiveBackgroundModeLabel != null)
-			{
-				_settingLiveBackgroundModeLabel.text = _settingLiveBackgroundMode == LiveSettingData.CustomMusicScoreBackgroundMode2DMV
-					? "2DMV"
-					: L("WORD_CMS_COVER");
-			}
-		}
-
-		private void CreateSettingFastLateFlickSelector(Transform parent)
-		{
-			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_JUDGE_DISPLAY", CycleSettingFastLateFlick, out _settingFastLateFlickLabel);
-			SetSettingFastLateFlick(false);
-		}
-
-		private void CycleSettingFastLateFlick()
-		{
-			SetSettingFastLateFlick(!_settingFastLateFlickEnabled);
-		}
-
-		private void SetSettingFastLateFlick(bool enabled)
-		{
-			_settingFastLateFlickEnabled = enabled;
-			if (_settingFastLateFlickLabel != null)
-			{
-				_settingFastLateFlickLabel.text = enabled ? L("WORD_CMS_ON") : L("WORD_CMS_OFF");
-			}
-		}
-
-		private void CreateSettingFullscreenSelector(Transform parent)
-		{
-			Button button = CreateSettingCycleRow(parent, "WORD_CMS_SETTING_FULLSCREEN", CycleSettingFullscreen, out _settingFullscreenLabel);
-			if (button != null && button.transform.parent != null)
-			{
-				button.transform.parent.gameObject.SetActive(ShouldShowDesktopFullscreenSetting());
-			}
-			SetSettingFullscreen(Screen.fullScreen);
-		}
-
-		private void CycleSettingFullscreen()
-		{
-			SetSettingFullscreen(!_settingFullscreenEnabled);
-		}
-
-		private void SetSettingFullscreen(bool enabled)
-		{
-			_settingFullscreenEnabled = enabled;
-			if (_settingFullscreenLabel != null)
-			{
-				_settingFullscreenLabel.text = enabled ? L("WORD_CMS_ON") : L("WORD_CMS_OFF");
-			}
-		}
-
-		private void CreateSettingUiAspectRatioSelector(Transform parent)
-		{
-			CreateSettingCycleRow(parent, "WORD_CMS_SETTING_UI_ASPECT_RATIO", CycleSettingUiAspectRatio, out _settingUiAspectRatioLabel);
-			SetSettingUiAspectRatioIndex(0);
-		}
-
-		private void CycleSettingUiAspectRatio()
-		{
-			SetSettingUiAspectRatioIndex((_settingUiAspectRatioIndex + 1) % ScreenConfig.UiAspectRatioPresets.Length);
-		}
-
-		private void SetSettingUiAspectRatioIndex(int index)
-		{
-			_settingUiAspectRatioIndex = Mathf.Clamp(index, 0, ScreenConfig.UiAspectRatioPresets.Length - 1);
-			if (_settingUiAspectRatioLabel != null)
-			{
-				string id = ScreenConfig.GetUiAspectRatioId(_settingUiAspectRatioIndex);
-				_settingUiAspectRatioLabel.text = id == ScreenConfig.UiAspectRatioDevice ? L("WORD_CMS_ASPECT_DEVICE") : id;
-			}
-		}
-
-		private void CreateSettingLanguageSelector(Transform parent)
-		{
-			CreateSettingCycleRow(parent, "WORD_CMS_LANGUAGE", CycleSettingLanguage, out _settingLanguageLabel);
-			SetSettingLanguageLabel();
-		}
-
-		private void CycleSettingLanguage()
-		{
-			Language[] languages = LanguageUtility.SupportedLanguages;
-			int currentIndex = Array.IndexOf(languages, WordingManager.CurrentLanguage);
-			Language nextLanguage = languages[(currentIndex + 1 + languages.Length) % languages.Length];
-			WordingManager.SetLanguage(nextLanguage);
-			SetSettingLanguageLabel();
-			SetSettingSimultaneousLine(_settingSimultaneousLineEnabled);
-			SetSettingFastLateFlick(_settingFastLateFlickEnabled);
-			SetSettingFullscreen(_settingFullscreenEnabled);
-			SetSettingUiAspectRatioIndex(_settingUiAspectRatioIndex);
-			SetSettingMusicInfoDisplayMode(_settingMusicInfoDisplayMode);
-			SetSettingLiveBackgroundMode(_settingLiveBackgroundMode);
-			RefreshList();
-			SetStatus(L("WORD_CMS_SETTINGS_SAVED"));
-		}
-
-		private void SetSettingLanguageLabel()
-		{
-			if (_settingLanguageLabel != null)
-			{
-				_settingLanguageLabel.text = LanguageUtility.GetNativeName(WordingManager.CurrentLanguage);
-			}
 		}
 
 		private static bool ShouldShowDesktopFullscreenSetting()
@@ -1171,112 +2036,56 @@ namespace Sekai.CustomMusicScoreManager
 			return _manifestFieldGrid.rect.width;
 		}
 
-		private void UpdateActionButtonLayout()
+		private void UpdateDetailColumnLayout()
 		{
-			if (_actionButtonsContent == null || _actionButtonsLayout == null)
+			if (_detailBody == null || _detailLeftColumn == null || _detailRightColumn == null)
 			{
 				return;
 			}
 
-			float availableWidth = _actionButtonsContent.rect.width;
-			if (availableWidth <= 0f)
+			float bodyWidth = _detailBody.rect.width;
+			if (bodyWidth <= 0f)
 			{
 				return;
 			}
 
-			int childCount = 0;
-			for (int i = 0; i < _actionButtonsContent.childCount; i++)
+			float leftWidth = bodyWidth < 620f
+				? Mathf.Clamp(bodyWidth * 0.42f, 230f, 360f)
+				: Mathf.Clamp(bodyWidth * 0.36f, 260f, 460f);
+			if (bodyWidth > PanelGap + 300f)
 			{
-				if (_actionButtonsContent.GetChild(i).gameObject.activeSelf)
-				{
-					childCount++;
-				}
+				leftWidth = Mathf.Min(leftWidth, bodyWidth - PanelGap - 300f);
 			}
-			if (childCount <= 0)
+			leftWidth = Mathf.Max(210f, leftWidth);
+			if (Mathf.Abs(leftWidth - _lastDetailLeftWidth) <= 0.5f)
 			{
 				return;
 			}
 
-			float totalSpacing = ActionButtonSpacing * Mathf.Max(0, childCount - 1);
-			float buttonWidth = Mathf.Max(1f, Mathf.Floor((availableWidth - totalSpacing) / childCount));
-			bool layoutChanged = false;
-			for (int i = 0; i < _actionButtonsContent.childCount; i++)
-			{
-				Transform child = _actionButtonsContent.GetChild(i);
-				if (!child.gameObject.activeSelf)
-				{
-					continue;
-				}
-				LayoutElement layoutElement = child.GetComponent<LayoutElement>();
-				if (layoutElement == null)
-				{
-					continue;
-				}
+			_lastDetailLeftWidth = leftWidth;
+			SetStretchOffsets(_detailLeftColumn, 0f, 0f, bodyWidth - leftWidth, 0f);
+			SetStretchOffsets(_detailRightColumn, leftWidth + PanelGap, 0f, 0f, 0f);
 
-				if (Mathf.Abs(layoutElement.minWidth - 1f) > 0.5f
-					|| Mathf.Abs(layoutElement.preferredWidth - buttonWidth) > 0.5f
-					|| Mathf.Abs(layoutElement.flexibleWidth - 1f) > 0.5f
-					|| Mathf.Abs(layoutElement.minHeight - ActionButtonHeight) > 0.5f
-					|| Mathf.Abs(layoutElement.preferredHeight - ActionButtonHeight) > 0.5f)
+			float leftContentWidth = Mathf.Max(100f, leftWidth - 12f);
+			if (_difficultyGridLayout != null)
+			{
+				float cellWidth = Mathf.Max(56f, Mathf.Floor((leftContentWidth - DifficultyCardSpacing * 2f) / 3f));
+				if (Mathf.Abs(_difficultyGridLayout.cellSize.x - cellWidth) > 0.5f)
 				{
-					layoutElement.minWidth = 1f;
-					layoutElement.preferredWidth = buttonWidth;
-					layoutElement.flexibleWidth = 1f;
-					layoutElement.preferredHeight = ActionButtonHeight;
-					layoutElement.minHeight = ActionButtonHeight;
-					layoutChanged = true;
+					_difficultyGridLayout.cellSize = new Vector2(cellWidth, DifficultyCardHeight);
+					LayoutRebuilder.MarkLayoutForRebuild(_difficultyGridLayout.GetComponent<RectTransform>());
 				}
 			}
 
-			float actionHeight = ActionButtonHeight;
-			float formTop = ActionButtonsTop + actionHeight + ActionButtonsToFormGap;
-			bool actionHeightChanged = Mathf.Abs(_actionButtonsContent.rect.height - actionHeight) > 0.5f;
-			bool formTopChanged = _manifestFormScrollRect != null && Mathf.Abs(_manifestFormScrollRect.offsetMax.y + formTop) > 0.5f;
-			if (!layoutChanged && !actionHeightChanged && !formTopChanged)
+			if (_secondaryActionsLayout != null)
 			{
-				return;
+				float actionWidth = Mathf.Max(80f, Mathf.Floor((leftContentWidth - 10f) / 2f));
+				if (Mathf.Abs(_secondaryActionsLayout.cellSize.x - actionWidth) > 0.5f)
+				{
+					_secondaryActionsLayout.cellSize = new Vector2(actionWidth, SecondaryActionHeight);
+					LayoutRebuilder.MarkLayoutForRebuild(_secondaryActionsLayout.GetComponent<RectTransform>());
+				}
 			}
-
-			SetStretchTop(_actionButtonsContent, 28f, ActionButtonsTop, 28f, actionHeight);
-			if (_manifestFormScrollRect != null)
-			{
-				SetStretchOffsets(_manifestFormScrollRect, 28f, ManifestFormBottom, 28f, formTop);
-			}
-			LayoutRebuilder.MarkLayoutForRebuild(_actionButtonsContent);
-		}
-
-		private void UpdateDetailHeaderLayout()
-		{
-			if (_detailPanel == null || _detailTitle == null || _detailMeta == null || _detailStatus == null)
-			{
-				return;
-			}
-
-			float panelWidth = _detailPanel.rect.width;
-			if (panelWidth <= 0f)
-			{
-				return;
-			}
-
-			bool showBestResult = _selected != null && panelWidth >= 980f;
-			float bestWidth = Mathf.Clamp(panelWidth * 0.36f, BestResultMinWidth, BestResultPreferredWidth);
-			float textRight = showBestResult ? BestResultRight + bestWidth + BestResultGap : 30f;
-			SetStretchTop(_detailTitle.rectTransform, 252f, 30f, textRight, 54f);
-			SetStretchTop(_detailMeta.rectTransform, 252f, 88f, textRight, 88f);
-			SetStretchTop(_detailStatus.rectTransform, 252f, 184f, textRight, 38f);
-
-			if (_bestResultPanel == null)
-			{
-				return;
-			}
-
-			_bestResultPanel.gameObject.SetActive(showBestResult);
-			if (!showBestResult)
-			{
-				return;
-			}
-
-			SetAnchor(_bestResultPanel, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-BestResultRight, -BestResultTop), new Vector2(bestWidth, BestResultHeight));
 		}
 
 		private static int CalculateManifestColumnCount(float availableWidth)
@@ -1298,10 +2107,7 @@ namespace Sekai.CustomMusicScoreManager
 			_items = CustomMusicScoreManagerService.LoadItems();
 			foreach (RowView row in _rows)
 			{
-				if (row.Root != null)
-				{
-					Destroy(row.Root);
-				}
+				DestroyRow(row);
 			}
 			_rows.Clear();
 
@@ -1311,6 +2117,10 @@ namespace Sekai.CustomMusicScoreManager
 				_rows.Add(row);
 			}
 
+			if (_listCountText != null)
+			{
+				_listCountText.text = _items.Count.ToString(CultureInfo.InvariantCulture);
+			}
 			_emptyText.gameObject.SetActive(_items.Count == 0);
 			CustomMusicScoreManagerItem selected = null;
 			if (_selected != null)
@@ -1331,40 +2141,117 @@ namespace Sekai.CustomMusicScoreManager
 
 		private RowView CreateRow(RectTransform parent, CustomMusicScoreManagerItem item)
 		{
+			int index = _rows.Count + 1;
+			CustomMusicScoreManifest manifest = item.Entry.Manifest;
 			GameObject root = new GameObject("EntryCell", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
 			root.transform.SetParent(parent, false);
 			RectTransform rect = root.GetComponent<RectTransform>();
-			rect.sizeDelta = new Vector2(0f, 116f);
+			rect.sizeDelta = new Vector2(0f, 86f);
 			LayoutElement layout = root.GetComponent<LayoutElement>();
-			layout.preferredHeight = 116f;
-			layout.minHeight = 116f;
+			layout.preferredHeight = 86f;
+			layout.minHeight = 86f;
 
 			Image image = root.GetComponent<Image>();
-			image.color = new Color32(39, 46, 55, 255);
+			image.color = CardSurface;
+			ApplyRoundedSprite(image, 16);
 			Button button = root.GetComponent<Button>();
 			button.targetGraphic = image;
+			button.transition = Selectable.Transition.ColorTint;
+			ColorBlock colors = button.colors;
+			colors.normalColor = Color.white;
+			colors.highlightedColor = new Color(0.94f, 0.97f, 1f, 1f);
+			colors.pressedColor = new Color(0.86f, 0.92f, 0.98f, 1f);
+			colors.selectedColor = Color.white;
+			colors.disabledColor = new Color(0.76f, 0.77f, 0.84f, 0.6f);
+			colors.fadeDuration = 0.08f;
+			button.colors = colors;
 			button.onClick.AddListener(() => UpdateSelection(item));
 
-			TextMeshProUGUI title = CreateText("Title", rect, item.Entry.Manifest.scoreTitle, 26, FontStyles.Bold, TextAlignmentOptions.Left);
-			SetAnchor(title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(22f, -14f), new Vector2(-44f, 36f));
+			TextMeshProUGUI indexText = CreateText("Index", rect, index.ToString("D2", CultureInfo.InvariantCulture), 19, FontStyles.Bold, TextAlignmentOptions.Center);
+			indexText.color = InkSoft;
+			indexText.raycastTarget = false;
+			SetAnchor(indexText.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(42f, 0f));
 
-			string metaText = item.Entry.Manifest.title;
-			if (!string.IsNullOrEmpty(item.Entry.Manifest.userName))
+			Image thumb = CreateImage("Thumbnail", rect, new Color32(220, 236, 248, 255));
+			ApplyRoundedSprite(thumb, 14);
+			thumb.raycastTarget = false;
+			SetAnchor(thumb.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(58f, 0f), new Vector2(62f, 62f));
+			Sprite jacketSprite = LoadRoundedJacketSprite(item.Entry.JacketPath, 62, 14);
+			if (jacketSprite != null)
 			{
-				metaText += "  " + item.Entry.Manifest.userName;
+				thumb.sprite = jacketSprite;
+				thumb.type = Image.Type.Simple;
+				thumb.color = Color.white;
 			}
-			if (!string.IsNullOrEmpty(item.Entry.Manifest.musicDifficultyType))
+			else
 			{
-				metaText += "  " + item.Entry.Manifest.musicDifficultyType.ToUpperInvariant();
+				TextMeshProUGUI thumbNote = CreateText("Note", thumb.rectTransform, "♪", 26, FontStyles.Bold, TextAlignmentOptions.Center);
+				thumbNote.color = AccentCyanDark;
+				thumbNote.raycastTarget = false;
+				Stretch(thumbNote.rectTransform);
 			}
-			TextMeshProUGUI meta = CreateText("Meta", rect, metaText, 20, FontStyles.Normal, TextAlignmentOptions.Left);
-			SetAnchor(meta.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(22f, 16f), new Vector2(-210f, 30f));
 
-			TextMeshProUGUI status = CreateText("Status", rect, item.StatusText, 20, FontStyles.Bold, TextAlignmentOptions.Right);
-			SetAnchor(status.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-22f, 16f), new Vector2(178f, 30f));
-			status.color = item.HasAudio && item.HasScore ? new Color32(126, 221, 166, 255) : new Color32(255, 184, 100, 255);
+			string chartTitle = string.IsNullOrWhiteSpace(manifest.scoreTitle) ? manifest.title : manifest.scoreTitle;
+			TextMeshProUGUI title = CreateText("Title", rect, chartTitle, 24, FontStyles.Bold, TextAlignmentOptions.Left);
+			title.color = InkDark;
+			title.raycastTarget = false;
+			SetStretchTop(title.rectTransform, 134f, 13f, 170f, 34f);
 
-			return new RowView(root, image, item);
+			string metaText = string.IsNullOrWhiteSpace(manifest.title) ? L("WORD_CMS_UNTITLED") : manifest.title;
+			if (!string.IsNullOrWhiteSpace(manifest.userName))
+			{
+				metaText += "  ·  " + manifest.userName;
+			}
+			TextMeshProUGUI meta = CreateText("Meta", rect, metaText, 18, FontStyles.Normal, TextAlignmentOptions.Left);
+			meta.color = InkMuted;
+			meta.raycastTarget = false;
+			SetStretchTop(meta.rectTransform, 134f, 49f, 170f, 26f);
+
+			int difficultyIndex = GetDifficultyIndex(manifest.musicDifficultyType);
+			string difficultyText = DifficultyDisplayNames[difficultyIndex];
+			if (manifest.playLevel > 0)
+			{
+				difficultyText += " " + manifest.playLevel.ToString(CultureInfo.InvariantCulture);
+			}
+			TextMeshProUGUI difficulty = CreateText("Difficulty", rect, difficultyText, 17, FontStyles.Bold, TextAlignmentOptions.Right);
+			difficulty.color = DifficultyColors[difficultyIndex];
+			difficulty.raycastTarget = false;
+			SetAnchor(difficulty.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-18f, -16f), new Vector2(150f, 28f));
+
+			bool[] readyFlags = { item.HasManifest, item.HasScore, item.HasAudio, item.HasJacket };
+			for (int i = 0; i < readyFlags.Length; i++)
+			{
+				Image dot = CreateImage("Dot", rect, readyFlags[i] ? AccentCyan : new Color32(214, 218, 232, 255));
+				dot.sprite = GetCircleSprite();
+				dot.type = Image.Type.Simple;
+				dot.raycastTarget = false;
+				SetAnchor(dot.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-18f - (readyFlags.Length - 1 - i) * 13f, 18f), new Vector2(7f, 7f));
+			}
+
+			return new RowView(root, image, item, jacketSprite);
+		}
+
+		private static void DestroyRow(RowView row)
+		{
+			if (row == null)
+			{
+				return;
+			}
+
+			if (row.JacketSprite != null)
+			{
+				Texture2D texture = row.JacketSprite.texture;
+				Destroy(row.JacketSprite);
+				if (texture != null)
+				{
+					Destroy(texture);
+				}
+			}
+
+			if (row.Root != null)
+			{
+				Destroy(row.Root);
+			}
 		}
 
 #if UNITY_EDITOR || UNITY_STANDALONE
@@ -1389,7 +2276,7 @@ namespace Sekai.CustomMusicScoreManager
 			_selected = item;
 			foreach (RowView row in _rows)
 			{
-				row.Background.color = row.Item == item ? new Color32(52, 91, 112, 255) : new Color32(39, 46, 55, 255);
+				row.Background.color = row.Item == item ? RowSelectedColor : CardSurface;
 			}
 
 			bool hasSelection = item != null;
@@ -1412,39 +2299,79 @@ namespace Sekai.CustomMusicScoreManager
 			if (!hasSelection)
 			{
 				_detailTitle.text = L("WORD_CMS_SELECT_SCORE");
+				_detailSubtitle.text = string.Empty;
 				_detailMeta.text = string.Empty;
+				_detailBadgeText.text = "No. —";
 				_detailStatus.text = string.Empty;
+				_detailStatusChip.gameObject.SetActive(false);
+				_bestRecord = null;
 				SetBestResultText(null);
+				_bestResultPanel.gameObject.SetActive(false);
 				ClearLoadedJacket();
 				ClearForm();
+				RefreshDifficultyCards();
+				UpdateDifficultySummary();
 				return;
 			}
 
 			CustomMusicScoreManifest manifest = item.Entry.Manifest;
-			_detailTitle.text = manifest.scoreTitle;
-			_detailMeta.text = string.Format(
-				CultureInfo.InvariantCulture,
-				L("WORD_CMS_DETAIL_META"),
-				manifest.title,
-				manifest.id,
-				item.Entry.RootDirectory,
-				item.LastWriteTime);
+			string chartTitle = string.IsNullOrWhiteSpace(manifest.scoreTitle) ? manifest.title : manifest.scoreTitle;
+			string songTitle = manifest.title ?? string.Empty;
+			string author = manifest.userName ?? string.Empty;
+			_detailTitle.text = chartTitle;
+			_detailSubtitle.text = string.Equals(songTitle, chartTitle, StringComparison.OrdinalIgnoreCase)
+				? author
+				: (string.IsNullOrEmpty(author) ? songTitle : songTitle + "  ·  " + author);
+			_detailMeta.text = BuildCreditsLine(manifest, item);
+			_detailBadgeText.text = "No. " + manifest.id;
+			_detailStatusChip.gameObject.SetActive(true);
 			_detailStatus.text = item.StatusText;
-			_detailStatus.color = item.HasAudio && item.HasScore ? new Color32(126, 221, 166, 255) : new Color32(255, 184, 100, 255);
+			bool ready = item.HasAudio && item.HasScore;
+			_detailStatus.color = ready ? new Color32(158, 235, 211, 255) : new Color32(255, 214, 150, 255);
+			_detailStatusChip.color = ready ? new Color32(34, 166, 110, 82) : new Color32(224, 146, 66, 82);
+			_bestResultPanel.gameObject.SetActive(true);
 			UpdateBestResult(manifest);
 			LoadJacket(item.Entry.JacketPath);
 			LoadForm(manifest);
+			RefreshDifficultyCards();
+			UpdateDifficultySummary();
+		}
+
+		private static string BuildCreditsLine(CustomMusicScoreManifest manifest, CustomMusicScoreManagerItem item)
+		{
+			List<string> parts = new List<string>();
+			AddCredit(parts, L("WORD_CMS_FIELD_LYRICIST"), manifest.lyricist);
+			AddCredit(parts, L("WORD_CMS_FIELD_COMPOSER"), manifest.composer);
+			AddCredit(parts, L("WORD_CMS_FIELD_ARRANGER"), manifest.arranger);
+			AddCredit(parts, L("WORD_CMS_FIELD_SINGER"), manifest.singer);
+			if (parts.Count == 0)
+			{
+				parts.Add("ID " + manifest.id + "  ·  " + item.LastWriteTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
+			}
+			return string.Join("  ·  ", parts);
+		}
+
+		private static void AddCredit(List<string> parts, string label, string value)
+		{
+			if (!string.IsNullOrWhiteSpace(value))
+			{
+				parts.Add(label + " " + value.Trim());
+			}
 		}
 
 		private void UpdateBestResult(CustomMusicScoreManifest manifest)
 		{
 			if (manifest != null && CustomMusicScorePlayHistoryStorage.TryLoadBestResult(manifest.id, out CustomMusicScorePlayHistoryRecord record))
 			{
+				_bestRecord = record;
 				SetBestResultText(record);
+				UpdateDifficultySummary();
 				return;
 			}
 
+			_bestRecord = null;
 			SetBestResultText(null);
+			UpdateDifficultySummary();
 		}
 
 		private void SetBestResultText(CustomMusicScorePlayHistoryRecord record)
@@ -2312,8 +3239,8 @@ namespace Sekai.CustomMusicScoreManager
 			_singerInput.SetTextWithoutNotify(manifest.singer);
 			_collaborationLabelInput.SetTextWithoutNotify(manifest.collaborationLabel);
 			_descriptionInput.SetTextWithoutNotify(manifest.description);
-			SetDifficultyDropdownValue(manifest.musicDifficultyType);
 			_levelInput.SetTextWithoutNotify(manifest.playLevel.ToString(CultureInfo.InvariantCulture));
+			SetDifficultyDropdownValue(manifest.musicDifficultyType);
 			_durationInput.SetTextWithoutNotify(manifest.secForMusicScoreMaker.ToString(CultureInfo.InvariantCulture));
 			_fillerInput.SetTextWithoutNotify(manifest.fillerSec.ToString(CultureInfo.InvariantCulture));
 			_audioInput.SetTextWithoutNotify(manifest.audioFileName);
@@ -2347,7 +3274,10 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				input.interactable = interactable;
 			}
-			_difficultyButton.interactable = interactable;
+			for (int i = 0; i < _difficultyButtons.Count; i++)
+			{
+				_difficultyButtons[i].interactable = interactable;
+			}
 		}
 
 		private string GetSelectedDifficultyType()
@@ -2362,12 +3292,111 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void SetDifficultyDropdownValue(string difficultyType)
 		{
-			int index = GetDifficultyIndex(difficultyType);
-			_difficultyIndex = index;
-			if (_difficultyLabel != null)
+			_difficultyIndex = GetDifficultyIndex(difficultyType);
+			RefreshDifficultyCards();
+			UpdateDifficultySummary();
+		}
+
+		private void CreateDifficultyCard(Transform parent, int index)
+		{
+			int cardIndex = index;
+			Color32 difficultyColor = DifficultyColors[index];
+			GameObject root = new GameObject("Difficulty_" + DifficultyDisplayNames[index], typeof(RectTransform), typeof(Image), typeof(Button));
+			root.transform.SetParent(parent, false);
+
+			Image fill = root.GetComponent<Image>();
+			fill.color = CardSurface;
+			ApplyRoundedSprite(fill, 16);
+
+			Button button = root.GetComponent<Button>();
+			button.targetGraphic = fill;
+			button.transition = Selectable.Transition.ColorTint;
+			ColorBlock colors = button.colors;
+			colors.normalColor = Color.white;
+			colors.highlightedColor = new Color(0.95f, 0.97f, 1f, 1f);
+			colors.pressedColor = new Color(0.86f, 0.91f, 0.97f, 1f);
+			colors.selectedColor = Color.white;
+			colors.disabledColor = new Color(0.76f, 0.77f, 0.84f, 0.6f);
+			colors.fadeDuration = 0.08f;
+			button.colors = colors;
+			button.onClick.AddListener(() => SetDifficultySelection(cardIndex));
+
+			Image outline = CreateRoundedOutline("Outline", root.transform, difficultyColor, 16, 2f);
+			outline.raycastTarget = false;
+			Stretch(outline.rectTransform);
+
+			TextMeshProUGUI name = CreateText("Name", root.transform, DifficultyDisplayNames[index], 16, FontStyles.Bold, TextAlignmentOptions.Center);
+			name.color = difficultyColor;
+			name.raycastTarget = false;
+			SetStretchTop(name.rectTransform, 4f, 9f, 4f, 24f);
+
+			TextMeshProUGUI level = CreateText("Level", root.transform, "--", 28, FontStyles.Bold, TextAlignmentOptions.Center);
+			level.color = InkMuted;
+			level.raycastTarget = false;
+			SetStretchTop(level.rectTransform, 4f, 34f, 4f, 38f);
+
+			_difficultyButtons.Add(button);
+			_difficultyCardFills.Add(fill);
+			_difficultyCardOutlines.Add(outline);
+			_difficultyCardNames.Add(name);
+			_difficultyCardLevels.Add(level);
+		}
+
+		private void SetDifficultySelection(int index)
+		{
+			_difficultyIndex = Mathf.Clamp(index, 0, DifficultyTypes.Length - 1);
+			RefreshDifficultyCards();
+			UpdateDifficultySummary();
+		}
+
+		private void OnLevelInputChanged(string value)
+		{
+			RefreshDifficultyCards();
+			UpdateDifficultySummary();
+		}
+
+		private string GetLevelInputText()
+		{
+			return _levelInput == null ? string.Empty : (_levelInput.text ?? string.Empty).Trim();
+		}
+
+		private void RefreshDifficultyCards()
+		{
+			string levelText = GetLevelInputText();
+			for (int i = 0; i < _difficultyCardFills.Count; i++)
 			{
-				_difficultyLabel.text = DifficultyDisplayNames[index];
+				bool selected = i == _difficultyIndex;
+				Color32 difficultyColor = DifficultyColors[i];
+				_difficultyCardFills[i].color = selected ? difficultyColor : CardSurface;
+				_difficultyCardOutlines[i].gameObject.SetActive(!selected);
+				_difficultyCardOutlines[i].color = difficultyColor;
+				_difficultyCardNames[i].color = selected ? Color.white : difficultyColor;
+				_difficultyCardLevels[i].color = selected ? Color.white : InkSoft;
+				_difficultyCardLevels[i].text = selected ? (string.IsNullOrEmpty(levelText) ? "--" : levelText) : "--";
 			}
+		}
+
+		private void UpdateDifficultySummary()
+		{
+			if (_difficultySummaryText == null)
+			{
+				return;
+			}
+
+			if (_selected == null)
+			{
+				_difficultySummaryText.text = string.Empty;
+				return;
+			}
+
+			string levelText = GetLevelInputText();
+			string levelPart = string.IsNullOrEmpty(levelText)
+				? DifficultyDisplayNames[_difficultyIndex]
+				: DifficultyDisplayNames[_difficultyIndex] + " Lv." + levelText;
+			string recordPart = _bestRecord != null
+				? L("WORD_CMS_BEST_RESULT") + " " + _bestRecord.totalScore.ToString("N0", CultureInfo.InvariantCulture)
+				: L("WORD_CMS_NO_PLAY_RECORD");
+			_difficultySummaryText.text = levelPart + "  ·  " + recordPart;
 		}
 
 		private static int GetDifficultyIndex(string difficultyType)
@@ -2385,44 +3414,144 @@ namespace Sekai.CustomMusicScoreManager
 		private void LoadJacket(string path)
 		{
 			ClearLoadedJacket();
-			if (string.IsNullOrEmpty(path) || !File.Exists(path))
+			Sprite jacket = LoadRoundedJacketSprite(path, 132, 20);
+			if (jacket == null || _jacketImage == null)
 			{
-				_jacketImage.sprite = null;
-				_jacketImage.color = new Color32(42, 49, 58, 255);
+				if (jacket != null)
+				{
+					Texture2D texture = jacket.texture;
+					Destroy(jacket);
+					if (texture != null)
+					{
+						Destroy(texture);
+					}
+				}
 				return;
 			}
 
-			byte[] bytes = File.ReadAllBytes(path);
-			Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-			if (!texture.LoadImage(bytes))
-			{
-				Destroy(texture);
-				return;
-			}
-
-			_jacketSprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
-			_jacketImage.sprite = _jacketSprite;
+			_jacketSprite = jacket;
+			_jacketImage.sprite = jacket;
+			_jacketImage.type = Image.Type.Simple;
 			_jacketImage.color = Color.white;
+			if (_jacketNoteText != null)
+			{
+				_jacketNoteText.gameObject.SetActive(false);
+			}
 		}
 
 		private void ClearLoadedJacket()
 		{
-			if (_jacketSprite == null)
+			if (_jacketSprite != null)
 			{
-				return;
+				Texture texture = _jacketSprite.texture;
+				Destroy(_jacketSprite);
+				if (texture != null)
+				{
+					Destroy(texture);
+				}
+				_jacketSprite = null;
 			}
 
-			Texture texture = _jacketSprite.texture;
-			Destroy(_jacketSprite);
-			if (texture != null)
-			{
-				Destroy(texture);
-			}
-			_jacketSprite = null;
 			if (_jacketImage != null)
 			{
-				_jacketImage.sprite = null;
+				_jacketImage.sprite = GetRoundedSprite(20);
+				_jacketImage.type = Image.Type.Sliced;
+				_jacketImage.color = JacketFallbackColor;
+				if (_jacketNoteText != null)
+				{
+					_jacketNoteText.gameObject.SetActive(true);
+				}
 			}
+		}
+
+		private static Sprite LoadRoundedJacketSprite(string path, int size, int radius)
+		{
+			if (string.IsNullOrEmpty(path) || !File.Exists(path))
+			{
+				return null;
+			}
+
+			byte[] bytes;
+			try
+			{
+				bytes = File.ReadAllBytes(path);
+			}
+			catch
+			{
+				return null;
+			}
+
+			Texture2D source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+			try
+			{
+				if (!source.LoadImage(bytes))
+				{
+					return null;
+				}
+				return CreateRoundedJacketSprite(source, size, radius);
+			}
+			catch
+			{
+				return null;
+			}
+			finally
+			{
+				Destroy(source);
+			}
+		}
+
+		private static Sprite CreateRoundedJacketSprite(Texture2D source, int size, int radius)
+		{
+			if (source == null || size <= 0)
+			{
+				return null;
+			}
+
+			int sourceWidth = source.width;
+			int sourceHeight = source.height;
+			Color[] sourcePixels = source.GetPixels();
+			int crop = Mathf.Min(sourceWidth, sourceHeight);
+			float offsetX = (sourceWidth - crop) * 0.5f;
+			float offsetY = (sourceHeight - crop) * 0.5f;
+
+			Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+			texture.name = "RoundedJacket";
+			texture.wrapMode = TextureWrapMode.Clamp;
+			texture.filterMode = FilterMode.Bilinear;
+			Color[] pixels = new Color[size * size];
+			for (int y = 0; y < size; y++)
+			{
+				for (int x = 0; x < size; x++)
+				{
+					float u = (x + 0.5f) / size;
+					float v = (y + 0.5f) / size;
+					Color color = SampleTextureBilinear(sourcePixels, sourceWidth, sourceHeight, offsetX + u * crop - 0.5f, offsetY + v * crop - 0.5f);
+					color.a *= ComputeRoundedRectAlpha(x + 0.5f, y + 0.5f, size, size, radius, true, true);
+					pixels[y * size + x] = color;
+				}
+			}
+			texture.SetPixels(pixels);
+			texture.Apply(false, false);
+			Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+			sprite.name = "RoundedJacket";
+			return sprite;
+		}
+
+		private static Color SampleTextureBilinear(Color[] pixels, int width, int height, float x, float y)
+		{
+			x = Mathf.Clamp(x, 0f, width - 1f);
+			y = Mathf.Clamp(y, 0f, height - 1f);
+			int x0 = Mathf.FloorToInt(x);
+			int y0 = Mathf.FloorToInt(y);
+			int x1 = Mathf.Min(x0 + 1, width - 1);
+			int y1 = Mathf.Min(y0 + 1, height - 1);
+			float tx = x - x0;
+			float ty = y - y0;
+			Color c00 = pixels[y0 * width + x0];
+			Color c10 = pixels[y0 * width + x1];
+			Color c01 = pixels[y1 * width + x0];
+			Color c11 = pixels[y1 * width + x1];
+			return Color.Lerp(Color.Lerp(c00, c10, tx), Color.Lerp(c01, c11, tx), ty);
 		}
 
 		private void SetStatus(string message)
@@ -2484,20 +3613,23 @@ namespace Sekai.CustomMusicScoreManager
 				return;
 			}
 
-			RectTransform overlay = CreatePanel("SekaiBestOverlay", root, new Color32(0, 0, 0, 190));
+			RectTransform overlay = CreatePanel("SekaiBestOverlay", root, new Color32(46, 49, 82, 150));
 			Stretch(overlay);
 			_sekaiBestOverlay = overlay;
 
-			RectTransform dialog = CreatePanel("SekaiBestDialog", overlay, new Color32(31, 37, 45, 255));
-			SetAnchor(dialog, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320f, 860f));
+			RectTransform dialogHolder = CreateRect("SekaiBestDialog", overlay);
+			SetAnchor(dialogHolder, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320f, 860f));
+			RectTransform dialog = CreateCardSurface(dialogHolder, CardSurface, 28, 12f);
 
 			TextMeshProUGUI title = CreateLocalizedText("Title", dialog, "WORD_CMS_SEKAI_BEST_TITLE", 36, FontStyles.Bold, TextAlignmentOptions.Left);
 			SetStretchTop(title.rectTransform, 32f, 24f, 240f, 52f);
 
 			Button closeButton = CreateLocalizedButton("CloseButton", dialog, "WORD_CMS_CLOSE", CloseSekaiBestDialog, 130f, 52f);
 			SetAnchor(closeButton.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -24f), new Vector2(130f, 52f));
+			StylePillButton(closeButton, CardSurface, OutlineColor, InkDark);
 
-			Image searchBox = CreateImage("SearchBox", dialog, new Color32(22, 26, 32, 255));
+			Image searchBox = CreateImage("SearchBox", dialog, InputBackground);
+			ApplyRoundedSprite(searchBox, 18);
 			SetStretchTop(searchBox.rectTransform, 32f, 96f, 270f, 60f);
 			RectTransform searchTextArea = CreateRect("TextArea", searchBox.rectTransform);
 			searchTextArea.gameObject.AddComponent<RectMask2D>();
@@ -2508,7 +3640,7 @@ namespace Sekai.CustomMusicScoreManager
 			searchText.raycastTarget = false;
 			TextMeshProUGUI searchPlaceholder = CreateLocalizedText("Placeholder", searchTextArea, "WORD_CMS_SEKAI_BEST_SEARCH_PLACEHOLDER", 24, FontStyles.Normal, TextAlignmentOptions.Left);
 			SetStretchOffsets(searchPlaceholder.rectTransform, 4f, 0f, 4f, 0f);
-			searchPlaceholder.color = new Color32(136, 146, 158, 180);
+			searchPlaceholder.color = InkSoft;
 			searchPlaceholder.raycastTarget = false;
 
 			_sekaiBestSearchInput = searchBox.gameObject.AddComponent<TMP_InputField>();
@@ -2520,16 +3652,21 @@ namespace Sekai.CustomMusicScoreManager
 
 			_sekaiBestRefreshButton = CreateLocalizedButton("RefreshButton", dialog, "WORD_CMS_SEKAI_BEST_REFRESH", RefreshSekaiBestCatalog, 220f, 60f);
 			SetAnchor(_sekaiBestRefreshButton.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-32f, -96f), new Vector2(220f, 60f));
+			StylePillButton(_sekaiBestRefreshButton, AccentCyanSoft, Color.clear, AccentCyanDark);
 
 			ScrollRect listScroll = CreateScrollRect("SekaiBestSongScroll", dialog, out _sekaiBestListContent);
 			SetStretchOffsets(listScroll.GetComponent<RectTransform>(), 32f, 96f, 540f, 178f);
 
 			_sekaiBestEmptyText = CreateLocalizedText("EmptyText", dialog, "WORD_CMS_SEKAI_BEST_LOADING", 24, FontStyles.Normal, TextAlignmentOptions.Center);
+			_sekaiBestEmptyText.color = InkMuted;
 			_sekaiBestEmptyText.raycastTarget = false;
 			SetStretchOffsets(_sekaiBestEmptyText.rectTransform, 32f, 96f, 540f, 178f);
 
-			RectTransform detail = CreatePanel("SekaiBestDetail", dialog, new Color32(28, 34, 42, 255));
+			RectTransform detail = CreateRoundedPanel("SekaiBestDetail", dialog, new Color32(242, 243, 251, 255), 20);
 			SetStretchOffsets(detail, 800f, 96f, 32f, 178f);
+			Image detailOutline = CreateRoundedOutline("Outline", detail, OutlineColor, 20, 2f);
+			detailOutline.raycastTarget = false;
+			Stretch(detailOutline.rectTransform);
 			VerticalLayoutGroup detailLayout = detail.gameObject.AddComponent<VerticalLayoutGroup>();
 			detailLayout.padding = new RectOffset(24, 24, 22, 22);
 			detailLayout.spacing = 12f;
@@ -2559,7 +3696,7 @@ namespace Sekai.CustomMusicScoreManager
 			TextMeshProUGUI hint = CreateLocalizedText("Hint", detail, "WORD_CMS_SEKAI_BEST_HINT", 18, FontStyles.Normal, TextAlignmentOptions.TopLeft);
 			hint.enableWordWrapping = true;
 			hint.overflowMode = TextOverflowModes.Ellipsis;
-			hint.color = new Color32(136, 146, 158, 255);
+			hint.color = InkMuted;
 			LayoutElement hintLayout = hint.gameObject.AddComponent<LayoutElement>();
 			hintLayout.minHeight = 70f;
 			hintLayout.preferredHeight = 70f;
@@ -2572,12 +3709,13 @@ namespace Sekai.CustomMusicScoreManager
 			_sekaiBestStatusText = CreateText("StatusText", dialog, string.Empty, 20, FontStyles.Normal, TextAlignmentOptions.Left);
 			_sekaiBestStatusText.enableWordWrapping = true;
 			_sekaiBestStatusText.overflowMode = TextOverflowModes.Ellipsis;
-			_sekaiBestStatusText.color = new Color32(160, 172, 184, 255);
+			_sekaiBestStatusText.color = InkMuted;
 			_sekaiBestStatusText.raycastTarget = false;
 			SetStretchBottom(_sekaiBestStatusText.rectTransform, 32f, 24f, 420f, 48f);
 
 			_sekaiBestFetchButton = CreateLocalizedButton("FetchButton", dialog, "WORD_CMS_SEKAI_BEST_DOWNLOAD", StartSekaiBestImport, 360f, 60f);
 			SetAnchor(_sekaiBestFetchButton.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-32f, 24f), new Vector2(360f, 60f));
+			StylePillButton(_sekaiBestFetchButton, AccentCyan, Color.clear, Color.white);
 
 			_sekaiBestOverlay.gameObject.SetActive(false);
 		}
@@ -2731,14 +3869,18 @@ namespace Sekai.CustomMusicScoreManager
 			layout.minHeight = 92f;
 
 			Image image = root.GetComponent<Image>();
-			image.color = new Color32(39, 46, 55, 255);
+			image.color = CardSurface;
+			ApplyRoundedSprite(image, 16);
 			Button button = root.GetComponent<Button>();
 			button.targetGraphic = image;
 			button.transition = Selectable.Transition.ColorTint;
 			ColorBlock colors = button.colors;
 			colors.normalColor = Color.white;
-			colors.highlightedColor = new Color32(220, 238, 255, 255);
-			colors.pressedColor = new Color32(180, 213, 242, 255);
+			colors.highlightedColor = new Color(0.94f, 0.97f, 1f, 1f);
+			colors.pressedColor = new Color(0.86f, 0.92f, 0.98f, 1f);
+			colors.selectedColor = Color.white;
+			colors.disabledColor = new Color(0.76f, 0.77f, 0.84f, 0.6f);
+			colors.fadeDuration = 0.08f;
 			button.colors = colors;
 			button.onClick.AddListener(() => SelectSekaiBestMusic(music));
 
@@ -2747,7 +3889,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			string composer = string.IsNullOrWhiteSpace(music.composer) ? L("WORD_CMS_SEKAI_BEST_UNKNOWN_COMPOSER") : music.composer;
 			TextMeshProUGUI meta = CreateText("Meta", root.transform, "#" + music.id.ToString(CultureInfo.InvariantCulture) + "  ·  " + composer + "  ·  " + FormatSekaiBestSeconds(music.secForMusicScoreMaker), 18, FontStyles.Normal, TextAlignmentOptions.Left);
-			meta.color = new Color32(160, 172, 184, 255);
+			meta.color = InkMuted;
 			SetStretchTop(meta.rectTransform, 18f, 48f, 18f, 30f);
 			return new SekaiBestRowView(root, image, music);
 		}
@@ -2758,7 +3900,7 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				if (row.Background != null)
 				{
-					row.Background.color = row.Music == _sekaiBestSelectedMusic ? new Color32(52, 91, 112, 255) : new Color32(39, 46, 55, 255);
+					row.Background.color = row.Music == _sekaiBestSelectedMusic ? RowSelectedColor : CardSurface;
 				}
 			}
 		}
@@ -3110,104 +4252,66 @@ namespace Sekai.CustomMusicScoreManager
 			}
 		}
 
-		private static TMP_InputField CreateInputField(Transform parent, string label, string placeholder, string wordingKey)
+		private static TMP_InputField CreateInputField(Transform parent, string wordingKey)
 		{
 			Button actionButton;
-			return CreateInputField(parent, label, placeholder, null, out actionButton, wordingKey);
-		}
-
-		private Button CreateDifficultySelector(Transform parent)
-		{
-			GameObject root = new GameObject("DifficultyInput", typeof(RectTransform));
-			root.transform.SetParent(parent, false);
-			LayoutElement layoutElement = root.AddComponent<LayoutElement>();
-			layoutElement.preferredHeight = 116f;
-			layoutElement.minHeight = 116f;
-
-			VerticalLayoutGroup vertical = root.AddComponent<VerticalLayoutGroup>();
-			vertical.spacing = 12f;
-			vertical.childControlWidth = true;
-			vertical.childControlHeight = false;
-
-			TextMeshProUGUI labelText = CreateLocalizedText("Label", root.transform, "WORD_CMS_FIELD_DIFFICULTY", 23, FontStyles.Bold, TextAlignmentOptions.Left);
-			labelText.rectTransform.sizeDelta = new Vector2(0f, 30f);
-
-			GameObject fieldObject = new GameObject("Field", typeof(RectTransform), typeof(Image), typeof(Button));
-			fieldObject.transform.SetParent(root.transform, false);
-			_difficultyFieldRect = fieldObject.GetComponent<RectTransform>();
-			_difficultyFieldRect.sizeDelta = new Vector2(0f, 70f);
-			Image fieldImage = fieldObject.GetComponent<Image>();
-			fieldImage.color = new Color32(22, 26, 32, 255);
-
-			Button button = fieldObject.GetComponent<Button>();
-			button.targetGraphic = fieldImage;
-			button.transition = Selectable.Transition.ColorTint;
-			ColorBlock colors = button.colors;
-			colors.normalColor = Color.white;
-			colors.highlightedColor = new Color32(220, 238, 255, 255);
-			colors.pressedColor = new Color32(180, 213, 242, 255);
-			colors.disabledColor = new Color32(120, 126, 132, 120);
-			button.colors = colors;
-			button.onClick.AddListener(CycleDifficulty);
-
-			_difficultyLabel = CreateText("Label", _difficultyFieldRect, string.Empty, 26, FontStyles.Normal, TextAlignmentOptions.Left);
-			_difficultyLabel.raycastTarget = false;
-			SetStretchOffsets(_difficultyLabel.rectTransform, 18f, 0f, 124f, 0f);
-
-			TextMeshProUGUI hint = CreateLocalizedText("Hint", _difficultyFieldRect, "WORD_CMS_CHANGE", 19, FontStyles.Bold, TextAlignmentOptions.Center);
-			hint.raycastTarget = false;
-			SetAnchor(hint.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-14f, 0f), new Vector2(104f, 0f));
-			SetDifficultyDropdownValue("master");
-			return button;
-		}
-
-		private void CycleDifficulty()
-		{
-			_difficultyIndex = (_difficultyIndex + 1) % DifficultyTypes.Length;
-			SetDifficultyDropdownValue(DifficultyTypes[_difficultyIndex]);
+			return CreateInputField(parent, wordingKey, null, out actionButton);
 		}
 
 		private static TMP_InputField CreateInputField(
 			Transform parent,
-			string label,
-			string placeholder,
+			string wordingKey,
 			UnityEngine.Events.UnityAction onClick,
-			out Button actionButton,
-			string wordingKey)
+			out Button actionButton)
 		{
 			actionButton = null;
-			GameObject root = new GameObject(label + "Input", typeof(RectTransform));
+			GameObject root = new GameObject(wordingKey + "Input", typeof(RectTransform));
 			root.transform.SetParent(parent, false);
 			LayoutElement layoutElement = root.AddComponent<LayoutElement>();
-			layoutElement.preferredHeight = 116f;
-			layoutElement.minHeight = 116f;
+			layoutElement.preferredHeight = ManifestFieldHeight;
+			layoutElement.minHeight = ManifestFieldHeight;
 			VerticalLayoutGroup vertical = root.AddComponent<VerticalLayoutGroup>();
-			vertical.spacing = 12f;
+			vertical.spacing = 7f;
+			vertical.padding = new RectOffset(0, 0, 0, 0);
 			vertical.childControlWidth = true;
 			vertical.childControlHeight = false;
+			vertical.childForceExpandHeight = false;
 
-			TextMeshProUGUI labelText = string.IsNullOrEmpty(wordingKey)
-				? CreateText("Label", root.transform, label, 23, FontStyles.Bold, TextAlignmentOptions.Left)
-				: CreateLocalizedText("Label", root.transform, wordingKey, 23, FontStyles.Bold, TextAlignmentOptions.Left);
-			labelText.rectTransform.sizeDelta = new Vector2(0f, 30f);
+			TextMeshProUGUI labelText = CreateLocalizedText("Label", root.transform, wordingKey, 19, FontStyles.Bold, TextAlignmentOptions.Left);
+			labelText.color = InkDark;
+			labelText.raycastTarget = false;
+			labelText.rectTransform.sizeDelta = new Vector2(0f, 26f);
+
+			GameObject outlineObject = new GameObject("Outline", typeof(RectTransform), typeof(LayoutElement), typeof(Image));
+			outlineObject.transform.SetParent(root.transform, false);
+			outlineObject.GetComponent<LayoutElement>().ignoreLayout = true;
 
 			GameObject fieldObject = new GameObject("Field", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
 			fieldObject.transform.SetParent(root.transform, false);
 			RectTransform fieldRect = fieldObject.GetComponent<RectTransform>();
-			fieldRect.sizeDelta = new Vector2(0f, 70f);
-			fieldObject.GetComponent<Image>().color = new Color32(22, 26, 32, 255);
+			fieldRect.sizeDelta = new Vector2(0f, ManifestFieldControlHeight);
+			Image fieldImage = fieldObject.GetComponent<Image>();
+			fieldImage.color = InputBackground;
+			ApplyRoundedSprite(fieldImage, 12);
+
+			Image fieldOutline = outlineObject.GetComponent<Image>();
+			fieldOutline.color = new Color32(226, 230, 242, 255);
+			fieldOutline.raycastTarget = false;
+			ApplyRoundedSprite(fieldOutline, 12);
+			SetAnchor(fieldOutline.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -33f), new Vector2(0f, ManifestFieldControlHeight));
 
 			RectTransform textArea = CreateRect("Text Area", fieldRect);
 			textArea.gameObject.AddComponent<RectMask2D>();
-			SetStretchOffsets(textArea, 14f, 7f, onClick == null ? 14f : 126f, 7f);
+			SetStretchOffsets(textArea, 14f, 6f, onClick == null ? 14f : 104f, 6f);
 
-			TextMeshProUGUI text = CreateText("Text", textArea, string.Empty, 26, FontStyles.Normal, TextAlignmentOptions.Left);
-			SetStretchOffsets(text.rectTransform, 4f, 0f, 4f, 0f);
+			TextMeshProUGUI text = CreateText("Text", textArea, string.Empty, 20, FontStyles.Normal, TextAlignmentOptions.Left);
+			SetStretchOffsets(text.rectTransform, 2f, 0f, 2f, 0f);
+			text.color = InkDark;
 			text.raycastTarget = false;
 
-			TextMeshProUGUI placeholderText = CreateText("Placeholder", textArea, placeholder, 26, FontStyles.Normal, TextAlignmentOptions.Left);
-			SetStretchOffsets(placeholderText.rectTransform, 4f, 0f, 4f, 0f);
-			placeholderText.color = new Color32(136, 146, 158, 180);
+			TextMeshProUGUI placeholderText = CreateLocalizedText("Placeholder", textArea, wordingKey, 20, FontStyles.Normal, TextAlignmentOptions.Left);
+			SetStretchOffsets(placeholderText.rectTransform, 2f, 0f, 2f, 0f);
+			placeholderText.color = InkSoft;
 			placeholderText.raycastTarget = false;
 
 			if (onClick != null)
@@ -3215,22 +4319,29 @@ namespace Sekai.CustomMusicScoreManager
 				GameObject actionObject = new GameObject("SelectButton", typeof(RectTransform), typeof(Image), typeof(Button));
 				actionObject.transform.SetParent(fieldRect, false);
 				RectTransform actionRect = actionObject.GetComponent<RectTransform>();
-				SetAnchor(actionRect, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-7f, 0f), new Vector2(110f, -14f));
+				SetAnchor(actionRect, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-5f, 0f), new Vector2(94f, -10f));
 
 				Image actionImage = actionObject.GetComponent<Image>();
-				actionImage.color = new Color32(62, 78, 92, 255);
+				actionImage.color = AccentCyanSoft;
+				ApplyRoundedSprite(actionImage, 12);
+				Image actionOutline = CreateImage("Outline", actionRect, Color.clear);
+				Stretch(actionOutline.rectTransform);
+				actionOutline.gameObject.SetActive(false);
 				actionButton = actionObject.GetComponent<Button>();
 				actionButton.targetGraphic = actionImage;
 				actionButton.transition = Selectable.Transition.ColorTint;
 				ColorBlock colors = actionButton.colors;
 				colors.normalColor = Color.white;
-				colors.highlightedColor = new Color32(220, 238, 255, 255);
-				colors.pressedColor = new Color32(180, 213, 242, 255);
-				colors.disabledColor = new Color32(120, 126, 132, 120);
+				colors.highlightedColor = new Color(0.86f, 0.94f, 0.98f, 1f);
+				colors.pressedColor = new Color(0.74f, 0.87f, 0.95f, 1f);
+				colors.selectedColor = Color.white;
+				colors.disabledColor = new Color(0.77f, 0.79f, 0.86f, 0.55f);
+				colors.fadeDuration = 0.08f;
 				actionButton.colors = colors;
 				actionButton.onClick.AddListener(onClick);
 
-				TextMeshProUGUI actionLabel = CreateLocalizedText("Label", actionRect, "WORD_CMS_IMPORT_FILE", 20, FontStyles.Bold, TextAlignmentOptions.Center);
+				TextMeshProUGUI actionLabel = CreateLocalizedText("Label", actionRect, "WORD_CMS_IMPORT_FILE", 16, FontStyles.Bold, TextAlignmentOptions.Center);
+				actionLabel.color = AccentCyanDark;
 				actionLabel.enableWordWrapping = false;
 				actionLabel.overflowMode = TextOverflowModes.Ellipsis;
 				Stretch(actionLabel.rectTransform);
@@ -3240,7 +4351,7 @@ namespace Sekai.CustomMusicScoreManager
 			input.textViewport = textArea;
 			input.textComponent = text;
 			input.placeholder = placeholderText;
-			input.targetGraphic = fieldObject.GetComponent<Image>();
+			input.targetGraphic = fieldImage;
 			return input;
 		}
 
@@ -3249,28 +4360,33 @@ namespace Sekai.CustomMusicScoreManager
 			GameObject root = new GameObject(name + "Cell", typeof(RectTransform), typeof(LayoutElement));
 			root.transform.SetParent(parent, false);
 			LayoutElement layoutElement = root.GetComponent<LayoutElement>();
-			layoutElement.preferredHeight = 86f;
-			layoutElement.minHeight = 86f;
+			layoutElement.preferredHeight = SecondaryActionHeight + 10f;
+			layoutElement.minHeight = SecondaryActionHeight + 10f;
 
 			GameObject buttonObject = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
 			buttonObject.transform.SetParent(root.transform, false);
 			RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-			SetStretchOffsets(buttonRect, 0f, 10f, 0f, 10f);
+			SetStretchOffsets(buttonRect, 0f, 5f, 0f, 5f);
 
 			Image image = buttonObject.GetComponent<Image>();
-			image.color = new Color32(54, 67, 80, 255);
+			image.color = CardSurface;
+			ApplyRoundedSprite(image, 16);
 			Button button = buttonObject.GetComponent<Button>();
 			button.targetGraphic = image;
 			button.transition = Selectable.Transition.ColorTint;
 			ColorBlock colors = button.colors;
 			colors.normalColor = Color.white;
-			colors.highlightedColor = new Color32(220, 238, 255, 255);
-			colors.pressedColor = new Color32(180, 213, 242, 255);
-			colors.disabledColor = new Color32(120, 126, 132, 120);
+			colors.highlightedColor = new Color(0.94f, 0.97f, 1f, 1f);
+			colors.pressedColor = new Color(0.86f, 0.92f, 0.98f, 1f);
+			colors.selectedColor = Color.white;
+			colors.disabledColor = new Color(0.76f, 0.77f, 0.84f, 0.6f);
+			colors.fadeDuration = 0.08f;
 			button.colors = colors;
 			button.onClick.AddListener(onClick);
+			StylePillButton(button, CardSurface, OutlineColor, InkDark);
 
-			TextMeshProUGUI text = CreateText("Label", buttonRect, label, 20, FontStyles.Bold, TextAlignmentOptions.Center);
+			TextMeshProUGUI text = CreateText("Label", buttonRect, label, 18, FontStyles.Bold, TextAlignmentOptions.Center);
+			text.color = InkDark;
 			text.enableWordWrapping = false;
 			text.overflowMode = TextOverflowModes.Ellipsis;
 			Stretch(text.rectTransform);
@@ -3288,22 +4404,30 @@ namespace Sekai.CustomMusicScoreManager
 			layout.preferredHeight = height;
 
 			Image image = root.GetComponent<Image>();
-			image.color = color ?? new Color32(54, 67, 80, 255);
+			Color32 fill = color ?? CardSurface;
+			image.color = fill;
+			ApplyRoundedSprite(image, Mathf.RoundToInt(Mathf.Clamp(height * 0.5f, 14f, 32f)));
 			Button button = root.GetComponent<Button>();
 			button.targetGraphic = image;
 			button.transition = Selectable.Transition.ColorTint;
 			ColorBlock colors = button.colors;
 			colors.normalColor = Color.white;
-			colors.highlightedColor = new Color32(220, 238, 255, 255);
-			colors.pressedColor = new Color32(180, 213, 242, 255);
-			colors.disabledColor = new Color32(120, 126, 132, 120);
+			colors.highlightedColor = new Color(0.95f, 0.97f, 1f, 1f);
+			colors.pressedColor = new Color(0.86f, 0.92f, 0.98f, 1f);
+			colors.selectedColor = Color.white;
+			colors.disabledColor = new Color(0.76f, 0.77f, 0.84f, 0.6f);
+			colors.fadeDuration = 0.08f;
 			button.colors = colors;
 			button.onClick.AddListener(onClick);
 
 			TextMeshProUGUI text = CreateText("Label", rect, label, 20, FontStyles.Bold, TextAlignmentOptions.Center);
 			text.enableWordWrapping = false;
 			text.overflowMode = TextOverflowModes.Ellipsis;
+			text.raycastTarget = false;
 			Stretch(text.rectTransform);
+
+			bool lightFill = fill.r > 180 && fill.g > 180 && fill.b > 180;
+			StylePillButton(button, fill, lightFill ? OutlineColor : new Color32(0, 0, 0, 0), lightFill ? InkDark : Color.white);
 			return button;
 		}
 
@@ -3347,9 +4471,9 @@ namespace Sekai.CustomMusicScoreManager
 			root.transform.SetParent(parent, false);
 			ScrollRect scrollRect = root.GetComponent<ScrollRect>();
 
-			Image viewportImage = CreateImage("Viewport", root.transform, new Color32(20, 24, 30, 255));
-			Mask mask = viewportImage.gameObject.AddComponent<Mask>();
-			mask.showMaskGraphic = false;
+			Image viewportImage = CreateImage("Viewport", root.transform, Color.clear);
+			RectMask2D mask = viewportImage.gameObject.AddComponent<RectMask2D>();
+			mask.padding = Vector4.zero;
 			RectTransform viewport = viewportImage.rectTransform;
 			Stretch(viewport);
 
@@ -3379,7 +4503,7 @@ namespace Sekai.CustomMusicScoreManager
 		{
 			GameObject root = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(ScrollRect));
 			root.transform.SetParent(parent, false);
-			root.GetComponent<Image>().color = new Color32(24, 29, 36, 255);
+			root.GetComponent<Image>().color = Color.clear;
 			ScrollRect scrollRect = root.GetComponent<ScrollRect>();
 
 			RectTransform viewport = CreateRect("Viewport", root.transform);
@@ -3399,6 +4523,417 @@ namespace Sekai.CustomMusicScoreManager
 			scrollRect.vertical = true;
 			scrollRect.movementType = ScrollRect.MovementType.Clamped;
 			return scrollRect;
+		}
+
+		private static void BuildBackdrop(RectTransform root)
+		{
+			RectTransform backdrop = CreateRect("Backdrop", root);
+			Stretch(backdrop);
+			backdrop.SetAsFirstSibling();
+			backdrop.gameObject.AddComponent<RectMask2D>();
+
+			Image topShape = CreateRoundedImage("ShapeTopRight", backdrop, BgLightShape, 160);
+			topShape.raycastTarget = false;
+			SetAnchor(topShape.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-140f, -20f), new Vector2(860f, 520f));
+			topShape.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -14f);
+
+			Image bottomShape = CreateRoundedImage("ShapeBottomLeft", backdrop, new Color32(242, 240, 251, 255), 160);
+			bottomShape.raycastTarget = false;
+			SetAnchor(bottomShape.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0.5f, 0.5f), new Vector2(200f, -150f), new Vector2(1000f, 520f));
+			bottomShape.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -8f);
+
+			Image rightShape = CreateRoundedImage("ShapeRight", backdrop, new Color32(238, 237, 250, 255), 180);
+			rightShape.raycastTarget = false;
+			SetAnchor(rightShape.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(150f, -20f), new Vector2(640f, 760f));
+			rightShape.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 10f);
+		}
+
+		private static void CreateHeaderStripe(Transform parent, string name, float anchoredX, float width, float rotation)
+		{
+			Image stripe = CreateImage(name, parent, new Color32(255, 255, 255, 12));
+			stripe.raycastTarget = false;
+			SetAnchor(stripe.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(anchoredX, 0f), new Vector2(width, DetailHeaderHeight + 170f));
+			stripe.rectTransform.localRotation = Quaternion.Euler(0f, 0f, rotation);
+		}
+
+		private static RectTransform CreateSectionHeader(Transform parent, string key, float rightPadding)
+		{
+			RectTransform header = CreateRect("SectionHeader", parent);
+			header.sizeDelta = new Vector2(0f, 32f);
+			LayoutElement layout = header.gameObject.AddComponent<LayoutElement>();
+			layout.preferredHeight = 32f;
+			layout.minHeight = 32f;
+			layout.flexibleWidth = 1f;
+
+			Image bar = CreateRoundedImage("Accent", header, SettingsAccentColor, 2);
+			bar.raycastTarget = false;
+			SetAnchor(bar.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(8f, 0f), new Vector2(5f, 22f));
+			bar.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -10f);
+
+			TextMeshProUGUI title = CreateLocalizedText("Title", header, key, 21, FontStyles.Bold, TextAlignmentOptions.Left);
+			title.color = InkDark;
+			title.raycastTarget = false;
+			SetStretchOffsets(title.rectTransform, 20f, 0f, rightPadding, 0f);
+			return header;
+		}
+
+		private static GridLayoutGroup CreateDifficultyGrid(Transform parent)
+		{
+			RectTransform grid = CreateRect("DifficultyGrid", parent);
+			GridLayoutGroup layout = grid.gameObject.AddComponent<GridLayoutGroup>();
+			layout.cellSize = new Vector2(112f, DifficultyCardHeight);
+			layout.spacing = new Vector2(DifficultyCardSpacing, DifficultyCardSpacing);
+			layout.startAxis = GridLayoutGroup.Axis.Horizontal;
+			layout.startCorner = GridLayoutGroup.Corner.UpperLeft;
+			layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+			layout.constraintCount = 3;
+			layout.childAlignment = TextAnchor.UpperLeft;
+			ContentSizeFitter fitter = grid.gameObject.AddComponent<ContentSizeFitter>();
+			fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+			return layout;
+		}
+
+		private void CreateBestResultPanel(Transform parent)
+		{
+			_bestResultPanel = CreateRoundedPanel("BestResult", parent, AccentCyanSoft, 18);
+			_bestResultPanel.sizeDelta = new Vector2(0f, 114f);
+			LayoutElement panelLayout = _bestResultPanel.gameObject.AddComponent<LayoutElement>();
+			panelLayout.minHeight = 114f;
+			panelLayout.preferredHeight = 114f;
+			Image outline = CreateRoundedOutline("Outline", _bestResultPanel, new Color32(190, 228, 241, 255), 18, 2f);
+			outline.raycastTarget = false;
+			Stretch(outline.rectTransform);
+			VerticalLayoutGroup layout = _bestResultPanel.gameObject.AddComponent<VerticalLayoutGroup>();
+			layout.padding = new RectOffset(16, 16, 10, 12);
+			layout.spacing = 4f;
+			layout.childControlWidth = true;
+			layout.childControlHeight = false;
+			layout.childForceExpandWidth = true;
+			layout.childForceExpandHeight = false;
+
+			TextMeshProUGUI title = CreateLocalizedText("Title", _bestResultPanel, "WORD_CMS_BEST_RESULT", 17, FontStyles.Bold, TextAlignmentOptions.Left);
+			title.color = AccentCyanDark;
+			title.raycastTarget = false;
+			AddFixedHeight(title.gameObject, 22f);
+
+			RectTransform content = CreateRect("Content", _bestResultPanel);
+			AddFixedHeight(content.gameObject, 66f);
+			HorizontalLayoutGroup columns = content.gameObject.AddComponent<HorizontalLayoutGroup>();
+			columns.spacing = 16f;
+			columns.childAlignment = TextAnchor.UpperLeft;
+			columns.childControlWidth = true;
+			columns.childControlHeight = true;
+			columns.childForceExpandWidth = true;
+			columns.childForceExpandHeight = true;
+
+			_bestResultLeftText = CreateText("Left", content, string.Empty, 15, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+			_bestResultLeftText.color = InkDark;
+			_bestResultLeftText.raycastTarget = false;
+			_bestResultLeftText.enableWordWrapping = false;
+			_bestResultLeftText.overflowMode = TextOverflowModes.Overflow;
+			_bestResultRightText = CreateText("Right", content, string.Empty, 15, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+			_bestResultRightText.color = InkDark;
+			_bestResultRightText.raycastTarget = false;
+			_bestResultRightText.enableWordWrapping = false;
+			_bestResultRightText.overflowMode = TextOverflowModes.Overflow;
+		}
+
+		private void CreateSecondaryActions(Transform parent)
+		{
+			RectTransform grid = CreateRect("SecondaryActions", parent);
+			_secondaryActionsLayout = grid.gameObject.AddComponent<GridLayoutGroup>();
+			_secondaryActionsLayout.cellSize = new Vector2(180f, SecondaryActionHeight);
+			_secondaryActionsLayout.spacing = new Vector2(10f, 10f);
+			_secondaryActionsLayout.startAxis = GridLayoutGroup.Axis.Horizontal;
+			_secondaryActionsLayout.startCorner = GridLayoutGroup.Corner.UpperLeft;
+			_secondaryActionsLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+			_secondaryActionsLayout.constraintCount = 2;
+			_secondaryActionsLayout.childAlignment = TextAnchor.UpperLeft;
+			ContentSizeFitter fitter = grid.gameObject.AddComponent<ContentSizeFitter>();
+			fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+			_duplicateButton = CreateLocalizedButton("DuplicateButton", grid, "WORD_CMS_DUPLICATE", DuplicateSelected, 180f, SecondaryActionHeight);
+			StylePillButton(_duplicateButton, CardSurface, OutlineColor, InkDark);
+			_exportButton = CreateLocalizedButton("ExportButton", grid, "WORD_CMS_EXPORT_ZIP", ExportSelected, 180f, SecondaryActionHeight);
+			StylePillButton(_exportButton, CardSurface, OutlineColor, InkDark);
+#if UNITY_EDITOR || UNITY_STANDALONE
+			_exportMp4Button = CreateLocalizedButton("ExportMp4Button", grid, "WORD_CMS_EXPORT_MP4", ExportMp4Selected, 180f, SecondaryActionHeight);
+			StylePillButton(_exportMp4Button, CardSurface, OutlineColor, InkDark);
+#endif
+			_deleteButton = CreateLocalizedButton("DeleteButton", grid, "WORD_CMS_DELETE", DeleteSelected, 180f, SecondaryActionHeight);
+			StylePillButton(_deleteButton, CardSurface, new Color32(236, 168, 184, 255), DangerColor);
+		}
+
+		private static void AddFixedHeight(GameObject target, float height)
+		{
+			if (target == null)
+			{
+				return;
+			}
+			RectTransform rect = target.GetComponent<RectTransform>();
+			if (rect != null)
+			{
+				rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
+			}
+			LayoutElement layout = target.GetComponent<LayoutElement>() ?? target.AddComponent<LayoutElement>();
+			layout.minHeight = height;
+			layout.preferredHeight = height;
+		}
+
+		private static RectTransform CreateCardSurface(RectTransform holder, Color32 surfaceColor, int radius, float shadowDrop)
+		{
+			Image shadow = CreateRoundedImage("Shadow", holder, CardShadowColor, radius);
+			shadow.raycastTarget = false;
+			Stretch(shadow.rectTransform);
+			shadow.rectTransform.offsetMin = new Vector2(4f, -shadowDrop);
+			shadow.rectTransform.offsetMax = new Vector2(-4f, -shadowDrop + 2f);
+			Image surface = CreateRoundedImage("Surface", holder, surfaceColor, radius);
+			Stretch(surface.rectTransform);
+			return surface.rectTransform;
+		}
+
+		private static Image CreateRoundedImage(string name, Transform parent, Color32 color, int radius, bool roundTop = true, bool roundBottom = true)
+		{
+			Image image = CreateImage(name, parent, color);
+			ApplyRoundedSprite(image, radius, roundTop, roundBottom);
+			return image;
+		}
+
+		private static Image CreateRoundedOutline(string name, Transform parent, Color32 color, int radius, float thickness, bool roundTop = true, bool roundBottom = true)
+		{
+			Image image = CreateImage(name, parent, color);
+			ApplyRoundedOutlineSprite(image, radius, thickness, roundTop, roundBottom);
+			return image;
+		}
+
+		private static RectTransform CreateRoundedPanel(string name, Transform parent, Color32 color, int radius, bool roundTop = true, bool roundBottom = true)
+		{
+			Image image = CreateRoundedImage(name, parent, color, radius, roundTop, roundBottom);
+			return image.rectTransform;
+		}
+
+		private static void ApplyRoundedSprite(Image image, int radius, bool roundTop = true, bool roundBottom = true)
+		{
+			if (image == null)
+			{
+				return;
+			}
+			image.sprite = GetRoundedSprite(radius, roundTop, roundBottom);
+			image.type = Image.Type.Sliced;
+		}
+
+		private static void ApplyRoundedOutlineSprite(Image image, int radius, float thickness, bool roundTop = true, bool roundBottom = true)
+		{
+			if (image == null)
+			{
+				return;
+			}
+			image.sprite = GetRoundedOutlineSprite(radius, Mathf.Max(1, Mathf.RoundToInt(thickness)), roundTop, roundBottom);
+			image.type = Image.Type.Sliced;
+		}
+
+		private static void StylePillButton(Button button, Color32 fill, Color32 outline, Color32 labelColor)
+		{
+			if (button == null)
+			{
+				return;
+			}
+
+			Image image = button.GetComponent<Image>();
+			if (image != null)
+			{
+				image.color = fill;
+			}
+
+			Transform existingOutline = button.transform.Find("Outline");
+			if (outline.a == 0)
+			{
+				if (existingOutline != null)
+				{
+					existingOutline.gameObject.SetActive(false);
+				}
+			}
+			else
+			{
+				Image outlineImage;
+				if (existingOutline == null)
+				{
+					outlineImage = CreateImage("Outline", button.transform, outline);
+					outlineImage.raycastTarget = false;
+					Stretch(outlineImage.rectTransform);
+				}
+				else
+				{
+					outlineImage = existingOutline.GetComponent<Image>();
+					if (outlineImage == null)
+					{
+						return;
+					}
+					outlineImage.gameObject.SetActive(true);
+				}
+
+				float height = button.GetComponent<RectTransform>().rect.height;
+				if (height <= 0f)
+				{
+					LayoutElement layout = button.GetComponent<LayoutElement>();
+					height = layout != null ? layout.preferredHeight : 50f;
+				}
+				int radius = Mathf.RoundToInt(Mathf.Clamp(height * 0.5f, 12f, 32f));
+				outlineImage.color = outline;
+				ApplyRoundedOutlineSprite(outlineImage, radius, 2f);
+				outlineImage.rectTransform.SetAsLastSibling();
+			}
+
+			TextMeshProUGUI[] labels = button.GetComponentsInChildren<TextMeshProUGUI>(true);
+			foreach (TextMeshProUGUI label in labels)
+			{
+				label.color = labelColor;
+			}
+		}
+
+		internal static Sprite GetRoundedSprite(int radius, bool roundTop = true, bool roundBottom = true)
+		{
+			radius = Mathf.Max(1, radius);
+			string key = "fill_" + radius.ToString(CultureInfo.InvariantCulture) + (roundTop ? "_t" : "_f") + (roundBottom ? "_t" : "_f");
+			if (RoundedSpriteCache.TryGetValue(key, out Sprite cached) && cached != null)
+			{
+				return cached;
+			}
+
+			int size = radius * 2 + 4;
+			int border = radius + 1;
+			Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+			texture.name = key;
+			texture.wrapMode = TextureWrapMode.Clamp;
+			texture.filterMode = FilterMode.Bilinear;
+			texture.hideFlags = HideFlags.HideAndDontSave;
+			Color32[] pixels = new Color32[size * size];
+			for (int y = 0; y < size; y++)
+			{
+				for (int x = 0; x < size; x++)
+				{
+					float alpha = ComputeRoundedRectAlpha(x + 0.5f, y + 0.5f, size, size, radius, roundTop, roundBottom);
+					pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255f));
+				}
+			}
+			texture.SetPixels32(pixels);
+			texture.Apply(false, false);
+			Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
+			sprite.name = key;
+			sprite.hideFlags = HideFlags.HideAndDontSave;
+			RoundedSpriteCache[key] = sprite;
+			return sprite;
+		}
+
+		private static Sprite GetRoundedOutlineSprite(int radius, int thickness, bool roundTop = true, bool roundBottom = true)
+		{
+			radius = Mathf.Max(1, radius);
+			thickness = Mathf.Max(1, thickness);
+			string key = "ring_" + radius.ToString(CultureInfo.InvariantCulture) + "_" + thickness.ToString(CultureInfo.InvariantCulture) + (roundTop ? "_t" : "_f") + (roundBottom ? "_t" : "_f");
+			if (RoundedSpriteCache.TryGetValue(key, out Sprite cached) && cached != null)
+			{
+				return cached;
+			}
+
+			int size = radius * 2 + 4;
+			int border = radius + 1;
+			Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+			texture.name = key;
+			texture.wrapMode = TextureWrapMode.Clamp;
+			texture.filterMode = FilterMode.Bilinear;
+			texture.hideFlags = HideFlags.HideAndDontSave;
+			Color32[] pixels = new Color32[size * size];
+			float topRadius = roundTop ? radius : 0f;
+			float bottomRadius = roundBottom ? radius : 0f;
+			for (int y = 0; y < size; y++)
+			{
+				for (int x = 0; x < size; x++)
+				{
+					float distance = RoundedRectDistance(x + 0.5f, y + 0.5f, size, size, topRadius, topRadius, bottomRadius, bottomRadius);
+					float outer = Mathf.Clamp01(distance + 0.5f);
+					float inner = Mathf.Clamp01(distance - thickness + 0.5f);
+					float alpha = Mathf.Clamp01(outer - inner);
+					pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+				}
+			}
+			texture.SetPixels32(pixels);
+			texture.Apply(false, false);
+			Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(border, border, border, border));
+			sprite.name = key;
+			sprite.hideFlags = HideFlags.HideAndDontSave;
+			RoundedSpriteCache[key] = sprite;
+			return sprite;
+		}
+
+		private static Sprite GetCircleSprite()
+		{
+			if (_circleSprite != null)
+			{
+				return _circleSprite;
+			}
+
+			const int size = 64;
+			float center = size * 0.5f;
+			Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+			texture.name = "Circle";
+			texture.wrapMode = TextureWrapMode.Clamp;
+			texture.filterMode = FilterMode.Bilinear;
+			texture.hideFlags = HideFlags.HideAndDontSave;
+			Color32[] pixels = new Color32[size * size];
+			for (int y = 0; y < size; y++)
+			{
+				for (int x = 0; x < size; x++)
+				{
+					float dx = x + 0.5f - center;
+					float dy = y + 0.5f - center;
+					float alpha = Mathf.Clamp01(center - Mathf.Sqrt(dx * dx + dy * dy) + 0.5f);
+					pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+				}
+			}
+			texture.SetPixels32(pixels);
+			texture.Apply(false, false);
+			_circleSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+			_circleSprite.name = "Circle";
+			_circleSprite.hideFlags = HideFlags.HideAndDontSave;
+			return _circleSprite;
+		}
+
+		private static float ComputeRoundedRectAlpha(float x, float y, float width, float height, float radius, bool roundTop, bool roundBottom)
+		{
+			float topRadius = roundTop ? radius : 0f;
+			float bottomRadius = roundBottom ? radius : 0f;
+			float distance = RoundedRectDistance(x, y, width, height, topRadius, topRadius, bottomRadius, bottomRadius);
+			return Mathf.Clamp01(distance + 0.5f);
+		}
+
+		private static float RoundedRectDistance(float x, float y, float width, float height, float topLeftRadius, float topRightRadius, float bottomRightRadius, float bottomLeftRadius)
+		{
+			float distance = Mathf.Min(Mathf.Min(x, width - x), Mathf.Min(y, height - y));
+			if (topLeftRadius > 0f && x < topLeftRadius && y > height - topLeftRadius)
+			{
+				float dx = topLeftRadius - x;
+				float dy = y - (height - topLeftRadius);
+				distance = topLeftRadius - Mathf.Sqrt(dx * dx + dy * dy);
+			}
+			else if (topRightRadius > 0f && x > width - topRightRadius && y > height - topRightRadius)
+			{
+				float dx = x - (width - topRightRadius);
+				float dy = y - (height - topRightRadius);
+				distance = topRightRadius - Mathf.Sqrt(dx * dx + dy * dy);
+			}
+			else if (bottomRightRadius > 0f && x > width - bottomRightRadius && y < bottomRightRadius)
+			{
+				float dx = x - (width - bottomRightRadius);
+				float dy = bottomRightRadius - y;
+				distance = bottomRightRadius - Mathf.Sqrt(dx * dx + dy * dy);
+			}
+			else if (bottomLeftRadius > 0f && x < bottomLeftRadius && y < bottomLeftRadius)
+			{
+				float dx = bottomLeftRadius - x;
+				float dy = bottomLeftRadius - y;
+				distance = bottomLeftRadius - Mathf.Sqrt(dx * dx + dy * dy);
+			}
+			return distance;
 		}
 
 		private static RectTransform CreatePanel(string name, Transform parent, Color32 color)
@@ -3453,7 +4988,7 @@ namespace Sekai.CustomMusicScoreManager
 			tmp.fontSize = fontSize;
 			tmp.fontStyle = style;
 			tmp.alignment = alignment;
-			tmp.color = new Color32(238, 243, 247, 255);
+			tmp.color = InkDark;
 			tmp.enableWordWrapping = false;
 			tmp.overflowMode = TextOverflowModes.Ellipsis;
 			return tmp;
@@ -3563,24 +5098,95 @@ namespace Sekai.CustomMusicScoreManager
 			}
 		}
 
-		private sealed class SettingsTabView
+		private sealed class SettingsColumn
+		{
+			public RectTransform Root { get; }
+
+			public float Width { get; }
+
+			public float Y { get; private set; }
+
+			public SettingsColumn(RectTransform parent, string name, float x, float width)
+			{
+				Root = CreateRect(name, parent);
+				SetAnchor(Root, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, 0f), new Vector2(width, 0f));
+				Width = width;
+				Y = 0f;
+			}
+
+			public void Space(float height)
+			{
+				Y += height;
+			}
+
+			public RectTransform Add(string name, float height, float gapAfter = 0f)
+			{
+				RectTransform rect = CreateRect(name, Root);
+				SetAnchor(rect, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -Y), new Vector2(Width, height));
+				Y += height + gapAfter;
+				return rect;
+			}
+		}
+
+		private sealed class SettingsNavView
 		{
 			public Button Button { get; }
 
 			public Image Background { get; }
 
-			public Image Underline { get; }
+			public Image Outline { get; }
 
 			public TextMeshProUGUI Label { get; }
 
-			public RectTransform Page { get; set; }
-
-			public SettingsTabView(Button button, Image background, Image underline, TextMeshProUGUI label)
+			public SettingsNavView(Button button, Image background, Image outline, TextMeshProUGUI label)
 			{
 				Button = button;
 				Background = background;
-				Underline = underline;
+				Outline = outline;
 				Label = label;
+			}
+		}
+
+		private sealed class SettingsSegmentedView
+		{
+			public Image[] Fills;
+
+			public TextMeshProUGUI[] Labels;
+
+			public Button[] Buttons;
+
+			public int Selected;
+		}
+
+		private sealed class SettingsSwitchView
+		{
+			public Image Track { get; }
+
+			public RectTransform Knob { get; }
+
+			public bool Value { get; set; }
+
+			public SettingsSwitchView(Image track, RectTransform knob, bool value)
+			{
+				Track = track;
+				Knob = knob;
+				Value = value;
+			}
+		}
+
+		private sealed class SettingsSliderView
+		{
+			public Slider Slider { get; }
+
+			public TextMeshProUGUI ValueText { get; }
+
+			public float Value { get; set; }
+
+			public SettingsSliderView(Slider slider, TextMeshProUGUI valueText, float value)
+			{
+				Slider = slider;
+				ValueText = valueText;
+				Value = value;
 			}
 		}
 
@@ -3592,11 +5198,14 @@ namespace Sekai.CustomMusicScoreManager
 
 			public CustomMusicScoreManagerItem Item { get; }
 
-			public RowView(GameObject root, Image background, CustomMusicScoreManagerItem item)
+			public Sprite JacketSprite { get; }
+
+			public RowView(GameObject root, Image background, CustomMusicScoreManagerItem item, Sprite jacketSprite)
 			{
 				Root = root;
 				Background = background;
 				Item = item;
+				JacketSprite = jacketSprite;
 			}
 		}
 	}

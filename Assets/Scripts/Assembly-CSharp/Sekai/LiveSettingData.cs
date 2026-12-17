@@ -151,6 +151,9 @@ namespace Sekai
 		[Key("CustomMusicScoreLiveBackgroundMode")]
 		public int? CustomMusicScoreLiveBackgroundMode { get; set; }
 
+		[Key("CustomMusicScore2DMVLineEnabled")]
+		public bool? CustomMusicScore2DMVLineEnabled { get; set; }
+
 		[IgnoreMember]
 		[JsonIgnore]
 		public bool UsesCustomMusicScoreMusicInfoDisplay
@@ -168,6 +171,16 @@ namespace Sekai
 			get
 			{
 				return (CustomMusicScoreLiveBackgroundMode ?? CustomMusicScoreBackgroundMode2DMV) == CustomMusicScoreBackgroundMode2DMV;
+			}
+		}
+
+		[IgnoreMember]
+		[JsonIgnore]
+		public bool UsesCustomMusicScore2DMVLine
+		{
+			get
+			{
+				return CustomMusicScore2DMVLineEnabled ?? true;
 			}
 		}
 
@@ -193,6 +206,7 @@ namespace Sekai
 			LaneTransparent = 1f;
 			CustomMusicScoreMusicInfoDisplayMode = MusicInfoDisplayModeCustomScore;
 			CustomMusicScoreLiveBackgroundMode = CustomMusicScoreBackgroundMode2DMV;
+			CustomMusicScore2DMVLineEnabled = true;
 		}
 
 		public static LiveSettingData LoadFromStorage()

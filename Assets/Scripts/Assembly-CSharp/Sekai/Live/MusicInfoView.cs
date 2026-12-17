@@ -59,9 +59,6 @@ namespace Sekai.Live
 		[SerializeField]
 		private GameObject _scoreIcon;
 
-		private const string CreatorWordingKey = "MSG_CREATOR_NAME";
-		private const string SingerWordingKey = "MSG_SINGER_NAME";
-		private const string InstrumentalVocalNamesWordingKey = "WORD_INSTRUMENTLE_VERSION_NAMES";
 		private const float CustomScoreMusicInfoOffsetY = 110f;
 		private const float CustomScoreCollaborationRibbonOffsetY = 90f;
 
@@ -135,8 +132,8 @@ namespace Sekai.Live
 			string singer = ResolveVocalText(musicData?.Vocal, string.Empty);
 
 			titleLabel?.SetText(title);
-			creatorLabel?.SetWordingText(CreatorWordingKey, lyricist, composer, arranger);
-			singerLabel?.SetWordingText(SingerWordingKey, singer);
+			creatorLabel?.SetText($"作詞：{lyricist}　作曲：{composer}　編曲：{arranger}");
+			singerLabel?.SetText($"Vo. {singer}");
 
 			if (collaborationRibbon != null)
 			{
@@ -450,7 +447,7 @@ namespace Sekai.Live
 
 			if (string.Equals(vocal.musicVocalType, MusicVocalType.instrumental.ToString(), StringComparison.OrdinalIgnoreCase))
 			{
-				return WordingManager.Get(InstrumentalVocalNamesWordingKey);
+				return "-";
 			}
 
 			if (!string.IsNullOrEmpty(vocal.caption))

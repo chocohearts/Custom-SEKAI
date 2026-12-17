@@ -1284,6 +1284,9 @@ namespace Sekai.CustomMusicScoreManager
 			Image image = gameObject.GetComponent<Image>();
 			image.color = color;
 			image.raycastTarget = true;
+			int radius = Mathf.RoundToInt(Mathf.Clamp(size.y * 0.5f, 5f, 20f));
+			image.sprite = ScreenLayerCustomMusicScoreManager.GetRoundedSprite(radius);
+			image.type = Image.Type.Sliced;
 			Button button = gameObject.GetComponent<Button>();
 			button.targetGraphic = image;
 			ColorBlock colors = button.colors;

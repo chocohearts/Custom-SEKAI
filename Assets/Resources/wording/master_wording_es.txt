@@ -1,12 +1,19 @@
+MSG_BPM_CHANGE_NOTES_OUTSIDE_AUDIO_REMOVE_CONFIRM,Al cambiar el BPM algunos datos quedan fuera de la duración del audio.\n¿Quieres eliminarlos y cambiar el BPM?
+MSG_CHANGE_BPM_AT_TIMING,Cambia el BPM en el momento indicado.
+MSG_CHANGE_HIGH_SPEED_AT_TIMING,Cambia la velocidad en el momento indicado.
+MSG_CHANGE_TIME_SIGNATURE_AT_TIMING,Cambia el compás de la partitura en el momento indicado.
 MSG_CUSTOM_QUANTIZE_DIALOG,Establece el número de divisiones de la cuadrícula dentro de un compás.\nPuedes ajustarlo según la negra.
 MSG_DATA_DOWNLOADING,Descargando datos
 MSG_FRIEND_INVITE_APPROVE,Invitación aceptada.
 MSG_FRIEND_INVITE_REJECT,Invitación rechazada.
+MSG_INPUT_CUSTOM_MUSIC_SCORE_ID_NOT_FOUND,No se encontró ninguna partitura para el ID introducido.
 MSG_LOADING_WARNING,Intenta tener una buena conexión. Según la red la carga puede tardar.
+MSG_MSM_CUSTOM_MUSIC_SCORE_DERIVATION_WORK_NOT_UPDATED,No se puede publicar porque hay muy pocos cambios respecto a la partitura base.
 MSG_MSM_INVALID_PLACEMENT_COMBO_COUNT_OVERFLOW,Se supera el número máximo de combo permitido ({1}/{0})
 MSG_MSM_INVALID_PLACEMENT_COMBO_COUNT_UNDERFLOW,No se alcanza el número mínimo de combo ({1}/{0})
 MSG_MSM_INVALID_PLACEMENT_TAP_NOTES_UNDERFLOW,No se alcanza el total de notas normales / deslizantes / largas ({1}/{0})
 MSG_MUSIC_SCORE_MAKER_NO_NOTES_FOR_TEST_PLAY,No hay notas después del punto de inicio.\nNo se puede iniciar la prueba.
+MSG_MUSIC_SCORE_MAKER_TEST_PLAY_FINISH,¿Terminar la prueba?
 MSG_PAUSE_LIVE,Live en pausa. \n¿Volver al live?
 MSG_PAUSE_LIVE_ABORT,Se interrumpirá el live y volverás al inicio. \n¿Estás seguro?
 MSG_PAUSE_LIVE_RETRY,¿Reintentar el live desde el principio?

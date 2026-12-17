@@ -89,7 +89,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 			}
 			if (_changeRateThresholdText != null)
 			{
-				_changeRateThresholdText.text = string.Format("threshold {0:0.0}%", threshold * 100f);
+				_changeRateThresholdText.SetWordingText("WORD_MSM_CHANGE_RATE_THRESHOLD_FORMAT", threshold * 100f);
 			}
 		}
 

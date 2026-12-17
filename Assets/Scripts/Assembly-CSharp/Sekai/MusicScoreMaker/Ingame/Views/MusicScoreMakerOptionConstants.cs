@@ -34,7 +34,7 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 
 		public const string SETTING_SHOW_FOCUS_TICKS_RATE = "WORD_MSM_OPT_FOCUS_TICKS_RATE";
 
-		public const string SETTING_TICKS_PER_SCROLL_STEP = "TICKS_PER_SCROLL_STEP";
+		public const string SETTING_TICKS_PER_SCROLL_STEP = "WORD_MSM_OPT_TICKS_PER_SCROLL_STEP";
 
 		public const string SETTING_ENABLE_SWIPE_SCROLL = "WORD_MSM_OPT_SWIPE_SCROLL";
 
