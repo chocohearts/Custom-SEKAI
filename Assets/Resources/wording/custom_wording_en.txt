@@ -39,6 +39,7 @@ WORD_CMS_FIELD_DIFFICULTY,Difficulty
 WORD_CMS_CHANGE,Change
 WORD_CMS_IMPORT_FILE,Import
 WORD_CMS_SETTINGS_TITLE,Settings
+WORD_CMS_WARNING_OVERLAPPING_NOTES,Warning: This chart has overlapping notes.\nMusicScoreMaker does not support overlapping notes.
 WORD_CMS_SETTINGS_TAB_GENERAL,General
 WORD_CMS_SETTINGS_TAB_GAMEPLAY,Gameplay
 WORD_CMS_SETTINGS_TAB_APPEARANCE,Appearance
@@ -308,3 +309,17 @@ WORD_CMS_SETTING_JUDGE_DISPLAY_HINT,Shows LATE / FAST hints during play
 WORD_CMS_SETTING_TEAM_POWER_HINT,Used to calculate team power during play (1 - 999999)
 WORD_CMS_SETTING_MV_LINE,MV Line
 WORD_CMS_SETTING_MV_LINE_HINT,Shows the fixed line overlay on 2DMVs
+WORD_CMS_GUIDE,Guide
+WORD_CMS_GUIDE_SUBTITLE,Quick steps for creating and playing custom charts
+WORD_CMS_GUIDE_CREATE_TITLE,Create a chart
+WORD_CMS_GUIDE_CREATE_BODY,1. Select New to create a chart folder.\n2. Fill in the title_x_COMMA_x_ chart title_x_COMMA_x_ author_x_COMMA_x_ difficulty_x_COMMA_x_ level_x_COMMA_x_ and credits.\n3. Select Import next to Audio_x_COMMA_x_ Jacket_x_COMMA_x_ Score_x_COMMA_x_ or 2DMV to replace a file.\n4. Set Lead-In Silence when the audio has an intro before the first note.\n5. Select Save.\n6. Select Play to test the chart_x_COMMA_x_ or Auto to watch auto play.
+WORD_CMS_GUIDE_IMPORT_TITLE,Import and share charts
+WORD_CMS_GUIDE_IMPORT_BODY,Select Import to load a ZIP file or a chart folder that contains manifest.json.\nSelect Export ZIP to save a copy of the selected chart in CustomMusicScores/Exports/.\nSelect Duplicate to make a copy of a chart and its files.
+WORD_CMS_GUIDE_SEKAI_BEST_TITLE,Fetch a song from sekai.best
+WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. Select sekai.best in the toolbar.\n2. Select a song_x_COMMA_x_ a difficulty_x_COMMA_x_ and a vocal version. Turn the 2DMV on or off.\n3. Select Download and import.\nThe app downloads the official SUS chart_x_COMMA_x_ the game audio_x_COMMA_x_ the jacket_x_COMMA_x_ and the 2DMV when it is available.
+WORD_CMS_GUIDE_EDIT_TITLE,Edit a chart
+WORD_CMS_GUIDE_EDIT_BODY,Select a chart and select Edit. The chart editor opens with the notes_x_COMMA_x_ timing_x_COMMA_x_ BPM_x_COMMA_x_ and other events.\nUse the back button to return to the manager when you are done.
+WORD_CMS_GUIDE_MP4_TITLE,Record an MP4
+WORD_CMS_GUIDE_MP4_BODY,1. Select a chart.\n2. Select Export MP4.\n3. Keep the app in the foreground until the recording finishes.\nThe app records auto play at 1920 x 1080 and 60 FPS with the song_x_COMMA_x_ the note sounds_x_COMMA_x_ and the ALL PERFECT sound.\nThe file is saved to Videos\Custom SEKAI in your user folder.\nMP4 export needs FFmpeg. Put ffmpeg.exe on PATH_x_COMMA_x_ next to the game_x_COMMA_x_ or set the FFMPEG_PATH environment variable.
+WORD_CMS_GUIDE_DATA_TITLE,Where your data lives
+WORD_CMS_GUIDE_DATA_BODY,Charts are stored in CustomMusicScores under the persistent data folder.\nOn Windows_x_COMMA_x_ this is %USERPROFILE%\AppData\LocalLow\Cube\Custom SEKAI\.\nSelect Settings to change the language_x_COMMA_x_ gameplay_x_COMMA_x_ appearance_x_COMMA_x_ and volume.

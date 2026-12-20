@@ -39,6 +39,7 @@ WORD_CMS_FIELD_DIFFICULTY,難度
 WORD_CMS_CHANGE,切換
 WORD_CMS_IMPORT_FILE,選擇
 WORD_CMS_SETTINGS_TITLE,設定
+WORD_CMS_WARNING_OVERLAPPING_NOTES,警告：此譜面包含重疊音符。\nMusicScoreMaker 不支援重疊音符。
 WORD_CMS_SETTINGS_TAB_GENERAL,一般
 WORD_CMS_SETTINGS_TAB_GAMEPLAY,玩法
 WORD_CMS_SETTINGS_TAB_APPEARANCE,外觀
@@ -308,3 +309,17 @@ WORD_CMS_SETTING_JUDGE_DISPLAY_HINT,演奏時顯示 LATE / FAST 提示
 WORD_CMS_SETTING_TEAM_POWER_HINT,用於演奏時的綜合力計算（1 - 999999）
 WORD_CMS_SETTING_MV_LINE,MV 線
 WORD_CMS_SETTING_MV_LINE_HINT,在 2DMV 上顯示固定線條疊加
+WORD_CMS_GUIDE,指南
+WORD_CMS_GUIDE_SUBTITLE,建立與遊玩自製譜面的快速步驟
+WORD_CMS_GUIDE_CREATE_TITLE,建立譜面
+WORD_CMS_GUIDE_CREATE_BODY,1. 選擇「新增」建立譜面資料夾。\n2. 填寫曲名、譜面標題、作者、難度、等級和曲目資訊。\n3. 選擇音訊、封面、譜面或 2DMV 旁的「選擇」來更換檔案。\n4. 如果音訊在第一個音符前有前奏，請設定「前置空白秒」。\n5. 選擇「儲存設定」。\n6. 選擇「遊玩」測試譜面，或選擇「自動」觀看自動遊玩。
+WORD_CMS_GUIDE_IMPORT_TITLE,匯入與分享譜面
+WORD_CMS_GUIDE_IMPORT_BODY,選擇「匯入」可載入 ZIP 檔案或包含 manifest.json 的譜面資料夾。\n選擇「匯出 ZIP」可將所選譜面複製到 CustomMusicScores/Exports/。\n選擇「複製」可複製譜面及其檔案。
+WORD_CMS_GUIDE_SEKAI_BEST_TITLE,從 sekai.best 取得歌曲
+WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. 在工具列中選擇 sekai.best。\n2. 選擇歌曲、難度和音源版本，並選擇是否包含 2DMV。\n3. 選擇「下載並匯入」。\n應用程式會下載官方 SUS 譜面、遊戲版音訊、封面以及可用的 2DMV。
+WORD_CMS_GUIDE_EDIT_TITLE,編輯譜面
+WORD_CMS_GUIDE_EDIT_BODY,選擇譜面並選擇「編輯」。譜面編輯器會顯示音符、時機、BPM 和其他事件。\n完成後使用返回按鈕回到管理器。
+WORD_CMS_GUIDE_MP4_TITLE,錄製 MP4
+WORD_CMS_GUIDE_MP4_BODY,1. 選擇譜面。\n2. 選擇「匯出 MP4」。\n3. 錄製完成前請將應用程式保持在前景。\n應用程式會以 1920 x 1080 和 60 FPS 錄製自動遊玩，並混合歌曲、音符音效和 ALL PERFECT 音效。\n檔案會儲存到使用者資料夾中的 Videos\Custom SEKAI。\n匯出 MP4 需要 FFmpeg。請將 ffmpeg.exe 放在 PATH 中或遊戲旁邊，或設定 FFMPEG_PATH 環境變數。
+WORD_CMS_GUIDE_DATA_TITLE,資料儲存位置
+WORD_CMS_GUIDE_DATA_BODY,譜面儲存在永久資料夾下的 CustomMusicScores 中。\n在 Windows 中路徑為 %USERPROFILE%\AppData\LocalLow\Cube\Custom SEKAI\。\n選擇「設定」可變更語言、玩法、外觀和音量。

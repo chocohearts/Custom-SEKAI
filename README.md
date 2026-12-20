@@ -70,6 +70,8 @@ If the manager shows no scores, select **New** to create one, or select **Import
 
 ## How to use
 
+Select **Guide** in the toolbar to open a short guide for these steps.
+
 ### Create a chart
 
 1. Select **New**. The app creates a folder with a default manifest and an empty chart.

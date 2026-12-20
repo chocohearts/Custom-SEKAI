@@ -1,508 +1,324 @@
 using System;
 using System.Collections;
 using System.Threading;
+using CP;
 using Cysharp.Threading.Tasks;
-using Sekai.Live;
-using Sekai.MusicScoreMaker.OutGame;
+using DG.Tweening;
+
 using UnityEngine;
 
 namespace Sekai
 {
-	public class LiveTransitioner : MonoBehaviour
+	public class LiveTransitioner : SubScreenStudio
 	{
 		public enum TransitionType
 		{
-			Live = 0,
-			VirtualArea = 1,
-			ForceWhite = 2,
-			White = 3,
-			MusicScoreMakerLoading = 4
+			Live,
+			VirtualArea,
+			ForceWhite,
+			White,
+			MusicScoreMakerLoading
 		}
 
-		private const string PrefabPath = "Common/Transition/LiveTransitioner";
-		private const string MusicScoreMakerLoadingPrefabPath = "Prefabs/Common/MusicScoreMakerLoading";
-		private const string DefaultTransitionSe = "SE_AREA_TRANSITION_SEKAI";
-		private const string MusicScoreMakerLoadingSe = "SE_OPEN_PLAYLIST";
-		private const float DefaultFadeDelay = 1f;
-		private const float DefaultFadeDuration = 1f;
+		private const string TRANSITION_LAYER = "Transition";
+
+		[global::UnityEngine.SerializeField]
+		private ColorFader coverFader;
+
+		[global::UnityEngine.SerializeField]
+		private global::UnityEngine.GameObject effectPrefab;
+
+		[global::UnityEngine.SerializeField]
+		private global::UnityEngine.Transform effectEmitRoot;
+
+		[global::UnityEngine.SerializeField]
+		private global::UnityEngine.Canvas canvas;
+
+		[global::UnityEngine.SerializeField]
+		private global::UnityEngine.GameObject loadingContent;
 
 		private static LiveTransitioner instance;
 
-		[SerializeField]
-		private RectTransform contentRoot;
+		private global::UnityEngine.ParticleSystem startParticle;
 
-		[SerializeField]
-		private ColorFader coverFader;
+		private global::UnityEngine.Camera currentCamera;
 
-		[SerializeField]
-		private GameObject effectPrefab;
+		private global::System.Collections.IEnumerator destroyCoroutine;
 
-		[SerializeField]
-		private RectTransform effectEmitRoot;
+		
 
-		[SerializeField]
-		private Canvas canvas;
-
-		[SerializeField]
-		private GameObject loadingContent;
-
-		private ParticleSystem startParticle;
-		private Coroutine destroyCoroutine;
-		private MusicScoreMakerLoading musicScoreMakerLoading;
-		private Func<float, UniTask> onTransitionBGMStop;
+		private global::System.Func<float, global::Cysharp.Threading.Tasks.UniTask> _onTransitionBGMStop;
 
 		public static LiveTransitioner Instance => instance;
 
 		public static bool Exists => instance != null;
 
-		public GameObject ContentObject => loadingContent;
+		public global::UnityEngine.GameObject ContentObject => attachObject;
 
-		public static LiveTransitioner Create()
+		protected override void Awake()
 		{
-			var prefab = Resources.Load<GameObject>(PrefabPath);
-			if (prefab == null)
-			{
-				Debug.LogWarningFormat("LiveTransitioner prefab could not be loaded. path:{0}", PrefabPath);
-				return null;
-			}
-
-			var transitioner = Instantiate(prefab);
-			transitioner.name = prefab.name;
-			return transitioner.GetComponent<LiveTransitioner>();
-		}
-
-		private void Awake()
-		{
-			if (instance != null && instance != this)
-			{
-				Destroy(instance.gameObject);
-			}
-
+			base.Awake();
 			instance = this;
-			DontDestroyOnLoad(gameObject);
-			ShowLoadingContent(false);
-			UiAspectRatioOverlay.EnsureExists();
-			UiAspectRatioOverlay.Refresh();
+			UnityEngine.Object.DontDestroyOnLoad(gameObject);
 		}
 
-		private void OnDestroy()
+		public void Play(TransitionType type, global::System.Action onFinisehd, string seName = "SE_AREA_TRANSITION_SEKAI", bool showsLoading = false, float timeout = 0f, float delay = 1f, float duration = 1f)
 		{
-			if (instance == this)
+			if (Exists && (uint)type <= 4u)
 			{
-				instance = null;
-			}
-		}
-
-		public static void SafeFinish(Action onFinished)
-		{
-			SafeFinish(onFinished, null);
-		}
-
-		public static void SafeFinish(Action onFinished, Action onFinishFadeBGM)
-		{
-			if (instance == null)
-			{
-				return;
-			}
-
-			instance.Finish(onFinished, onFinishFadeBGM);
-		}
-
-		public static void SafeForceFinish(Action onFinished)
-		{
-			if (instance == null)
-			{
-				return;
-			}
-
-			instance.ForceFinish(onFinished);
-		}
-
-		public void Play(Action onFinished)
-		{
-			Play(onFinished, DefaultTransitionSe, false, 0f);
-		}
-
-		public void Play(Action onFinished, string seName, bool showsLoading, float timeout)
-		{
-			Play(onFinished, seName, showsLoading, timeout, DefaultFadeDelay, DefaultFadeDuration);
-		}
-
-		public void Play(TransitionType type, Action onFinished, string seName = DefaultTransitionSe, bool showsLoading = false, float timeout = 0f, float delay = DefaultFadeDelay, float duration = DefaultFadeDuration)
-		{
-			switch (type)
-			{
-				case TransitionType.ForceWhite:
-					PlayForceWhite(onFinished, seName, showsLoading, timeout);
+				switch (type)
+				{
+				case TransitionType.MusicScoreMakerLoading:
+					PlayMusicScoreMakerLoadingTransition(onFinisehd, delay, duration);
 					break;
 				case TransitionType.White:
-					PlayWhiteOut(onFinished, showsLoading, timeout, delay, duration);
+					PlayWhiteOut(onFinisehd, showsLoading, timeout, delay, duration);
 					break;
-				case TransitionType.MusicScoreMakerLoading:
-					PlayMusicScoreMakerLoadingTransition(onFinished, delay, duration);
+				case TransitionType.ForceWhite:
+					PlayForceWhite(onFinisehd, seName, showsLoading, timeout);
 					break;
 				default:
-					Play(onFinished, seName, showsLoading, timeout, delay, duration);
+					Play(onFinisehd, seName, showsLoading, timeout);
 					break;
-			}
-		}
-
-		private void Play(Action onFinished, string seName, bool showsLoading, float timeout, float delay, float duration)
-		{
-			gameObject.SetActive(true);
-			ShowLoadingContent(false);
-
-			if (coverFader != null)
-			{
-				coverFader.gameObject.SetActive(true);
-				coverFader.Set(ColorUtility.WHITE_ALPHA_0);
-			}
-
-			if (effectPrefab != null && effectEmitRoot != null)
-			{
-				var effect = Instantiate(effectPrefab, effectEmitRoot);
-				startParticle = effect.transform.childCount > 0
-					? effect.transform.GetChild(0).GetComponent<ParticleSystem>()
-					: effect.GetComponentInChildren<ParticleSystem>(true);
-				if (startParticle != null)
-				{
-					startParticle.Play(true);
 				}
 			}
+		}
 
-			if (!string.IsNullOrEmpty(seName))
+		private void PlayForceWhite(global::System.Action onFinish, string seName = "SE_AREA_TRANSITION_SEKAI", bool showsLoading = false, float timeout = 0f)
+		{
+			coverFader.gameObject.SetActive(value: true);
+			coverFader.Set(ColorUtility.WHITE_ALPHA_1);
+			startParticle = null;
+			loadingContent.SetActive(showsLoading);
+			onFinish?.Invoke();
+			if (timeout != 0f)
 			{
-				SoundManager.Instance.PlaySEOneShot(seName);
-			}
-
-			coverFader?.Stop();
-			Action finish = () =>
-			{
-				if (startParticle != null)
-				{
-					startParticle.Pause(true);
-				}
-
-				onFinished?.Invoke();
-				ShowLoadingContent(showsLoading);
-			};
-
-			if (coverFader != null)
-			{
-				coverFader.Play(ColorUtility.WHITE_ALPHA_1, delay, duration, finish);
-			}
-			else
-			{
-				StartCoroutine(InvokeNextFrame(finish));
-			}
-
-			if (timeout > 0f)
-			{
-				StopDestroyCoroutine();
-				destroyCoroutine = StartCoroutine(DestroyAfter(timeout));
+				destroyCoroutine = DestroyMySelf(timeout);
+				StartCoroutine(destroyCoroutine);
 			}
 		}
 
-		private void PlayForceWhite(Action onFinished, string seName = DefaultTransitionSe, bool showsLoading = false, float timeout = 0f)
+		public void Play(global::System.Action onFinish, string seName = "SE_AREA_TRANSITION_SEKAI", bool showsLoading = false, float timeout = 0f)
 		{
-			gameObject.SetActive(true);
-			if (coverFader != null)
+			if (Exists)
 			{
-				coverFader.gameObject.SetActive(true);
-				coverFader.Set(ColorUtility.WHITE_ALPHA_1);
-			}
-
-			if (!string.IsNullOrEmpty(seName))
-			{
-				SoundManager.Instance.PlaySEOneShot(seName);
-			}
-
-			onFinished?.Invoke();
-			ShowLoadingContent(showsLoading);
-			if (timeout > 0f)
-			{
-				StopDestroyCoroutine();
-				destroyCoroutine = StartCoroutine(DestroyAfter(timeout));
-			}
-		}
-
-		public void PlayWhiteOut(Action onFinished, bool showsLoading = false, float timeout = 0f, float delay = DefaultFadeDelay, float duration = DefaultFadeDuration)
-		{
-			gameObject.SetActive(true);
-			ShowLoadingContent(false);
-			if (coverFader != null)
-			{
-				coverFader.gameObject.SetActive(true);
+				coverFader.gameObject.SetActive(value: true);
 				coverFader.Set(ColorUtility.WHITE_ALPHA_0);
+				startParticle = global::CP.GameObjectUtility.Instantiate(effectPrefab, effectEmitRoot).transform.GetChild(0).GetComponent<global::UnityEngine.ParticleSystem>();
+				startParticle.Play(withChildren: true);
+				global::CP.SingletonMonoBehaviour<global::Sekai.SoundManager>.Instance.PlaySEOneShot(seName);
+				int num = coverFader.DOKill();
+				coverFader.Play(ColorUtility.WHITE_ALPHA_1, 1f, 1f, () =>
+				{
+					startParticle.Pause(withChildren: true);
+					onFinish?.Invoke();
+					loadingContent.SetActive(showsLoading);
+				});
+				if (timeout != 0f)
+				{
+					destroyCoroutine = DestroyMySelf(timeout);
+					StartCoroutine(destroyCoroutine);
+				}
+			}
+		}
+
+		public void PlayWhiteOut(global::System.Action onFinish, bool showsLoading = false, float timeout = 0f, float delay = 1f, float duration = 1f)
+		{
+			if (Exists)
+			{
+				coverFader.gameObject.SetActive(value: true);
+				coverFader.Set(ColorUtility.WHITE_ALPHA_0);
+				int num = coverFader.DOKill();
 				coverFader.Play(ColorUtility.WHITE_ALPHA_1, delay, duration, () =>
 				{
-					onFinished?.Invoke();
-					ShowLoadingContent(showsLoading);
+					onFinish?.Invoke();
+					loadingContent.SetActive(showsLoading);
+				});
+				if (timeout != 0f)
+				{
+					destroyCoroutine = DestroyMySelf(timeout);
+					StartCoroutine(destroyCoroutine);
+				}
+			}
+		}
+
+		private void PlayMusicScoreMakerLoadingTransition(global::System.Action onFinished, float delay, float duration)
+		{
+			coverFader.gameObject.SetActive(value: true);
+			coverFader.Set(ColorUtility.WHITE_ALPHA_0);
+			int num = coverFader.DOKill();
+			coverFader.Play(ColorUtility.WHITE_ALPHA_1, delay, duration);
+			string seCueName = "SE_OPEN_PLAYLIST";
+			if (delay > 0f)
+			{
+				DG.Tweening.Tween tween = global::DG.Tweening.DOVirtual.DelayedCall(delay, () =>
+				{
+					global::CP.SingletonMonoBehaviour<global::Sekai.SoundManager>.Instance.PlaySE(seCueName);
 				});
 			}
 			else
 			{
-				StartCoroutine(InvokeNextFrame(onFinished));
+				uint num2 = global::CP.SingletonMonoBehaviour<global::Sekai.SoundManager>.Instance.PlaySE(seCueName);
 			}
-
-			if (timeout > 0f)
-			{
-				StopDestroyCoroutine();
-				destroyCoroutine = StartCoroutine(DestroyAfter(timeout));
-			}
-		}
-
-		private void PlayMusicScoreMakerLoadingTransition(Action onFinished, float delay, float duration)
-		{
-			gameObject.SetActive(true);
-			ShowLoadingContent(false);
-			if (coverFader != null)
-			{
-				coverFader.gameObject.SetActive(true);
-				coverFader.Set(ColorUtility.WHITE_ALPHA_0);
-				coverFader.Play(ColorUtility.WHITE_ALPHA_1, delay, duration, null);
-			}
-
-			SoundManager.Instance.PlaySEOneShot(MusicScoreMakerLoadingSe);
-
-			var prefab = Resources.Load<GameObject>(MusicScoreMakerLoadingPrefabPath);
-			if (prefab == null || contentRoot == null)
-			{
-				StartCoroutine(InvokeNextFrame(onFinished));
-				return;
-			}
-
-			var loadingObject = Instantiate(prefab, contentRoot);
-			loadingObject.name = prefab.name;
-			musicScoreMakerLoading = loadingObject.GetComponent<MusicScoreMakerLoading>();
-			if (musicScoreMakerLoading == null)
-			{
-				StartCoroutine(InvokeNextFrame(onFinished));
-				return;
-			}
-
+			
 			PlayMusicScoreMakerLoadingAnimationAsync(onFinished).Forget();
 		}
 
-		private async UniTask PlayMusicScoreMakerLoadingAnimationAsync(Action onFinished)
+		private async global::Cysharp.Threading.Tasks.UniTask PlayMusicScoreMakerLoadingAnimationAsync(global::System.Action onFinished)
 		{
-			var token = this.GetCancellationTokenOnDestroy();
-			musicScoreMakerLoading.FadeOutAsync(0f, 0f, token).Forget();
-			await UniTask.Delay(100, cancellationToken: token).SuppressCancellationThrow();
-			if (musicScoreMakerLoading == null || token.IsCancellationRequested)
-			{
-				onFinished?.Invoke();
-				return;
-			}
-
-			musicScoreMakerLoading.PlayLoopAsync(token).Forget();
-			await UniTask.Delay(500, cancellationToken: token).SuppressCancellationThrow();
-			if (!token.IsCancellationRequested)
+			global::System.Threading.CancellationToken ct = this.GetCancellationTokenOnDestroy();
+			
+			await global::Cysharp.Threading.Tasks.UniTask.Delay(global::System.TimeSpan.FromSeconds(0.10000000149011612), ignoreTimeScale: false, global::Cysharp.Threading.Tasks.PlayerLoopTiming.Update, ct);
 			{
 				onFinished?.Invoke();
 			}
 		}
 
-		public void Finish(Action onFinished = null, Action onFinishFadeBGM = null)
+		public void PlayDummy()
 		{
-			StopDestroyCoroutine();
-			if (musicScoreMakerLoading != null)
+			if (Exists)
 			{
-				DisposeMusicScoreMakerLoadingAsync(onFinished, onFinishFadeBGM).Forget();
-				return;
-			}
-
-			if (loadingContent != null)
-			{
-				loadingContent.SetActive(false);
-			}
-
-			if (coverFader != null)
-			{
-				coverFader.Stop();
-				coverFader.Play(ColorUtility.WHITE_ALPHA_0, 1f, 1f, onFinished);
-			}
-			else
-			{
-				onFinished?.Invoke();
-			}
-
-			ResumePausedStartParticle();
-			ScheduleDestroy(5f);
-		}
-
-		public void ForceFinish(Action onFinished = null)
-		{
-			StopDestroyCoroutine();
-			if (musicScoreMakerLoading != null)
-			{
-				DisposeMusicScoreMakerLoading();
-			}
-
-			if (loadingContent != null)
-			{
-				loadingContent.SetActive(false);
-			}
-
-			if (coverFader != null)
-			{
-				coverFader.Stop();
-				coverFader.Set(ColorUtility.WHITE_ALPHA_0);
-			}
-
-			ResumePausedStartParticle();
-			DestroySelf();
-			onFinished?.Invoke();
-		}
-
-		public void ShowLoadingContent(bool visible)
-		{
-			if (loadingContent != null)
-			{
-				loadingContent.SetActive(visible);
+				coverFader.gameObject.SetActive(value: true);
+				coverFader.Set(ColorUtility.WHITE_ALPHA_1);
 			}
 		}
 
-		private void StopDestroyCoroutine()
+		public void PlayForVirtualLive(global::System.Action onFinish)
 		{
-			if (destroyCoroutine == null)
+			global::UnityEngine.Canvas canvas = contentRoot.GetComponent<global::UnityEngine.Canvas>();
+			canvas.sortingOrder = 990;
+			coverFader.gameObject.SetActive(value: true);
+			coverFader.Set(ColorUtility.WHITE_ALPHA_0);
+			startParticle = global::CP.GameObjectUtility.Instantiate(effectPrefab, effectEmitRoot).transform.GetChild(0).GetComponent<global::UnityEngine.ParticleSystem>();
+			startParticle.Play(withChildren: true);
+			global::CP.SingletonMonoBehaviour<global::Sekai.SoundManager>.Instance.PlaySEOneShot("SE_AREA_TRANSITION_SEKAI");
+			coverFader.Play(ColorUtility.WHITE_ALPHA_1, 1f, 1.5f, () =>
+			{
+			});
+			global::CP.SystemUtility.DelayCall(this, () =>
+			{
+				canvas.sortingOrder = 1000;
+				startParticle.Pause(withChildren: true);
+				onFinish?.Invoke();
+			}, 4f);
+		}
+
+		public static void SafeFinish(global::System.Action onFinish = null, global::System.Action onFinishFadeBGM = null)
+		{
+			if (!(instance == null))
+			{
+				instance.Finish(onFinish, onFinishFadeBGM);
+			}
+		}
+
+		public void Finish(global::System.Action onFinish = null, global::System.Action onFinishFadeBGM = null)
+		{
+			if (!Exists)
 			{
 				return;
 			}
-
-			StopCoroutine(destroyCoroutine);
-			destroyCoroutine = null;
-		}
-
-		private IEnumerator InvokeNextFrame(Action action)
-		{
-			yield return null;
-			action?.Invoke();
-		}
-
-		private IEnumerator DestroyAfter(float timeout)
-		{
-			yield return new WaitForSeconds(timeout);
-			destroyCoroutine = null;
-			ForceFinish(null);
-		}
-
-		private void ScheduleDestroy(float delay)
-		{
-			StopDestroyCoroutine();
-			destroyCoroutine = StartCoroutine(DestroySelfAfter(delay));
-		}
-
-		private IEnumerator DestroySelfAfter(float delay)
-		{
-			if (delay > 0f)
+			
+			int num = coverFader.DOKill();
+			loadingContent.SetActive(value: false);
+			coverFader.Play(ColorUtility.WHITE_ALPHA_0, 1f, 1f, onFinish);
+			if (startParticle != null && startParticle.isPaused && startParticle.IsAlive(withChildren: true))
 			{
-				yield return new WaitForSeconds(delay);
+				startParticle.Play(withChildren: true);
 			}
-			else
+			global::CP.SystemUtility.DelayCall(this, () =>
 			{
-				yield return null;
-			}
-
-			destroyCoroutine = null;
-			DestroySelf();
+				Destroy();
+			}, 5f);
 		}
 
-		private void DestroySelf()
+		private async global::Cysharp.Threading.Tasks.UniTask DisposeMusicScoreMakerLoadingAsync(global::System.Action onFinish, global::System.Action onFinishFadeBGM)
 		{
-			if (instance == this)
+			
+			global::System.Func<float, global::Cysharp.Threading.Tasks.UniTask> onTransitionBGMStop = _onTransitionBGMStop;
+			if (onTransitionBGMStop != null)
 			{
-				instance = null;
+				await onTransitionBGMStop(0.5f);
+				onFinishFadeBGM?.Invoke();
 			}
-
-			Destroy(gameObject);
-		}
-
-		private void ResumePausedStartParticle()
-		{
-			if (startParticle != null && startParticle.isPaused && startParticle.IsAlive(true))
-			{
-				startParticle.Play(true);
-			}
+			global::System.Threading.CancellationToken cancellationTokenOnDestroy = this.GetCancellationTokenOnDestroy();
+			
+			await global::Cysharp.Threading.Tasks.UniTask.Delay(global::System.TimeSpan.FromSeconds(0.15000000596046448), ignoreTimeScale: false, global::Cysharp.Threading.Tasks.PlayerLoopTiming.Update, cancellationTokenOnDestroy);
+			coverFader.DOKill();
+			coverFader.Play(ColorUtility.WHITE_ALPHA_0, 0f, 0.5f, onFinish);
+			global::CP.SystemUtility.DelayCall(this, Destroy, 5f);
 		}
 
 		private void DisposeMusicScoreMakerLoading()
 		{
 			DestroyMusicScoreMakerLoading();
-			if (onTransitionBGMStop != null)
-			{
-				onTransitionBGMStop(0f).Forget();
-			}
-
-			if (coverFader != null)
-			{
-				coverFader.Stop();
-				coverFader.Play(ColorUtility.WHITE_ALPHA_0, 0f, 0f, null);
-			}
-
-			ScheduleDestroy(0f);
-		}
-
-		private async UniTask DisposeMusicScoreMakerLoadingAsync(Action onFinished, Action onFinishFadeBGM)
-		{
-			var token = this.GetCancellationTokenOnDestroy();
-			if (musicScoreMakerLoading != null)
-			{
-				musicScoreMakerLoading.PlayIdle();
-			}
-
-			if (onTransitionBGMStop != null)
-			{
-				await onTransitionBGMStop(0.5f).AttachExternalCancellation(token).SuppressCancellationThrow();
-				if (!token.IsCancellationRequested)
-				{
-					onFinishFadeBGM?.Invoke();
-				}
-			}
-
-			FadeOutMusicScoreMakerLoadingAsync(token).Forget();
-			await UniTask.Delay(TimeSpan.FromSeconds(0.15f), cancellationToken: token).SuppressCancellationThrow();
-			if (token.IsCancellationRequested)
-			{
-				return;
-			}
-
-			if (coverFader != null)
-			{
-				coverFader.Stop();
-				coverFader.Play(ColorUtility.WHITE_ALPHA_0, 0f, 0.5f, onFinished);
-			}
-			else
-			{
-				onFinished?.Invoke();
-			}
-
-			ScheduleDestroy(5f);
-		}
-
-		private async UniTask FadeOutMusicScoreMakerLoadingAsync(CancellationToken token)
-		{
-			MusicScoreMakerLoading loading = musicScoreMakerLoading;
-			if (loading != null)
-			{
-				await loading.FadeOutAsync(0f, 0.5f, token).SuppressCancellationThrow();
-			}
-
-			if (!token.IsCancellationRequested)
-			{
-				DestroyMusicScoreMakerLoading();
-			}
+			_onTransitionBGMStop(0f).Forget();
+			int num = coverFader.DOKill();
+			coverFader.Play(ColorUtility.WHITE_ALPHA_0, 0f, 0f);
+			global::CP.SystemUtility.DelayCall(this, Destroy, 0f);
 		}
 
 		private void DestroyMusicScoreMakerLoading()
 		{
-			if (musicScoreMakerLoading == null)
 			{
-				return;
+				
+				
 			}
+		}
 
-			Destroy(musicScoreMakerLoading.gameObject);
-			musicScoreMakerLoading = null;
+		public static void SafeForceFinish(global::System.Action onFinish = null)
+		{
+			if (!(instance == null))
+			{
+				instance.ForceFinish(onFinish);
+			}
+		}
+
+		public void ForceFinish(global::System.Action onFinish = null)
+		{
+			if (Exists)
+			{
+				
+				int num = coverFader.DOKill();
+				loadingContent.SetActive(value: false);
+				coverFader.Set(ColorUtility.WHITE_ALPHA_0);
+				if (startParticle != null && startParticle.isPaused && startParticle.IsAlive(withChildren: true))
+				{
+					startParticle.Play(withChildren: true);
+				}
+				Destroy();
+				onFinish?.Invoke();
+			}
+		}
+
+		private global::System.Collections.IEnumerator DestroyMySelf(float delay)
+		{
+			yield return StartCoroutine(global::CP.SystemUtility.WaitForSeconds(delay));
+			if (gameObject != null)
+			{
+				UnityEngine.Object.Destroy(gameObject);
+			}
+			destroyCoroutine = null;
+		}
+
+		public void SetOnTransitionBGMStop(global::System.Func<float, global::Cysharp.Threading.Tasks.UniTask> onTransitionBGMStop)
+		{
+			_onTransitionBGMStop = onTransitionBGMStop;
+		}
+
+		public new void Destroy()
+		{
+			if (!(instance == null))
+			{
+				instance = null;
+				global::CP.SystemUtility.StopCoroutine(this, destroyCoroutine);
+				global::CP.GameObjectUtility.Destroy(gameObject);
+			}
+		}
+
+		private void SetCameraLayer(global::UnityEngine.Camera targetCamera)
+		{
+			int cullingMask = targetCamera.cullingMask;
+			targetCamera.cullingMask = (1 << global::UnityEngine.LayerMask.NameToLayer("Transition")) | cullingMask;
 		}
 	}
 }

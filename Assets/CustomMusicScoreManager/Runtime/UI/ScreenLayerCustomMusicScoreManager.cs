@@ -42,6 +42,8 @@ namespace Sekai.CustomMusicScoreManager
 
 		private const float ManifestFieldControlHeight = 48f;
 
+		private const float ManifestWarningHeight = 96f;
+
 		private const float ListPanelWidth = 610f;
 
 		private const float PanelGap = 28f;
@@ -73,6 +75,10 @@ namespace Sekai.CustomMusicScoreManager
 		private const int MinTeamPower = 1;
 
 		private const int MaxTeamPower = 999999;
+
+		private const float GuideDialogWidth = 1180f;
+
+		private const float GuideDialogHeight = 840f;
 
 		private const float SettingsDialogWidth = 1440f;
 
@@ -130,6 +136,12 @@ namespace Sekai.CustomMusicScoreManager
 
 		private static readonly Color32 WarningColor = new Color32(224, 146, 66, 255);
 
+		private static readonly Color32 WarningSurfaceColor = new Color32(255, 245, 230, 255);
+
+		private static readonly Color32 WarningOutlineColor = new Color32(232, 175, 104, 255);
+
+		private static readonly Color32 WarningTextColor = new Color32(143, 80, 22, 255);
+
 		private static readonly Color32 JacketFallbackColor = new Color32(112, 108, 142, 255);
 
 		private static readonly Color32 SettingsTabActiveColor = new Color32(76, 71, 102, 255);
@@ -178,6 +190,16 @@ namespace Sekai.CustomMusicScoreManager
 
 		private static Sprite _circleSprite;
 
+		private static readonly (string TitleKey, string BodyKey)[] GuideSectionKeys =
+		{
+			("WORD_CMS_GUIDE_CREATE_TITLE", "WORD_CMS_GUIDE_CREATE_BODY"),
+			("WORD_CMS_GUIDE_IMPORT_TITLE", "WORD_CMS_GUIDE_IMPORT_BODY"),
+			("WORD_CMS_GUIDE_SEKAI_BEST_TITLE", "WORD_CMS_GUIDE_SEKAI_BEST_BODY"),
+			("WORD_CMS_GUIDE_EDIT_TITLE", "WORD_CMS_GUIDE_EDIT_BODY"),
+			("WORD_CMS_GUIDE_MP4_TITLE", "WORD_CMS_GUIDE_MP4_BODY"),
+			("WORD_CMS_GUIDE_DATA_TITLE", "WORD_CMS_GUIDE_DATA_BODY")
+		};
+
 		private static readonly string[] DifficultyTypes =
 		{
 			"easy",
@@ -209,6 +231,7 @@ namespace Sekai.CustomMusicScoreManager
 		private ScrollRect _manifestFormScroll;
 		private RectTransform _manifestFieldGrid;
 		private GridLayoutGroup _manifestFieldLayout;
+		private RectTransform _manifestWarningPanel;
 		private TextMeshProUGUI _emptyText;
 		private TextMeshProUGUI _listCountText;
 		private TextMeshProUGUI _statusText;
@@ -251,6 +274,8 @@ namespace Sekai.CustomMusicScoreManager
 		private Button _videoSelectButton;
 		private RectTransform _settingsOverlay;
 		private ScrollRect _settingsScroll;
+		private RectTransform _guideOverlay;
+		private ScrollRect _guideScroll;
 		private readonly List<SettingsNavView> _settingsNavItems = new List<SettingsNavView>();
 		private readonly List<RectTransform> _settingsPages = new List<RectTransform>();
 		private readonly List<Button> _settingAspectRatioButtons = new List<Button>();
@@ -391,6 +416,7 @@ namespace Sekai.CustomMusicScoreManager
 		protected override void OnExited()
 		{
 			StopSettingsLongTestSound();
+			CloseGuide();
 			CloseSekaiBestDialog();
 			ClearLoadedJacket();
 			base.OnExited();
@@ -438,7 +464,7 @@ namespace Sekai.CustomMusicScoreManager
 			SetStretchTop(subtitle.rectTransform, 80f, 40f, 12f, 24f);
 
 			RectTransform toolbarHolder = CreateRect("ToolbarCard", topBar);
-			SetAnchor(toolbarHolder, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(744f, 0f));
+			SetAnchor(toolbarHolder, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(868f, 0f));
 			RectTransform toolbarCard = CreateCardSurface(toolbarHolder, CardSurface, 24, 8f);
 			RectTransform toolbar = CreateRect("Toolbar", toolbarCard);
 			SetStretchOffsets(toolbar, 10f, 10f, 10f, 10f);
@@ -451,6 +477,8 @@ namespace Sekai.CustomMusicScoreManager
 			toolbarLayout.spacing = 8f;
 			Button settingsButton = CreateLocalizedButton("SettingsButton", toolbar, "WORD_CMS_SETTINGS", OpenSettings, 138f, 50f);
 			StylePillButton(settingsButton, InputBackground, Color.clear, InkDark);
+			Button guideButton = CreateLocalizedButton("GuideButton", toolbar, "WORD_CMS_GUIDE", OpenGuide, 112f, 50f);
+			StylePillButton(guideButton, CardSurface, AccentCyan, AccentCyanDark);
 			Button refreshButton = CreateLocalizedButton("RefreshButton", toolbar, "WORD_CMS_REFRESH", RefreshList, 138f, 50f);
 			StylePillButton(refreshButton, InputBackground, Color.clear, InkDark);
 			Button newButton = CreateLocalizedButton("NewButton", toolbar, "WORD_CMS_NEW", CreateEntry, 120f, 50f);
@@ -591,6 +619,8 @@ namespace Sekai.CustomMusicScoreManager
 			_saveManifestButton = CreateLocalizedButton("SaveManifestButton", rightHeader, "WORD_CMS_SAVE_MANIFEST", SaveSelectedManifest, 116f, 38f);
 			SetAnchor(_saveManifestButton.GetComponent<RectTransform>(), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-2f, 0f), new Vector2(116f, 38f));
 			StylePillButton(_saveManifestButton, CardSurface, AccentCyan, AccentCyanDark);
+
+			CreateManifestWarning(_detailRightColumn);
 
 			ScrollRect formScroll = CreateMaskedScrollRect("ManifestFormScroll", _detailRightColumn, out RectTransform form);
 			_manifestFormScroll = formScroll;
@@ -2088,6 +2118,85 @@ namespace Sekai.CustomMusicScoreManager
 			}
 		}
 
+		private void CreateManifestWarning(Transform parent)
+		{
+			_manifestWarningPanel = CreateRoundedPanel("OverlapWarning", parent, WarningSurfaceColor, 16);
+			SetStretchTop(_manifestWarningPanel, 0f, 48f, 0f, ManifestWarningHeight);
+
+			Image outline = CreateRoundedOutline("Outline", _manifestWarningPanel, WarningOutlineColor, 16, 2f);
+			outline.raycastTarget = false;
+			Stretch(outline.rectTransform);
+
+			TextMeshProUGUI text = CreateLocalizedText("Text", _manifestWarningPanel, "WORD_CMS_WARNING_OVERLAPPING_NOTES", 16, FontStyles.Bold, TextAlignmentOptions.Left);
+			text.color = WarningTextColor;
+			text.enableWordWrapping = true;
+			text.overflowMode = TextOverflowModes.Overflow;
+			text.raycastTarget = false;
+			SetStretchOffsets(text.rectTransform, 16f, 12f, 16f, 12f);
+
+			_manifestWarningPanel.gameObject.SetActive(false);
+		}
+
+		private void UpdateManifestWarning(CustomMusicScoreManagerItem item)
+		{
+			if (_manifestWarningPanel == null)
+			{
+				return;
+			}
+
+			bool showWarning = HasOverlappingNotes(item);
+			if (_manifestWarningPanel.gameObject.activeSelf == showWarning)
+			{
+				return;
+			}
+
+			_manifestWarningPanel.gameObject.SetActive(showWarning);
+			if (_manifestFormScroll != null)
+			{
+				float formTopOffset = showWarning ? 48f + ManifestWarningHeight + 10f : 48f;
+				SetStretchOffsets(_manifestFormScroll.GetComponent<RectTransform>(), 0f, 0f, 0f, formTopOffset);
+			}
+		}
+
+		private static bool HasOverlappingNotes(CustomMusicScoreManagerItem item)
+		{
+			if (item?.Entry == null || !item.HasScore)
+			{
+				return false;
+			}
+
+			try
+			{
+				MusicScoreMakerData data = item.Entry.LoadScore();
+				if (data?.NoteList == null || data.NoteList.Count == 0)
+				{
+					return false;
+				}
+
+				data.RecalculateInvalidPlacements();
+				List<InvalidPlacementInfo> invalidPlacements = data.InvalidPlacements;
+				if (invalidPlacements == null)
+				{
+					return false;
+				}
+
+				for (int i = 0; i < invalidPlacements.Count; i++)
+				{
+					InvalidPlacementInfo info = invalidPlacements[i];
+					if (info != null && info.Type == InvalidPlacementType.LaneOverlap)
+					{
+						return true;
+					}
+				}
+			}
+			catch
+			{
+				// A broken score must not block selecting the entry.
+			}
+
+			return false;
+		}
+
 		private static int CalculateManifestColumnCount(float availableWidth)
 		{
 			for (int columns = MaxManifestFieldColumnCount; columns > 1; columns--)
@@ -2274,6 +2383,7 @@ namespace Sekai.CustomMusicScoreManager
 		private void UpdateSelection(CustomMusicScoreManagerItem item)
 		{
 			_selected = item;
+			UpdateManifestWarning(item);
 			foreach (RowView row in _rows)
 			{
 				row.Background.color = row.Item == item ? RowSelectedColor : CardSurface;
@@ -3560,6 +3670,125 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				_statusText.text = message ?? string.Empty;
 			}
+		}
+
+		private void OpenGuide()
+		{
+			EnsureGuideOverlay();
+			if (_guideOverlay == null)
+			{
+				return;
+			}
+			_guideOverlay.gameObject.SetActive(true);
+			_guideOverlay.SetAsLastSibling();
+			if (_guideScroll != null && _guideScroll.content != null)
+			{
+				Canvas.ForceUpdateCanvases();
+				LayoutRebuilder.ForceRebuildLayoutImmediate(_guideScroll.content);
+				_guideScroll.verticalNormalizedPosition = 1f;
+			}
+		}
+
+		private void CloseGuide()
+		{
+			if (_guideOverlay != null)
+			{
+				_guideOverlay.gameObject.SetActive(false);
+			}
+		}
+
+		private void EnsureGuideOverlay()
+		{
+			if (_guideOverlay != null)
+			{
+				return;
+			}
+
+			RectTransform root = GetComponent<RectTransform>();
+			if (root == null)
+			{
+				return;
+			}
+
+			RectTransform overlay = CreatePanel("GuideOverlay", root, new Color32(46, 49, 82, 150));
+			Stretch(overlay);
+			_guideOverlay = overlay;
+
+			RectTransform dialogHolder = CreateRect("GuideDialog", overlay);
+			SetAnchor(dialogHolder, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(GuideDialogWidth, GuideDialogHeight));
+			RectTransform dialog = CreateCardSurface(dialogHolder, CardSurface, 28, 12f);
+
+			TextMeshProUGUI title = CreateLocalizedText("Title", dialog, "WORD_CMS_GUIDE", 36, FontStyles.Bold, TextAlignmentOptions.Left);
+			SetStretchTop(title.rectTransform, 32f, 24f, 240f, 52f);
+
+			TextMeshProUGUI subtitle = CreateLocalizedText("Subtitle", dialog, "WORD_CMS_GUIDE_SUBTITLE", 20, FontStyles.Normal, TextAlignmentOptions.Left);
+			subtitle.color = InkMuted;
+			subtitle.raycastTarget = false;
+			SetStretchTop(subtitle.rectTransform, 34f, 80f, 240f, 30f);
+
+			Button closeButton = CreateLocalizedButton("CloseButton", dialog, "WORD_CMS_CLOSE", CloseGuide, 130f, 52f);
+			SetAnchor(closeButton.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -24f), new Vector2(130f, 52f));
+			StylePillButton(closeButton, CardSurface, OutlineColor, InkDark);
+
+			ScrollRect scroll = CreateMaskedScrollRect("GuideScroll", dialog, out RectTransform content);
+			_guideScroll = scroll;
+			SetStretchOffsets(scroll.GetComponent<RectTransform>(), 28f, 22f, 28f, 122f);
+			scroll.scrollSensitivity = 48f;
+			VerticalLayoutGroup layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+			layout.spacing = 14f;
+			layout.padding = new RectOffset(6, 16, 4, 12);
+			layout.childControlWidth = true;
+			layout.childControlHeight = true;
+			layout.childForceExpandWidth = true;
+			layout.childForceExpandHeight = false;
+			ContentSizeFitter fitter = content.gameObject.AddComponent<ContentSizeFitter>();
+			fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+			for (int i = 0; i < GuideSectionKeys.Length; i++)
+			{
+				CreateGuideSection(content, GuideSectionKeys[i].TitleKey, GuideSectionKeys[i].BodyKey);
+			}
+
+			_guideOverlay.gameObject.SetActive(false);
+		}
+
+		private static void CreateGuideSection(RectTransform content, string titleKey, string bodyKey)
+		{
+			RectTransform section = CreateRoundedPanel("Section_" + titleKey, content, new Color32(242, 243, 251, 255), 20);
+			Image outline = CreateRoundedOutline("Outline", section, OutlineColor, 20, 2f);
+			outline.raycastTarget = false;
+			Stretch(outline.rectTransform);
+			LayoutElement outlineLayout = outline.gameObject.AddComponent<LayoutElement>();
+			outlineLayout.ignoreLayout = true;
+
+			VerticalLayoutGroup sectionLayout = section.gameObject.AddComponent<VerticalLayoutGroup>();
+			sectionLayout.padding = new RectOffset(26, 26, 20, 22);
+			sectionLayout.spacing = 10f;
+			sectionLayout.childControlWidth = true;
+			sectionLayout.childControlHeight = true;
+			sectionLayout.childForceExpandWidth = true;
+			sectionLayout.childForceExpandHeight = false;
+
+			RectTransform header = CreateRect("Header", section);
+			LayoutElement headerLayout = header.gameObject.AddComponent<LayoutElement>();
+			headerLayout.minHeight = 34f;
+			headerLayout.preferredHeight = 34f;
+
+			Image bar = CreateRoundedImage("Accent", header, SettingsAccentColor, 2);
+			bar.raycastTarget = false;
+			SetAnchor(bar.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(6f, 0f), new Vector2(7f, 26f));
+			bar.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -12f);
+
+			TextMeshProUGUI heading = CreateLocalizedText("Title", header, titleKey, 25, FontStyles.Bold, TextAlignmentOptions.Left);
+			heading.color = InkDark;
+			heading.raycastTarget = false;
+			SetStretchOffsets(heading.rectTransform, 24f, 0f, 0f, 0f);
+
+			TextMeshProUGUI body = CreateLocalizedText("Body", section, bodyKey, 20, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+			body.color = SlateLight;
+			body.enableWordWrapping = true;
+			body.overflowMode = TextOverflowModes.Overflow;
+			body.raycastTarget = false;
 		}
 
 		private void OpenSekaiBestDialog()

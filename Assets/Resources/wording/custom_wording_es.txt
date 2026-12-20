@@ -39,6 +39,7 @@ WORD_CMS_FIELD_DIFFICULTY,Dificultad
 WORD_CMS_CHANGE,Cambiar
 WORD_CMS_IMPORT_FILE,Elegir
 WORD_CMS_SETTINGS_TITLE,Ajustes
+WORD_CMS_WARNING_OVERLAPPING_NOTES,Aviso: Esta partitura tiene notas superpuestas.\nMusicScoreMaker no admite notas superpuestas.
 WORD_CMS_SETTINGS_TAB_GENERAL,General
 WORD_CMS_SETTINGS_TAB_GAMEPLAY,Jugabilidad
 WORD_CMS_SETTINGS_TAB_APPEARANCE,Apariencia
@@ -308,3 +309,17 @@ WORD_CMS_SETTING_JUDGE_DISPLAY_HINT,Muestra avisos LATE / FAST durante el juego
 WORD_CMS_SETTING_TEAM_POWER_HINT,Se usa para calcular el poder del equipo durante el juego (1 - 999999)
 WORD_CMS_SETTING_MV_LINE,Línea de MV
 WORD_CMS_SETTING_MV_LINE_HINT,Muestra la línea fija superpuesta en los 2DMV
+WORD_CMS_GUIDE,Guía
+WORD_CMS_GUIDE_SUBTITLE,Pasos rápidos para crear y jugar partituras propias
+WORD_CMS_GUIDE_CREATE_TITLE,Crear una partitura
+WORD_CMS_GUIDE_CREATE_BODY,1. Selecciona Nuevo para crear una carpeta de partitura.\n2. Rellena el título_x_COMMA_x_ el título de la partitura_x_COMMA_x_ el autor_x_COMMA_x_ la dificultad_x_COMMA_x_ el nivel y los créditos.\n3. Selecciona Elegir junto a Audio_x_COMMA_x_ Portada_x_COMMA_x_ Partitura o 2DMV para cambiar un archivo.\n4. Ajusta Silencio inicial si el audio tiene una introducción antes de la primera nota.\n5. Selecciona Guardar ajustes.\n6. Selecciona Jugar para probar la partitura o Auto para ver la reproducción automática.
+WORD_CMS_GUIDE_IMPORT_TITLE,Importar y compartir partituras
+WORD_CMS_GUIDE_IMPORT_BODY,Selecciona Importar para cargar un archivo ZIP o una carpeta de partitura con manifest.json.\nSelecciona Exportar ZIP para guardar una copia de la partitura seleccionada en CustomMusicScores/Exports/.\nSelecciona Duplicar para copiar una partitura y sus archivos.
+WORD_CMS_GUIDE_SEKAI_BEST_TITLE,Obtener una canción de sekai.best
+WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. Selecciona sekai.best en la barra de herramientas.\n2. Elige una canción_x_COMMA_x_ una dificultad y una versión vocal. Activa o desactiva el 2DMV.\n3. Selecciona Descargar e importar.\nLa app descarga la partitura SUS oficial_x_COMMA_x_ el audio del juego_x_COMMA_x_ la portada y el 2DMV si está disponible.
+WORD_CMS_GUIDE_EDIT_TITLE,Editar una partitura
+WORD_CMS_GUIDE_EDIT_BODY,Selecciona una partitura y selecciona Editar. El editor se abre con las notas_x_COMMA_x_ el ritmo_x_COMMA_x_ los BPM y otros eventos.\nUsa el botón Volver para regresar al administrador cuando termines.
+WORD_CMS_GUIDE_MP4_TITLE,Grabar un MP4
+WORD_CMS_GUIDE_MP4_BODY,1. Selecciona una partitura.\n2. Selecciona Exportar MP4.\n3. Mantén la app en primer plano hasta que termine la grabación.\nLa app graba la reproducción automática a 1920 x 1080 y 60 FPS con la canción_x_COMMA_x_ los sonidos de nota y el sonido ALL PERFECT.\nEl archivo se guarda en Videos\Custom SEKAI dentro de tu carpeta de usuario.\nLa exportación MP4 necesita FFmpeg. Pon ffmpeg.exe en PATH_x_COMMA_x_ junto al juego_x_COMMA_x_ o define la variable de entorno FFMPEG_PATH.
+WORD_CMS_GUIDE_DATA_TITLE,Dónde se guardan tus datos
+WORD_CMS_GUIDE_DATA_BODY,Las partituras se guardan en CustomMusicScores dentro de la carpeta de datos persistentes.\nEn Windows_x_COMMA_x_ es %USERPROFILE%\AppData\LocalLow\Cube\Custom SEKAI\.\nSelecciona Ajustes para cambiar el idioma_x_COMMA_x_ la jugabilidad_x_COMMA_x_ la apariencia y el volumen.

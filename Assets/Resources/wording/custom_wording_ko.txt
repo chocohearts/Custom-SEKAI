@@ -39,6 +39,7 @@ WORD_CMS_FIELD_DIFFICULTY,난이도
 WORD_CMS_CHANGE,전환
 WORD_CMS_IMPORT_FILE,선택
 WORD_CMS_SETTINGS_TITLE,설정
+WORD_CMS_WARNING_OVERLAPPING_NOTES,경고: 이 악보에는 겹치는 노트가 있습니다.\nMusicScoreMaker는 겹치는 노트를 지원하지 않습니다.
 WORD_CMS_SETTINGS_TAB_GENERAL,일반
 WORD_CMS_SETTINGS_TAB_GAMEPLAY,게임플레이
 WORD_CMS_SETTINGS_TAB_APPEARANCE,모양
@@ -308,3 +309,17 @@ WORD_CMS_SETTING_JUDGE_DISPLAY_HINT,플레이 중 LATE / FAST 힌트를 표시�
 WORD_CMS_SETTING_TEAM_POWER_HINT,플레이 시 총합력 계산에 사용합니다 (1 - 999999)
 WORD_CMS_SETTING_MV_LINE,MV 라인
 WORD_CMS_SETTING_MV_LINE_HINT,2DMV 위에 고정 라인을 표시합니다
+WORD_CMS_GUIDE,가이드
+WORD_CMS_GUIDE_SUBTITLE,자작 악보 제작과 플레이를 위한 간단한 안내
+WORD_CMS_GUIDE_CREATE_TITLE,악보 만들기
+WORD_CMS_GUIDE_CREATE_BODY,1. 새로 만들기를 선택하면 악보 폴더가 만들어집니다.\n2. 곡명_x_COMMA_x_ 악보 제목_x_COMMA_x_ 작성자_x_COMMA_x_ 난이도_x_COMMA_x_ 레벨_x_COMMA_x_ 크레딧을 입력합니다.\n3. 음원_x_COMMA_x_ 자켓_x_COMMA_x_ 악보_x_COMMA_x_ 2DMV 옆의 선택을 눌러 파일을 바꿉니다.\n4. 음원의 첫 노트 앞에 인트로가 있으면 앞쪽 무음 초를 설정합니다.\n5. 설정 저장을 선택합니다.\n6. 플레이로 악보를 테스트하거나 자동으로 자동 플레이를 봅니다.
+WORD_CMS_GUIDE_IMPORT_TITLE,악보 가져오기와 공유
+WORD_CMS_GUIDE_IMPORT_BODY,가져오기를 선택하면 ZIP 파일이나 manifest.json이 있는 악보 폴더를 불러옵니다.\nZIP 내보내기를 선택하면 선택한 악보의 사본을 CustomMusicScores/Exports/에 저장합니다.\n복제를 선택하면 악보와 파일을 복사합니다.
+WORD_CMS_GUIDE_SEKAI_BEST_TITLE,sekai.best에서 곡 가져오기
+WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. 도구 모음에서 sekai.best를 선택합니다.\n2. 곡_x_COMMA_x_ 난이도_x_COMMA_x_ 음원을 선택하고 2DMV 포함 여부를 정합니다.\n3. 다운로드 후 가져오기를 선택합니다.\n앱이 공식 SUS 악보_x_COMMA_x_ 게임판 음원_x_COMMA_x_ 자켓_x_COMMA_x_ 가능한 경우 2DMV를 다운로드합니다.
+WORD_CMS_GUIDE_EDIT_TITLE,악보 편집하기
+WORD_CMS_GUIDE_EDIT_BODY,악보를 선택하고 편집을 선택합니다. 악보 편집기에서 노트_x_COMMA_x_ 타이밍_x_COMMA_x_ BPM_x_COMMA_x_ 기타 이벤트를 편집할 수 있습니다.\n작업이 끝나면 뒤로 버튼으로 관리자 화면으로 돌아갑니다.
+WORD_CMS_GUIDE_MP4_TITLE,MP4 녹화하기
+WORD_CMS_GUIDE_MP4_BODY,1. 악보를 선택합니다.\n2. MP4 내보내기를 선택합니다.\n3. 녹화가 끝날 때까지 앱을 맨 앞에 둡니다.\n앱이 오토 플레이를 1920 x 1080_x_COMMA_x_ 60 FPS로 녹화하며_x_COMMA_x_ 노래_x_COMMA_x_ 노트 효과음_x_COMMA_x_ ALL PERFECT 효과음을 섞습니다.\n파일은 사용자 폴더의 Videos\Custom SEKAI에 저장됩니다.\nMP4 내보내기에는 FFmpeg가 필요합니다. ffmpeg.exe를 PATH_x_COMMA_x_ 게임 옆에 두거나_x_COMMA_x_ FFMPEG_PATH 환경 변수를 설정하세요.
+WORD_CMS_GUIDE_DATA_TITLE,데이터 저장 위치
+WORD_CMS_GUIDE_DATA_BODY,악보는 영구 데이터 폴더 아래의 CustomMusicScores에 저장됩니다.\nWindows에서는 %USERPROFILE%\AppData\LocalLow\Cube\Custom SEKAI\입니다.\n설정을 선택하면 언어_x_COMMA_x_ 게임플레이_x_COMMA_x_ 모양_x_COMMA_x_ 음량을 바꿀 수 있습니다.
