@@ -12872,7 +12872,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5fa04fbf3bb74947386dfa6203201dc4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  background: {fileID: 0}
+  background: {fileID: 114217368724061974}
   triParticle: {fileID: 0}
 --- !u!1 &1621510681728303
 GameObject:

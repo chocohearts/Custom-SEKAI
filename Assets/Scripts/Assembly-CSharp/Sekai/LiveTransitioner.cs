@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Sekai
 {
-	public class LiveTransitioner : SubScreenStudio
+	public class LiveTransitioner : MonoBehaviour
 	{
 		public enum TransitionType
 		{
@@ -21,6 +21,11 @@ namespace Sekai
 		}
 
 		private const string TRANSITION_LAYER = "Transition";
+
+		[global::UnityEngine.SerializeField]
+		private RectTransform contentRoot;
+
+		protected GameObject attachObject;
 
 		[global::UnityEngine.SerializeField]
 		private ColorFader coverFader;
@@ -55,9 +60,8 @@ namespace Sekai
 
 		public global::UnityEngine.GameObject ContentObject => attachObject;
 
-		protected override void Awake()
+		protected void Awake()
 		{
-			base.Awake();
 			instance = this;
 			UnityEngine.Object.DontDestroyOnLoad(gameObject);
 		}
@@ -104,9 +108,9 @@ namespace Sekai
 			{
 				coverFader.gameObject.SetActive(value: true);
 				coverFader.Set(ColorUtility.WHITE_ALPHA_0);
-				startParticle = global::CP.GameObjectUtility.Instantiate(effectPrefab, effectEmitRoot).transform.GetChild(0).GetComponent<global::UnityEngine.ParticleSystem>();
+				startParticle = global::UnityEngine.Object.Instantiate(effectPrefab, effectEmitRoot).transform.GetChild(0).GetComponent<global::UnityEngine.ParticleSystem>();
 				startParticle.Play(withChildren: true);
-				global::CP.SingletonMonoBehaviour<global::Sekai.SoundManager>.Instance.PlaySEOneShot(seName);
+				global::Sekai.SoundManager.Instance.PlaySEOneShot(seName);
 				int num = coverFader.DOKill();
 				coverFader.Play(ColorUtility.WHITE_ALPHA_1, 1f, 1f, () =>
 				{
@@ -153,12 +157,12 @@ namespace Sekai
 			{
 				DG.Tweening.Tween tween = global::DG.Tweening.DOVirtual.DelayedCall(delay, () =>
 				{
-					global::CP.SingletonMonoBehaviour<global::Sekai.SoundManager>.Instance.PlaySE(seCueName);
+					global::Sekai.SoundManager.Instance.PlaySE(seCueName);
 				});
 			}
 			else
 			{
-				uint num2 = global::CP.SingletonMonoBehaviour<global::Sekai.SoundManager>.Instance.PlaySE(seCueName);
+				uint num2 = global::Sekai.SoundManager.Instance.PlaySE(seCueName);
 			}
 			
 			PlayMusicScoreMakerLoadingAnimationAsync(onFinished).Forget();
@@ -189,9 +193,9 @@ namespace Sekai
 			canvas.sortingOrder = 990;
 			coverFader.gameObject.SetActive(value: true);
 			coverFader.Set(ColorUtility.WHITE_ALPHA_0);
-			startParticle = global::CP.GameObjectUtility.Instantiate(effectPrefab, effectEmitRoot).transform.GetChild(0).GetComponent<global::UnityEngine.ParticleSystem>();
+			startParticle = global::UnityEngine.Object.Instantiate(effectPrefab, effectEmitRoot).transform.GetChild(0).GetComponent<global::UnityEngine.ParticleSystem>();
 			startParticle.Play(withChildren: true);
-			global::CP.SingletonMonoBehaviour<global::Sekai.SoundManager>.Instance.PlaySEOneShot("SE_AREA_TRANSITION_SEKAI");
+			global::Sekai.SoundManager.Instance.PlaySEOneShot("SE_AREA_TRANSITION_SEKAI");
 			coverFader.Play(ColorUtility.WHITE_ALPHA_1, 1f, 1.5f, () =>
 			{
 			});
@@ -305,13 +309,13 @@ namespace Sekai
 			_onTransitionBGMStop = onTransitionBGMStop;
 		}
 
-		public new void Destroy()
+		public void Destroy()
 		{
 			if (!(instance == null))
 			{
 				instance = null;
 				global::CP.SystemUtility.StopCoroutine(this, destroyCoroutine);
-				global::CP.GameObjectUtility.Destroy(gameObject);
+				global::UnityEngine.Object.Destroy(gameObject);
 			}
 		}
 

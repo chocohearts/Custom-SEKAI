@@ -1,43 +1,60 @@
+using CP;
 using Cysharp.Threading.Tasks;
+using Sekai.Core.Live;
+
+
 using UnityEngine;
 
 namespace Sekai.Core
 {
-	public class EntryPoint : MonoBehaviour
+	public class EntryPoint : global::UnityEngine.MonoBehaviour
 	{
-		public static PlayMode PlayMode { get; set; }
+		private static PlayMode playMode;
+
+		public static PlayMode PlayMode
+		{
+			get
+			{
+				return playMode;
+			}
+			set
+			{
+				playMode = value;
+			}
+		}
 
 		private void Awake()
 		{
 			CreateController().Forget();
 		}
 
-		private async UniTask<BaseController> CreateController()
+		private async global::Cysharp.Threading.Tasks.UniTask<global::Sekai.Core.BaseController> CreateController()
 		{
-			await UniTask.WaitUntil(
-				() => ShaderPreloader.Status != ShaderPreloader.PreloadStatus.Loading
-					&& ShaderPreloader.Status != ShaderPreloader.PreloadStatus.Compiling,
-				PlayerLoopTiming.Update);
-
+			await global::Cysharp.Threading.Tasks.UniTask.WaitUntil(() => (uint)(ShaderPreloader.Status + -1) > 1u);
 			ShaderPreloader.Status = ShaderPreloader.PreloadStatus.None;
-			SceneTransitionLoadingIndicator loadingIndicator = FindObjectOfType<SceneTransitionLoadingIndicator>();
-			if (loadingIndicator != null)
+			global::Sekai.SceneTransitionLoadingIndicator sceneTransitionLoadingIndicator = global::UnityEngine.Object.FindObjectOfType<global::Sekai.SceneTransitionLoadingIndicator>();
+			if (sceneTransitionLoadingIndicator != null)
 			{
-				Destroy(loadingIndicator.gameObject);
+				global::UnityEngine.Object.Destroy(sceneTransitionLoadingIndicator.gameObject);
 			}
-
-			BaseController controller = null;
-			switch (PlayMode)
+			PlayMode playMode = EntryPoint.playMode;
+			BaseController result;
+			switch (playMode)
 			{
-				case PlayMode.SoloLive:
-					controller = gameObject.AddComponent<Live.SoloLiveController>();
-					break;
-				default:
-					Debug.LogWarning($"Unsupported Core PlayMode: {PlayMode}");
-					break;
+			case PlayMode.SoloLive:
+			case PlayMode.MusicVideo:
+				result = gameObject.AddComponent<global::Sekai.Core.Live.SoloLiveController>();
+				break;
+			case PlayMode.None:
+				global::CP.LogUtility.LogError("シーン読み込み失敗");
+				result = null;
+				break;
+			default:
+				global::CP.LogUtility.LogWarning("Unsupported Core PlayMode: {0}", playMode);
+				result = null;
+				break;
 			}
-
-			return controller;
+			return result;
 		}
 	}
 }

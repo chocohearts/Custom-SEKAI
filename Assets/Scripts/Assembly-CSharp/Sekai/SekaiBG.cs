@@ -1,3 +1,4 @@
+using System;
 using Sekai.UI;
 using UnityEngine;
 
@@ -14,14 +15,20 @@ namespace Sekai
 		}
 
 		[SerializeField]
-		private CustomImage background;
+		private CustomRawImage background;
 
 		[SerializeField]
-		private GameObject triParticle;
+		private ParticleSystem triParticle;
+
+		private Action onFinishShow;
+
+		private Action onShowUI;
+
+		private Action onFinisHidden;
 
 		private Status status;
 
-		public bool IsActive => status == Status.Show || status == Status.Showing;
+		public bool IsActive => status != Status.None;
 
 		public bool IsDuringTransition => status == Status.Showing || status == Status.Closing;
 
@@ -29,48 +36,67 @@ namespace Sekai
 
 		public void Initialize()
 		{
-			status = Status.None;
-			SetTriParticleActive(false);
-		}
+			if (background != null)
+			{
+				float contentWidth = ScreenManager.Instance.ContentSize.x;
+				float contentHeight = ScreenManager.Instance.ContentSize.y;
+				Vector2 backgroundSize = background.rectTransform.sizeDelta;
+				float scale = contentWidth / contentHeight > backgroundSize.x / backgroundSize.y
+					? contentWidth / backgroundSize.x
+					: 1f;
+				background.transform.localScale = new Vector3(scale, scale, 1f);
+			}
 
-		public void Show(System.Action onFinished, System.Action onShowUI)
-		{
-			status = Status.Showing;
-			gameObject.SetActive(true);
-			SetTriParticleActive(true);
-			onShowUI?.Invoke();
-			status = Status.Show;
-			onFinished?.Invoke();
+			gameObject.SetActive(false);
+			status = Status.None;
 		}
 
 		public void Transition()
 		{
-			gameObject.SetActive(true);
-			SetTriParticleActive(true);
 		}
 
-		public void Hidden(System.Action onFinished)
+		public void Destroy()
+		{
+		}
+
+		public void Show(Action onFinished, Action onShowUI)
+		{
+			status = Status.Showing;
+			onFinishShow = onFinished;
+			transform.localPosition = Vector3.zero;
+			this.onShowUI = onShowUI;
+			gameObject.SetActive(true);
+			this.onShowUI?.Invoke();
+			Action action = onFinishShow;
+			status = Status.Show;
+			action?.Invoke();
+		}
+
+		public void OnShowUI()
+		{
+			onShowUI?.Invoke();
+		}
+
+		public void OnFinishShow()
+		{
+			Action action = onFinishShow;
+			status = Status.Show;
+			action?.Invoke();
+		}
+
+		public void Hidden(Action onFinished)
 		{
 			status = Status.Closing;
-			SetTriParticleActive(false);
+			transform.localPosition = Vector3.zero;
+			onFinisHidden = onFinished;
+			onFinisHidden?.Invoke();
+		}
+
+		public void OnFinishHidden()
+		{
 			status = Status.None;
-			onFinished?.Invoke();
-		}
-
-		public void SetColor(Color color)
-		{
-			if (background != null)
-			{
-				background.color = color;
-			}
-		}
-
-		public void SetTriParticleActive(bool active)
-		{
-			if (triParticle != null)
-			{
-				triParticle.SetActive(active);
-			}
+			gameObject.SetActive(false);
+			onFinisHidden?.Invoke();
 		}
 	}
 }

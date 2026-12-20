@@ -1,21 +1,27 @@
 using System;
-using System.Collections;
+using CP;
+using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Sekai.UI;
 using UnityEngine;
 
 namespace Sekai
 {
-	public class ScreenLayerLiveLoading : ScreenLayer
+	public class ScreenLayerLiveLoading : ScreenLayerLiveLoadingBase
 	{
-		[SerializeField]
-		private GameObject transitionerPrefab;
+		public enum Status
+		{
+			None = 0,
+			Downloading = 1,
+			Success = 2,
+			Error = 3
+		}
 
-		[SerializeField]
-		private SekaiBG background;
-
-		[SerializeField]
-		private CanvasGroup frontGroup;
+		public enum Mode
+		{
+			Download = 0,
+			OnlyTransition = 1
+		}
 
 		[SerializeField]
 		private CustomImage progressBar;
@@ -26,128 +32,103 @@ namespace Sekai
 		[SerializeField]
 		private CustomImage whiteOutImage;
 
-		private bool transitionStarted;
-		private LiveTransitioner transitioner;
+		private float currentProgress;
+
+		public Action OnFinished;
+
+		private Mode mode;
+
+		private Status status;
+
+		public Action OnProgress;
+
+		public Action OnFinishedDownloadError { get; set; }
+
+		protected override void OnBoot(BootArgBase bootArg)
+		{
+			mode = Mode.Download;
+			ScreenBootDone();
+		}
+
+		public void SetupMode(Mode mode)
+		{
+			this.mode = mode;
+		}
 
 		protected override void OnInitComponent()
 		{
+			status = Status.None;
 			base.OnInitComponent();
-			if (frontGroup != null)
-			{
-				frontGroup.alpha = 0f;
-				DOTween.To(() => frontGroup.alpha, value => frontGroup.alpha = value, 1f, 0.2f).SetDelay(0.1f);
-			}
-			if (whiteOutImage != null)
-			{
-				Color color = whiteOutImage.color;
-				color.a = 1f;
-				whiteOutImage.color = color;
-			}
-			if (background != null)
-			{
-				background.Initialize();
-				background.gameObject.SetActive(false);
-			}
 			UpdateProgress(0f);
-			if (gaugeAnimation != null)
+			whiteOutImage.Alpha = 1f;
+			background.gameObject.SetActive(false);
+			Canvas gaugeCanvas = gaugeAnimation.GetComponent<Canvas>();
+			if (gaugeCanvas != null)
 			{
-				var gaugeCanvas = gaugeAnimation.GetComponent<Canvas>();
-				if (gaugeCanvas != null)
-				{
-					gaugeCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-					gaugeCanvas.overrideSorting = true;
-					gaugeCanvas.sortingOrder = 1001;
-				}
+				gaugeCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
 			}
 
-			StartCoroutine(PlayStartWhiteOut());
-			StartTransition(OnFinishTransitionFadeOut);
-			StartCoroutine(CompleteGaugeAfterStartAnimation());
+			switch (mode)
+			{
+			case Mode.Download:
+				StartDownload();
+				break;
+			case Mode.OnlyTransition:
+				Finish().Forget();
+				break;
+			}
 		}
 
-		private IEnumerator PlayStartWhiteOut()
+		protected override void OnFinishStartAnimation()
 		{
-			yield return new WaitForSeconds(0.2f);
-			if (background != null)
-			{
-				background.gameObject.SetActive(true);
-			}
-
-			if (whiteOutImage == null)
-			{
-				yield break;
-			}
-
-			const float duration = 0.8f;
-			var color = whiteOutImage.color;
-			var elapsed = 0f;
-			while (elapsed < duration)
-			{
-				elapsed += Time.deltaTime;
-				color.a = Mathf.Lerp(1f, 0f, Mathf.Clamp01(elapsed / duration));
-				whiteOutImage.color = color;
-				yield return null;
-			}
-
-			color.a = 0f;
-			whiteOutImage.color = color;
-		}
-
-		private IEnumerator CompleteGaugeAfterStartAnimation()
-		{
-			yield return new WaitForSeconds(1.2f);
-			UpdateProgress(1f);
+			background.gameObject.SetActive(true);
+			DOVirtual.DelayedCall(0.2f, () => whiteOutImage.DOFade(0f, 0.8f));
 		}
 
 		private void UpdateProgress(float progress)
 		{
 			progress = Mathf.Clamp01(progress);
+			currentProgress = progress;
 			if (progressBar != null)
 			{
 				progressBar.fillAmount = progress;
 			}
 
+			OnProgress?.Invoke();
 			if (gaugeAnimation != null)
 			{
 				gaugeAnimation.PlayAnimation(progress);
 			}
 		}
 
-		private void StartTransition(Action onFinished)
+		// Custom SEKAI: the chart, jacket and audio are local files or already registered
+		// before this screen opens. There are no asset bundles to download, so this goes
+		// to the same finish path that SekaiSL runs after its download completes.
+		private void StartDownload()
 		{
-			if (transitionStarted)
-			{
-				return;
-			}
+			status = Status.Downloading;
+			currentProgress = 0f;
+			UpdateProgress(0f);
+			Finish().Forget();
+		}
 
-			transitionStarted = true;
-			if (background != null)
-			{
-				background.Transition();
-			}
+		private async UniTask Finish()
+		{
+			status = Status.Success;
+			UpdateProgress(1f);
+			await UniTask.WaitUntil(() => background.CurrentStatus == SekaiBG.Status.Show);
+			NextScene();
+		}
 
-			if (transitionerPrefab == null)
-			{
-				onFinished?.Invoke();
-				return;
-			}
-
-			GameObject transitionerObject = Instantiate(transitionerPrefab);
-			transitionerObject.name = transitionerPrefab.name;
-			transitioner = transitionerObject.GetComponent<LiveTransitioner>();
-			if (transitioner == null)
-			{
-				Destroy(transitionerObject);
-				onFinished?.Invoke();
-				return;
-			}
-
-			transitioner.Play(onFinished, "SE_AREA_TRANSITION_SEKAI", false, 0f);
+		private void NextScene()
+		{
+			StartTransition(OnFinishTransitionFadeOut);
 		}
 
 		private void OnFinishTransitionFadeOut()
 		{
 			SceneManager.Instance.RequestScene(SceneManager.Scene.Core);
+			SystemUtility.SafeCallback(OnFinished);
 		}
 	}
 }
