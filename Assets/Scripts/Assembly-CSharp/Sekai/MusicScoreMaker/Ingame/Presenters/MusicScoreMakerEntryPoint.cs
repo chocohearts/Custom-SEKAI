@@ -125,8 +125,22 @@ namespace Sekai.MusicScoreMaker.Ingame.Presenters
 			else
 			{
 				SoundManager.Instance.Resume();
+				// The system can reset the display refresh rate while the app is in the background.
+				FramerateUtility.SetFrameRate();
 			}
 		}
+
+#if UNITY_STANDALONE || UNITY_EDITOR
+		public void OnApplicationFocus(bool focus)
+		{
+			if (focus)
+			{
+				// The window can move to a display with a different refresh rate, or the display
+				// setting can change while the app is not focused.
+				FramerateUtility.SetFrameRate();
+			}
+		}
+#endif
 
 		public MusicScoreMakerEntryPoint()
 		{

@@ -116,12 +116,13 @@ namespace CP
 				using (AndroidJavaClass playerClass = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
 				using (AndroidJavaObject activity = playerClass.GetStatic<AndroidJavaObject>("currentActivity"))
 				{
-					if (activity == null || GetAndroidSdkInt() < 23)
+					int sdkInt = GetAndroidSdkInt();
+					if (activity == null || sdkInt < 23)
 					{
 						return 0f;
 					}
 
-					AndroidJavaObject display = GetAndroidDisplay(activity);
+					AndroidJavaObject display = GetAndroidDisplay(activity, sdkInt);
 					if (display == null)
 					{
 						return 0f;
@@ -159,8 +160,26 @@ namespace CP
 								}
 
 								// Window attributes must change on the Android UI thread.
-								uiAttributes.Set("preferredDisplayModeId", modeId);
+								// Android 15+ caps games to 60 Hz unless the app requests a higher rate
+								// through the Frame Rate API. preferredRefreshRate is that request, and
+								// it is ignored while preferredDisplayModeId is set.
+								uiAttributes.Set("preferredDisplayModeId", sdkInt >= 30 ? 0 : modeId);
+								uiAttributes.Set("preferredRefreshRate", targetRefreshRate);
 								uiWindow.Call("setAttributes", uiAttributes);
+
+								if (sdkInt >= 35)
+								{
+									try
+									{
+										// Keep the requested refresh rate during touchless auto play.
+										uiWindow.Call("setFrameRatePowerSavingsBalanced", false);
+									}
+									catch (Exception)
+									{
+									}
+								}
+
+								Debug.Log("[FramerateUtility] Android refresh rate requested: " + targetRefreshRate + " Hz (mode " + modeId + ")");
 							}
 						}
 						catch (Exception exception)
@@ -179,9 +198,9 @@ namespace CP
 			}
 		}
 
-		private static AndroidJavaObject GetAndroidDisplay(AndroidJavaObject activity)
+		private static AndroidJavaObject GetAndroidDisplay(AndroidJavaObject activity, int sdkInt)
 		{
-			if (GetAndroidSdkInt() >= 30)
+			if (sdkInt >= 30)
 			{
 				AndroidJavaObject activityDisplay = activity.Call<AndroidJavaObject>("getDisplay");
 				if (activityDisplay != null)
@@ -200,6 +219,9 @@ namespace CP
 		{
 			targetRefreshRate = 0f;
 			int targetModeId = -1;
+			int targetWidth = 0;
+			int targetHeight = 0;
+			bool targetMatchesCurrent = false;
 
 			int currentWidth = 0;
 			int currentHeight = 0;
@@ -227,25 +249,49 @@ namespace CP
 
 				try
 				{
-					// Keep the current resolution so the switch only changes the refresh rate.
-					if (currentWidth > 0 && mode.Call<int>("getPhysicalWidth") != currentWidth)
-					{
-						continue;
-					}
-
-					if (currentHeight > 0 && mode.Call<int>("getPhysicalHeight") != currentHeight)
-					{
-						continue;
-					}
-
+					int width = mode.Call<int>("getPhysicalWidth");
+					int height = mode.Call<int>("getPhysicalHeight");
 					float refreshRate = mode.Call<float>("getRefreshRate");
-					if (refreshRate <= targetRefreshRate)
+					if (refreshRate <= 0f)
 					{
 						continue;
 					}
 
-					targetRefreshRate = refreshRate;
-					targetModeId = mode.Call<int>("getModeId");
+					bool matchesCurrent = currentWidth > 0 && width == currentWidth && height == currentHeight;
+
+					// Take the highest refresh rate. Keep the current resolution when that rate
+					// exists at the current resolution. Some devices offer 120 Hz only at a
+					// lower resolution, so do not drop the rate in that case. When the rate is
+					// equal, prefer the current resolution, then the largest resolution.
+					bool isBetter;
+					if (refreshRate > targetRefreshRate + 0.01f)
+					{
+						isBetter = true;
+					}
+					else if (Mathf.Abs(refreshRate - targetRefreshRate) <= 0.01f)
+					{
+						if (matchesCurrent != targetMatchesCurrent)
+						{
+							isBetter = matchesCurrent;
+						}
+						else
+						{
+							isBetter = (long)width * height > (long)targetWidth * targetHeight;
+						}
+					}
+					else
+					{
+						isBetter = false;
+					}
+
+					if (isBetter)
+					{
+						targetRefreshRate = refreshRate;
+						targetModeId = mode.Call<int>("getModeId");
+						targetWidth = width;
+						targetHeight = height;
+						targetMatchesCurrent = matchesCurrent;
+					}
 				}
 				finally
 				{
