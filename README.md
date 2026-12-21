@@ -1,7 +1,7 @@
 <img src="Assets/Icons/foreground.png" width="100">
 
 # Custom SEKAI: Untitled Stage!
-A desktop app for Project SEKAI custom charts. Build a local chart library, edit charts, play them, auto-play them, and record them to MP4.
+A desktop app for Project SEKAI custom charts. Build a local chart library, edit charts, play them, and auto-play them.
 
 Custom SEKAI is a Unity project based on [OpenSekai](https://github.com/cubeww/OpenSekai). It is an unofficial fan project for learning and research. It is not affiliated with SEGA, Colorful Palette, or Crypton Future Media.
 
@@ -26,7 +26,7 @@ Custom SEKAI is a Unity project based on [OpenSekai](https://github.com/cubeww/O
 - **Live play.** Play custom charts with notes, long notes, flicks, judgments, combo, score, and the result screen.
 - **Auto play.** Watch a chart play itself with PERFECT judgments and the ALL PERFECT result animation.
 - **Import from sekai.best.** Download an official chart, its audio, jacket, and optional 2DMV.
-- **MP4 export.** Record auto play at 1920 × 1080 and 60 FPS, with music, note sound effects, and the ALL PERFECT sound effect mixed into the video.
+- **Screen recording.** Set **UI Aspect Ratio** in Settings to frame auto play for a screen recorder.
 - **Localization.** English, Japanese, Korean, Spanish, Simplified Chinese, and Traditional Chinese.
 - **Live settings.** Note speed, timing offset, note skins, sound effects, effects, note opacity, stage cover, background brightness (0–100%), music info display, background mode, and team power.
 
@@ -35,7 +35,6 @@ Custom SEKAI is a Unity project based on [OpenSekai](https://github.com/cubeww/O
 - **Unity 2022.3.62f3** with Windows Build Support (IL2CPP). Install the Android module only if you build for Android.
 - **Git**. Unity downloads some packages from Git URLs on first open.
 - **Windows 10 or 11 (64-bit)** for the desktop workflow in this README.
-- **FFmpeg** for MP4 export. Install it and put `ffmpeg.exe` on `PATH`, next to the game, or set the `FFMPEG_PATH` environment variable.
 - **Your own song files and charts.** No playable songs are included. Add your own audio, charts, and jacket images.
 - **Internet access** for sekai.best import and the first package download.
 
@@ -109,19 +108,11 @@ A shared ZIP keeps the same folder layout as a local chart. It includes the mani
 
 The app downloads the official SUS chart, game-size audio, jacket, and the 2DMV when available. It converts the chart and creates a new local entry.
 
-### Record an MP4
+### Screen record
 
-1. Select a chart.
-2. Select **Export MP4**.
-3. Keep the app in the foreground until the recording finishes.
-
-The exporter records the real live auto play at **1920 × 1080, 60 FPS**. It mixes the song, note sound effects, and the ALL PERFECT sound effect. On Windows, the file is saved to:
-
-`%USERPROFILE%\Videos\Custom SEKAI\`
-
-If the app cannot find FFmpeg, install it and add it to `PATH`, place `ffmpeg.exe` next to the game, or set `FFMPEG_PATH`.
-
-MP4 export works in the Unity editor and in standalone desktop builds. It is not available on Android.
+1. Open **Settings** and set **UI Aspect Ratio** to the frame shape you want.
+2. Select a chart and select **Auto** to start auto play.
+3. Record the window with your screen recorder.
 
 ### Settings
 
@@ -183,19 +174,16 @@ Inside that folder:
 - `ApplicationLocalSettings.json` — volumes, language, fullscreen, and other settings
 - `CustomMusicScores/Exports/` — ZIP exports when no other path is given
 
-MP4 files go to `%USERPROFILE%\Videos\Custom SEKAI\`.
-
 The built AssetBundles go to `Assets/StreamingAssets/data/`. This folder is generated and ignored by Git. Do not edit it by hand.
 
 ## Project structure
 
 ```text
 Assets/
-├─ CustomMusicScoreManager/       Local manager, sekai.best client, video exporter
+├─ CustomMusicScoreManager/       Local manager and sekai.best client
 │  ├─ Runtime/Models/             Manifest and entry models
 │  ├─ Runtime/Services/           File import, export, and sekai.best
 │  ├─ Runtime/UI/                 Manager screens
-│  ├─ Runtime/Video/              MP4 recorder
 │  └─ Resources/Screen/Prefabs/   Manager screen prefab
 ├─ Editor/                        AssetBundle build pipeline
 ├─ Resources/                     Runtime screens, fonts, wording, and live prefabs
@@ -238,9 +226,9 @@ This is useful when a song needs a fixed lead-in before the first note.
 4. Select **Build**.
 5. Keep the `.exe` file and the `<ProductName>_Data` folder together when you copy the build.
 
-The application identifier and product name are set in `ProjectSettings/ProjectSettings.asset`. The current product name is **Custom SEKAI** and the version is **0.6.0**.
+The application identifier and product name are set in `ProjectSettings/ProjectSettings.asset`. The current product name is **Custom SEKAI** and the version is **1.0.0**.
 
-For Android, install Android Build Support and the required SDK/NDK modules, then select **Android** in Build Settings. MP4 export is not supported on Android.
+For Android, install Android Build Support and the required SDK/NDK modules, then select **Android** in Build Settings.
 
 ## Troubleshooting
 
@@ -249,9 +237,6 @@ Select **New** to create a chart, or **Import** to load a ZIP. The `CustomMusicS
 
 **No note sounds, or asset loading errors.**
 Build the AssetBundles first: **OpenSekai > AssetBundles > Build AssetBundles And Info**. Confirm that `Assets/StreamingAssets/data/AssetBundleInfo.bytes` exists.
-
-**MP4 export says FFmpeg was not found.**
-Install FFmpeg. Put `ffmpeg.exe` next to the game or in `PATH`, or set `FFMPEG_PATH` to the FFmpeg folder or executable.
 
 **The sekai.best list does not load.**
 Check your internet connection. This feature uses a public service and can fail when the service is offline or rate-limits requests.

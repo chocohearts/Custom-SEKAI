@@ -76,7 +76,6 @@ namespace Sekai
 		private readonly Dictionary<string, string> convertSeTable = new Dictionary<string, string>();
 		private readonly HashSet<string> warnedMissingBundles = new HashSet<string>();
 		private readonly HashSet<string> warnedMissingCues = new HashSet<string>();
-		private readonly Dictionary<uint, string> ingameSeCueNameByPlaybackId = new Dictionary<uint, string>();
 		private CriAtomExPlayer soundEffectPlayer;
 		private CriAtomExPlayer ingameSoundEffectPlayer;
 		private CriAtomExPlayer ingameBgmPlayer;
@@ -104,17 +103,6 @@ namespace Sekai
 		public static SoundManager Instance => instance;
 
 		public static event Action<string> IngameSePlayed;
-
-		/// <summary>
-		/// Reports a started in-game SE with its playback id, so the custom chart MP4 export
-		/// can match a later stop request to that exact playback.
-		/// </summary>
-		public static event Action<string, uint> IngameSePlaybackStarted;
-
-		/// <summary>
-		/// Reports an in-game SE playback that was stopped by id.
-		/// </summary>
-		public static event Action<string, uint> IngameSePlaybackStopped;
 
 		public void Initialize()
 		{
@@ -150,62 +138,6 @@ namespace Sekai
 		public bool IsExternalAudioRegistered(string key)
 		{
 			return TryResolveExternalAudio(key, out _);
-		}
-
-		public bool TryGetExternalAudioWavData(string key, out byte[] wavData)
-		{
-			wavData = null;
-			return TryResolveExternalAudio(key, out ExternalAudioEntry entry)
-				&& entry != null
-				&& (wavData = entry.WavData) != null;
-		}
-
-		/// <summary>
-		/// Returns the raw ACB data of a sound bundle. The custom chart MP4 export
-		/// decodes note and result SEs from these banks.
-		/// </summary>
-		public List<byte[]> GetAcbDataForBundle(string bundleName)
-		{
-			List<byte[]> result = new List<byte[]>();
-			if (string.IsNullOrEmpty(bundleName))
-			{
-				return result;
-			}
-
-			LoadSoundBundle(bundleName, true);
-			List<string> fileNames = new List<string>();
-			foreach (string candidate in GetAcbFileNameCandidates(bundleName))
-			{
-				AddAcbFileNameCandidate(fileNames, candidate);
-			}
-
-			SoundBundleBuildData buildData = GetSoundBundleBuildData(bundleName);
-			if (buildData?.AcbFiles != null)
-			{
-				for (int i = 0; i < buildData.AcbFiles.Length; i++)
-				{
-					if (buildData.AcbFiles[i] != null)
-					{
-						AddAcbFileNameCandidateWithVariants(fileNames, buildData.AcbFiles[i].AssetBundleFileName);
-					}
-				}
-			}
-
-			HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			for (int i = 0; i < fileNames.Count; i++)
-			{
-				string fileName = fileNames[i];
-				if (!seen.Add(fileName))
-				{
-					continue;
-				}
-				byte[] acbBytes = TryLoadAcbBytesFromAssetBundle(bundleName, fileName);
-				if (acbBytes != null && acbBytes.Length > 0)
-				{
-					result.Add(acbBytes);
-				}
-			}
-			return result;
 		}
 
 		public void LoadSoundBundle(string bundleName, bool isResident)
@@ -586,7 +518,6 @@ namespace Sekai
 				return;
 			}
 			new CriAtomExPlayback(playbackId).Stop();
-			NotifyIngameSePlaybackStopped(playbackId);
 		}
 
 		public void ResumeIngameSe()
@@ -637,7 +568,6 @@ namespace Sekai
 				player.Loop(false);
 				player.SetStartTime(0L);
 				CriAtomExPlayback playback = player.Start();
-				RecordIngameSePlayback(resolvedCueName, playback.id);
 				NotifyIngameSePlayed(resolvedCueName);
 				return playback.id;
 			}
@@ -663,58 +593,7 @@ namespace Sekai
 				player.SetCue(acb, resolvedCueName);
 				player.SetVoicePriority(priority);
 				CriAtomExPlayback playback = player.Start();
-
-				// One-shot note SEs come through here. The MP4 export needs the same start
-				// report as PlayIngameSE, but the id is not kept, because a one-shot SE is
-				// never stopped by id.
-				NotifyIngameSePlaybackStarted(resolvedCueName, playback.id);
 				NotifyIngameSePlayed(resolvedCueName);
-			}
-			catch (Exception exception)
-			{
-				Debug.LogException(exception);
-			}
-		}
-
-		private void RecordIngameSePlayback(string cueName, uint playbackId)
-		{
-			if (playbackId == 0 || string.IsNullOrEmpty(cueName))
-			{
-				return;
-			}
-
-			ingameSeCueNameByPlaybackId[playbackId] = cueName;
-			NotifyIngameSePlaybackStarted(cueName, playbackId);
-		}
-
-		private static void NotifyIngameSePlaybackStarted(string cueName, uint playbackId)
-		{
-			if (playbackId == 0 || string.IsNullOrEmpty(cueName))
-			{
-				return;
-			}
-
-			try
-			{
-				IngameSePlaybackStarted?.Invoke(cueName, playbackId);
-			}
-			catch (Exception exception)
-			{
-				Debug.LogException(exception);
-			}
-		}
-
-		private void NotifyIngameSePlaybackStopped(uint playbackId)
-		{
-			if (!ingameSeCueNameByPlaybackId.TryGetValue(playbackId, out string cueName))
-			{
-				return;
-			}
-
-			ingameSeCueNameByPlaybackId.Remove(playbackId);
-			try
-			{
-				IngameSePlaybackStopped?.Invoke(cueName, playbackId);
 			}
 			catch (Exception exception)
 			{

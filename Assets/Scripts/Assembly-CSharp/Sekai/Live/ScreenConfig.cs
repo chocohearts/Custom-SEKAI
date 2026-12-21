@@ -139,7 +139,7 @@ namespace Sekai.Live
 
 		public static Rect GetUiAspectRatioViewport()
 		{
-			if (!Application.isPlaying || CustomMusicScoreVideoExporter.IsBusy || !ShouldApplyUiAspectRatioViewport() || Screen.width <= 0 || Screen.height <= 0)
+			if (!Application.isPlaying || !ShouldApplyUiAspectRatioViewport() || Screen.width <= 0 || Screen.height <= 0)
 			{
 				return new Rect(0f, 0f, 1f, 1f);
 			}
@@ -172,12 +172,6 @@ namespace Sekai.Live
 
 		public static Vector2Int GetDisplayPixelSize()
 		{
-			if (CustomMusicScoreVideoExporter.IsBusy)
-			{
-				// The exporter records the live into a fixed 16:9 texture; keep the live layout in that shape.
-				return new Vector2Int(CustomMusicScoreVideoExporter.VideoWidth, CustomMusicScoreVideoExporter.VideoHeight);
-			}
-
 			if (ScreenManager.ExistsInstance)
 			{
 				Camera uiCamera = ScreenManager.Instance.RenderCamera;

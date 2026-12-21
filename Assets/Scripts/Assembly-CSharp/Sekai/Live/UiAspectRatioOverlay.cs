@@ -1,4 +1,3 @@
-using Sekai.CustomMusicScoreManager;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,7 +18,6 @@ namespace Sekai.Live
 		private RectTransform barTop;
 		private int lastScreenWidth = -1;
 		private int lastScreenHeight = -1;
-		private bool lastExportBusy;
 
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 		private static void Bootstrap()
@@ -72,8 +70,7 @@ namespace Sekai.Live
 
 		private void Update()
 		{
-			bool exportBusy = CustomMusicScoreVideoExporter.IsBusy;
-			if (Screen.width != lastScreenWidth || Screen.height != lastScreenHeight || exportBusy != lastExportBusy)
+			if (Screen.width != lastScreenWidth || Screen.height != lastScreenHeight)
 			{
 				ApplyViewport();
 			}
@@ -88,7 +85,6 @@ namespace Sekai.Live
 
 			lastScreenWidth = Screen.width;
 			lastScreenHeight = Screen.height;
-			lastExportBusy = CustomMusicScoreVideoExporter.IsBusy;
 			Rect viewport = ScreenConfig.GetUiAspectRatioViewport();
 			bool showBars = viewport.xMin > 0.0001f
 				|| viewport.xMax < 0.9999f

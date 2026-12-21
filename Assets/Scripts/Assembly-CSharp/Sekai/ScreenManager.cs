@@ -1480,8 +1480,6 @@ namespace Sekai
 
 		private Rect uiAspectRatioViewport = new Rect(0f, 0f, 1f, 1f);
 
-		private bool uiAspectRatioExportBusy;
-
 		public Action<MenuScreenType> OnChangeUILayer;
 
 		public Action<ScreenConfig.ScreenSize> OnChangeScreenSize;
@@ -1936,8 +1934,6 @@ namespace Sekai
 				return;
 			}
 
-			bool exportBusy = CustomMusicScoreVideoExporter.IsBusy;
-			uiAspectRatioExportBusy = exportBusy;
 			uiAspectRatioViewport = ScreenConfig.GetUiAspectRatioViewport();
 			Camera uiCamera = GetUICamera();
 			if (uiCamera != null)
@@ -1967,15 +1963,6 @@ namespace Sekai
 				screenSize.height = Screen.height;
 				ApplyUiAspectRatioViewport();
 				OnChangeScreenSize?.Invoke(screenSize);
-			}
-
-			if (Application.isPlaying)
-			{
-				bool exportBusy = CustomMusicScoreVideoExporter.IsBusy;
-				if (exportBusy != uiAspectRatioExportBusy)
-				{
-					ApplyUiAspectRatioViewport();
-				}
 			}
 
 			BackKeyChecker?.Check();

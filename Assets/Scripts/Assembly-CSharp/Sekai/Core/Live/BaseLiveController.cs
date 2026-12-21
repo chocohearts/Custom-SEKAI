@@ -225,6 +225,9 @@ namespace Sekai.Core.Live
 				}
 			}
 
+			// SekaiSL: BaseLiveController.MusicReady waits 1 second after the ingame playback
+			// is ready, before the music starts and the live transition fades out.
+			yield return new WaitForSeconds(1f);
 			yield return null;
 		}
 
@@ -232,7 +235,6 @@ namespace Sekai.Core.Live
 		{
 			SoundManager.Instance.ResumePreparedPlaybackIngame();
 			accumulateTimeApartFromPause = 0f;
-			CustomMusicScoreVideoExporter.NotifyLiveMusicStart(this);
 		}
 
 		protected virtual void OnRhythmGameStart()
@@ -246,7 +248,7 @@ namespace Sekai.Core.Live
 			currentGameTime = Time.realtimeSinceStartupAsDouble;
 			base.OnUpdate();
 
-			if (Input.GetKeyDown(KeyCode.Escape) && !CustomMusicScoreVideoExporter.IsCapturingLive)
+			if (Input.GetKeyDown(KeyCode.Escape))
 			{
 				OnBackKey();
 			}
@@ -363,7 +365,6 @@ namespace Sekai.Core.Live
 
 		protected override void OnExit()
 		{
-			CustomMusicScoreVideoExporter.NotifyLiveExit();
 			SoundManager.Instance.StopAll();
 			GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
 			Screen.sleepTimeout = SleepTimeout.SystemSetting;

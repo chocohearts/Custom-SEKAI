@@ -12,11 +12,6 @@ WORD_CMS_PLAY,Jugar
 WORD_CMS_AUTO,Auto
 WORD_CMS_DUPLICATE,Duplicar
 WORD_CMS_EXPORT_ZIP,Exportar ZIP
-WORD_CMS_EXPORT_MP4,Exportar MP4
-WORD_CMS_OPEN_FOLDER,Abrir carpeta
-WORD_CMS_VIDEO_EXPORT_RENDERING_FORMAT,Grabando la reproducción automática en vivo... {0}%
-WORD_CMS_STATUS_VIDEO_LIVE_START_FAILED,La reproducción automática en vivo no se inició.
-WORD_CMS_STATUS_VIDEO_CANCELED,Exportación cancelada.
 WORD_CMS_DELETE,Eliminar
 WORD_CMS_FIELD_TITLE,Título
 WORD_CMS_FIELD_SCORE_TITLE,Título de la partitura
@@ -90,16 +85,6 @@ WORD_CMS_STATUS_AUDIO_LOAD_FAILED,No se pudo cargar el archivo de audio.
 WORD_CMS_STATUS_BOOT_FAILED,No se pudieron crear los datos de juego.
 WORD_CMS_STATUS_AUTO_STARTING,Iniciando la reproducción automática...
 WORD_CMS_STATUS_PLAY_STARTING,Iniciando el juego...
-WORD_CMS_STATUS_VIDEO_PREPARING,Preparando la exportación de vídeo...
-WORD_CMS_STATUS_VIDEO_RECORDING,Grabando la reproducción automática...
-WORD_CMS_STATUS_VIDEO_ENCODING,Codificando MP4 con ffmpeg...
-WORD_CMS_STATUS_VIDEO_EXPORTED_FORMAT,MP4 exportado: {0}
-WORD_CMS_STATUS_VIDEO_EXPORT_FAILED,Error al exportar el MP4: {0}
-WORD_CMS_STATUS_VIDEO_NO_FRAMES,No se grabaron fotogramas de vídeo.
-WORD_CMS_STATUS_VIDEO_AUDIO_FAILED,No se pudo mezclar la música y los efectos de sonido.
-WORD_CMS_STATUS_VIDEO_EXPORT_BUSY,Ya hay una exportación de vídeo en curso.
-WORD_CMS_STATUS_VIDEO_EXPORT_UNSUPPORTED,Esta plataforma no puede exportar vídeos MP4.
-WORD_CMS_STATUS_FFMPEG_NOT_FOUND,No se encontró ffmpeg. Coloca ffmpeg.exe junto al juego o en PATH.
 WORD_CMS_STATUS_DUPLICATED,Partitura duplicada.
 WORD_CMS_STATUS_DELETED_FORMAT,Se eliminó {0}.
 WORD_CMS_STATUS_EXPORT_FAILED,Error al exportar.
@@ -132,7 +117,6 @@ WORD_CMS_STATUS_CANCELLED,Cancelado.
 WORD_CMS_STATUS_FETCH_FAILED_FORMAT,Error al obtener: {0}
 WORD_CMS_STATUS_REPLACED_FORMAT,{0}: {1}
 WORD_CMS_DIALOG_EXPORT_SCORE,Exportar partitura propia
-WORD_CMS_DIALOG_EXPORT_MP4,Exportar MP4 de reproducción automática
 WORD_CMS_DIALOG_IMPORT_SCORE_ZIP,Importar ZIP de partitura propia
 WORD_CMS_FILTER_SCORE_ZIP,ZIP de partitura propia
 WORD_CMS_DIALOG_IMPORT_SCORE_FOLDER,Importar carpeta de partitura propia
@@ -204,7 +188,7 @@ WORD_CMS_REJECT_OUTSIDE_ROOT,No se pueden borrar carpetas fuera de CustomMusicSc
 WORD_CMS_UNSUPPORTED_SCORE_EXTENSION,Extensión de partitura no compatible: {0}
 WORD_CMS_UNSUPPORTED_EXTENSION,Extensión de archivo no compatible: {0}
 WORD_CMS_UNSUPPORTED_IMAGE_DATA,Datos de imagen de portada no compatibles.
-WORD_CMS_DELETE_CONFIRM,¿Eliminar la partitura?\n\n{0}\n\nEsta acción no se puede deshacer.
+WORD_CMS_DELETE_CONFIRM,La partitura se eliminará. <color=#ff5599>Esta acción no se puede deshacer.</color> \n¿Continuar?
 WORD_CMS_SUBTITLE_FORMAT,v{0}  ·  Gestor de partituras
 WORD_MSM_OPT_SECTION_DISPLAY,Ajustes de visualización
 WORD_MSM_OPT_SECTION_OPERATION,Ajustes de control
@@ -319,7 +303,5 @@ WORD_CMS_GUIDE_SEKAI_BEST_TITLE,Obtener una canción de sekai.best
 WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. Selecciona sekai.best en la barra de herramientas.\n2. Elige una canción_x_COMMA_x_ una dificultad y una versión vocal. Activa o desactiva el 2DMV.\n3. Selecciona Descargar e importar.\nLa app descarga la partitura SUS oficial_x_COMMA_x_ el audio del juego_x_COMMA_x_ la portada y el 2DMV si está disponible.
 WORD_CMS_GUIDE_EDIT_TITLE,Editar una partitura
 WORD_CMS_GUIDE_EDIT_BODY,Selecciona una partitura y selecciona Editar. El editor se abre con las notas_x_COMMA_x_ el ritmo_x_COMMA_x_ los BPM y otros eventos.\nUsa el botón Volver para regresar al administrador cuando termines.
-WORD_CMS_GUIDE_MP4_TITLE,Grabar un MP4
-WORD_CMS_GUIDE_MP4_BODY,1. Selecciona una partitura.\n2. Selecciona Exportar MP4.\n3. Mantén la app en primer plano hasta que termine la grabación.\nLa app graba la reproducción automática a 1920 x 1080 y 60 FPS con la canción_x_COMMA_x_ los sonidos de nota y el sonido ALL PERFECT.\nEl archivo se guarda en Videos\Custom SEKAI dentro de tu carpeta de usuario.\nLa exportación MP4 necesita FFmpeg. Pon ffmpeg.exe en PATH_x_COMMA_x_ junto al juego_x_COMMA_x_ o define la variable de entorno FFMPEG_PATH.
 WORD_CMS_GUIDE_DATA_TITLE,Dónde se guardan tus datos
 WORD_CMS_GUIDE_DATA_BODY,Las partituras se guardan en CustomMusicScores dentro de la carpeta de datos persistentes.\nEn Windows_x_COMMA_x_ es %USERPROFILE%\AppData\LocalLow\Cube\Custom SEKAI\.\nSelecciona Ajustes para cambiar el idioma_x_COMMA_x_ la jugabilidad_x_COMMA_x_ la apariencia y el volumen.

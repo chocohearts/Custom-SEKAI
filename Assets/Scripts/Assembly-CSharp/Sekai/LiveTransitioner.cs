@@ -114,7 +114,8 @@ namespace Sekai
 				int num = coverFader.DOKill();
 				coverFader.Play(ColorUtility.WHITE_ALPHA_1, 1f, 1f, () =>
 				{
-					startParticle.Pause(withChildren: true);
+					// The start effect keeps playing behind the white cover (SekaiSL pauses and
+					// resumes it, which makes the triangles jump out over the live info card).
 					onFinish?.Invoke();
 					loadingContent.SetActive(showsLoading);
 				});
@@ -223,16 +224,35 @@ namespace Sekai
 			}
 			
 			int num = coverFader.DOKill();
+			coverFader.Stop();
 			loadingContent.SetActive(value: false);
-			coverFader.Play(ColorUtility.WHITE_ALPHA_0, 1f, 1f, onFinish);
-			if (startParticle != null && startParticle.isPaused && startParticle.IsAlive(withChildren: true))
-			{
-				startParticle.Play(withChildren: true);
-			}
+			StartCoroutine(FinishFadeOutCoroutine(onFinish));
 			global::CP.SystemUtility.DelayCall(this, () =>
 			{
 				Destroy();
 			}, 5f);
+		}
+
+		// SekaiSL: the white cover waits 1 second, then fades out over 1 second.
+		// The start effect is never paused, so it plays out behind the cover during the
+		// wait. Clear it right when the cover starts to fade, so no triangles show on
+		// the live info card.
+		private IEnumerator FinishFadeOutCoroutine(Action onFinish)
+		{
+			yield return new WaitForSeconds(1f);
+			ClearStartParticle();
+			coverFader.Play(ColorUtility.WHITE_ALPHA_0, 0f, 1f, onFinish);
+		}
+
+		private void ClearStartParticle()
+		{
+			if (startParticle == null)
+			{
+				return;
+			}
+
+			startParticle.Stop(withChildren: true, ParticleSystemStopBehavior.StopEmittingAndClear);
+			startParticle = null;
 		}
 
 		private async global::Cysharp.Threading.Tasks.UniTask DisposeMusicScoreMakerLoadingAsync(global::System.Action onFinish, global::System.Action onFinishFadeBGM)

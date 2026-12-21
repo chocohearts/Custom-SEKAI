@@ -12,11 +12,6 @@ WORD_CMS_PLAY,Play
 WORD_CMS_AUTO,Auto
 WORD_CMS_DUPLICATE,Duplicate
 WORD_CMS_EXPORT_ZIP,Export ZIP
-WORD_CMS_EXPORT_MP4,Export MP4
-WORD_CMS_OPEN_FOLDER,Open Folder
-WORD_CMS_VIDEO_EXPORT_RENDERING_FORMAT,Recording live auto play... {0}%
-WORD_CMS_STATUS_VIDEO_LIVE_START_FAILED,Live auto play did not start.
-WORD_CMS_STATUS_VIDEO_CANCELED,Export cancelled.
 WORD_CMS_DELETE,Delete
 WORD_CMS_FIELD_TITLE,Title
 WORD_CMS_FIELD_SCORE_TITLE,Chart Title
@@ -90,16 +85,6 @@ WORD_CMS_STATUS_AUDIO_LOAD_FAILED,Could not load the audio file.
 WORD_CMS_STATUS_BOOT_FAILED,Could not create the play data.
 WORD_CMS_STATUS_AUTO_STARTING,Starting auto play...
 WORD_CMS_STATUS_PLAY_STARTING,Starting play...
-WORD_CMS_STATUS_VIDEO_PREPARING,Preparing video export...
-WORD_CMS_STATUS_VIDEO_RECORDING,Recording auto play...
-WORD_CMS_STATUS_VIDEO_ENCODING,Encoding MP4 with ffmpeg...
-WORD_CMS_STATUS_VIDEO_EXPORTED_FORMAT,Exported MP4: {0}
-WORD_CMS_STATUS_VIDEO_EXPORT_FAILED,MP4 export failed: {0}
-WORD_CMS_STATUS_VIDEO_NO_FRAMES,No video frames were recorded.
-WORD_CMS_STATUS_VIDEO_AUDIO_FAILED,Could not mix the music and sound effects.
-WORD_CMS_STATUS_VIDEO_EXPORT_BUSY,A video export is already running.
-WORD_CMS_STATUS_VIDEO_EXPORT_UNSUPPORTED,This platform cannot export MP4 videos.
-WORD_CMS_STATUS_FFMPEG_NOT_FOUND,ffmpeg not found. Put ffmpeg.exe next to the game or on PATH.
 WORD_CMS_STATUS_DUPLICATED,Score duplicated.
 WORD_CMS_STATUS_DELETED_FORMAT,Deleted {0}.
 WORD_CMS_STATUS_EXPORT_FAILED,Export failed.
@@ -132,7 +117,6 @@ WORD_CMS_STATUS_CANCELLED,Cancelled.
 WORD_CMS_STATUS_FETCH_FAILED_FORMAT,Fetch failed: {0}
 WORD_CMS_STATUS_REPLACED_FORMAT,{0}: {1}
 WORD_CMS_DIALOG_EXPORT_SCORE,Export Chart
-WORD_CMS_DIALOG_EXPORT_MP4,Export Auto Play MP4
 WORD_CMS_DIALOG_IMPORT_SCORE_ZIP,Import Custom Chart ZIP
 WORD_CMS_FILTER_SCORE_ZIP,Custom Chart ZIP
 WORD_CMS_DIALOG_IMPORT_SCORE_FOLDER,Import Custom Chart Folder
@@ -319,7 +303,5 @@ WORD_CMS_GUIDE_SEKAI_BEST_TITLE,Fetch a song from sekai.best
 WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. Select sekai.best in the toolbar.\n2. Select a song_x_COMMA_x_ a difficulty_x_COMMA_x_ and a vocal version. Turn the 2DMV on or off.\n3. Select Download and import.\nThe app downloads the official SUS chart_x_COMMA_x_ the game audio_x_COMMA_x_ the jacket_x_COMMA_x_ and the 2DMV when it is available.
 WORD_CMS_GUIDE_EDIT_TITLE,Edit a chart
 WORD_CMS_GUIDE_EDIT_BODY,Select a chart and select Edit. The chart editor opens with the notes_x_COMMA_x_ timing_x_COMMA_x_ BPM_x_COMMA_x_ and other events.\nUse the back button to return to the manager when you are done.
-WORD_CMS_GUIDE_MP4_TITLE,Record an MP4
-WORD_CMS_GUIDE_MP4_BODY,1. Select a chart.\n2. Select Export MP4.\n3. Keep the app in the foreground until the recording finishes.\nThe app records auto play at 1920 x 1080 and 60 FPS with the song_x_COMMA_x_ the note sounds_x_COMMA_x_ and the ALL PERFECT sound.\nThe file is saved to Videos\Custom SEKAI in your user folder.\nMP4 export needs FFmpeg. Put ffmpeg.exe on PATH_x_COMMA_x_ next to the game_x_COMMA_x_ or set the FFMPEG_PATH environment variable.
 WORD_CMS_GUIDE_DATA_TITLE,Where your data lives
 WORD_CMS_GUIDE_DATA_BODY,Charts are stored in CustomMusicScores under the persistent data folder.\nOn Windows_x_COMMA_x_ this is %USERPROFILE%\AppData\LocalLow\Cube\Custom SEKAI\.\nSelect Settings to change the language_x_COMMA_x_ gameplay_x_COMMA_x_ appearance_x_COMMA_x_ and volume.
