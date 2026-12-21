@@ -226,7 +226,7 @@ This is useful when a song needs a fixed lead-in before the first note.
 4. Select **Build**.
 5. Keep the `.exe` file and the `<ProductName>_Data` folder together when you copy the build.
 
-The application identifier and product name are set in `ProjectSettings/ProjectSettings.asset`. The current product name is **Custom SEKAI** and the version is **1.0.0**.
+The application identifier and product name are set in `ProjectSettings/ProjectSettings.asset`. The current product name is **Custom SEKAI** and the version is **1.0.2**.
 
 For Android, install Android Build Support and the required SDK/NDK modules, then select **Android** in Build Settings.
 

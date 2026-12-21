@@ -2649,7 +2649,6 @@ namespace Sekai.CustomMusicScoreManager
 			bootData.IsOfficialMusicScore = false;
 			bootData.ReturnScreenType = MenuScreenType.MusicScoreMakerTop;
 			bootData.canSkipDisplayMusicInfo = false;
-			bootData.ReleaseTransitionBeforeMusicStart = true;
 			bootData.CustomMusicScoreId = entry.Manifest.id;
 			bootData.CustomMusicScorePath = entry.RootDirectory;
 			bootData.CustomMusicScoreTitle = entry.Manifest.scoreTitle;

@@ -63,7 +63,6 @@ namespace Sekai.Core.Live
 
 		protected virtual void Setup()
 		{
-			FramerateUtility.SetFrameRate(-1);
 			Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
 			LiveBootDataBase bootData = BootData;
@@ -73,6 +72,10 @@ namespace Sekai.Core.Live
 				ScreenConfig.CaptureStandaloneRestoreSize();
 				ScreenConfig.DownResolution(ConvertQualityType(bootData.MVQualityType));
 			}
+
+			// OpenSekai: apply the frame rate after resolution setup so an Android display
+			// mode request is not overwritten by Screen.SetResolution.
+			FramerateUtility.SetFrameRate(-1);
 
 			ApplicationLocalSettings localSettings = ApplicationLocalSettings.LoadFromStorage();
 			ApplicationLocalSettings.VolumeSettings liveVolume = localSettings.LiveVolume ?? localSettings.SetupLiveVolume();

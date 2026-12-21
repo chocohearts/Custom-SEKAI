@@ -49,6 +49,10 @@ namespace Sekai
 
 		private Sequence addScoreSequence;
 
+		private Vector3 addScoreStartPosition;
+
+		private Vector3 addScoreRestPosition;
+
 		private ScoreGaugeCalculator scoreGaugeCalculator;
 
 		private Vector2 scoreGaugeSizeCache = new Vector2(5.648148f, 0.222222f);
@@ -166,7 +170,9 @@ namespace Sekai
 				{
 					CreateAddScoreAnimation();
 				}
-				addScoreSequence?.Restart();
+				// OpenSekai: reset the delta state at once, like the SekaiSL tweens do on Start().
+				addScoreRoot.localPosition = addScoreStartPosition;
+				UpdateAddNumberAlpha(0f);
 				if (addScoreNumber != null)
 				{
 					addScoreNumber.UpdateNumber(addScore);
@@ -175,6 +181,7 @@ namespace Sekai
 				{
 					addScoreOutlineNumber.UpdateNumber(addScore);
 				}
+				addScoreSequence?.Restart();
 			}
 		}
 
@@ -198,18 +205,14 @@ namespace Sekai
 			}
 			addScoreSequence?.Kill();
 			Vector3 start = addScoreRoot.localPosition;
-			Vector3 from = new Vector3(-0.5f, start.y, start.z);
-			Vector3 to = new Vector3(0f, start.y, start.z);
+			addScoreStartPosition = new Vector3(-0.5f, start.y, start.z);
+			addScoreRestPosition = new Vector3(0f, start.y, start.z);
 			addScoreSequence = DOTween.Sequence();
 			addScoreSequence.Pause();
-			addScoreSequence.AppendCallback(() =>
-			{
-				addScoreRoot.localPosition = from;
-				UpdateAddNumberAlpha(0f);
-			});
-			addScoreSequence.Append(addScoreRoot.DOLocalMove(to, 0.2f).SetEase(Ease.OutQuad));
+			addScoreSequence.Append(addScoreRoot.DOLocalMove(addScoreRestPosition, 0.2f).SetEase(Ease.OutQuad));
 			addScoreSequence.Join(DOTween.To(() => 0f, UpdateAddNumberAlpha, 1f, 0.2f).SetEase(Ease.OutQuad));
-			addScoreSequence.AppendInterval(0.5f);
+			// OpenSekai: match SekaiSL, where the delta hides 0.5s after it starts, not 0.7s.
+			addScoreSequence.AppendInterval(0.3f);
 			addScoreSequence.AppendCallback(() => addScoreRoot.localScale = Vector3.zero);
 			addScoreSequence.SetAutoKill(false);
 		}
