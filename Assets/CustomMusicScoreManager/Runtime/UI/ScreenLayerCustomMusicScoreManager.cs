@@ -265,6 +265,7 @@ namespace Sekai.CustomMusicScoreManager
 		private Button _duplicateButton;
 		private Button _deleteButton;
 		private Button _exportButton;
+		private Button _exportSusButton;
 		private Button _saveManifestButton;
 		private Button _audioSelectButton;
 		private Button _jacketSelectButton;
@@ -2380,6 +2381,7 @@ namespace Sekai.CustomMusicScoreManager
 			_duplicateButton.interactable = hasSelection;
 			_deleteButton.interactable = hasSelection;
 			_exportButton.interactable = hasSelection;
+			_exportSusButton.interactable = hasSelection && item.HasScore;
 			_saveManifestButton.interactable = hasSelection;
 			_audioSelectButton.interactable = hasSelection;
 			_jacketSelectButton.interactable = hasSelection;
@@ -2806,9 +2808,34 @@ namespace Sekai.CustomMusicScoreManager
 			string path = CustomMusicScoreManagerService.ExportZip(_selected.Entry, destination);
 			SetStatus(string.IsNullOrEmpty(path) ? L("WORD_CMS_STATUS_EXPORT_FAILED") : string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path));
 #elif UNITY_ANDROID || UNITY_IOS
-			ExportSelectedNative();
+			ExportSelectedNative(CustomMusicScoreManagerService.ExportZip);
 #else
 			string path = CustomMusicScoreManagerService.ExportZip(_selected.Entry);
+			SetStatus(string.IsNullOrEmpty(path) ? L("WORD_CMS_STATUS_EXPORT_FAILED") : string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path));
+#endif
+		}
+
+		private void ExportSelectedSus()
+		{
+			if (_selected == null)
+			{
+				return;
+			}
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+			string defaultName = _selected.Entry.Manifest.scoreTitle + "_" + _selected.Entry.Manifest.id;
+			string destination = SaveStandaloneFile(L("WORD_CMS_DIALOG_EXPORT_SUS"), CustomMusicScoreStorage.RootDirectory, defaultName, "sus");
+			if (string.IsNullOrEmpty(destination))
+			{
+				return;
+			}
+
+			string path = CustomMusicScoreManagerService.ExportSus(_selected.Entry, destination);
+			SetStatus(string.IsNullOrEmpty(path) ? L("WORD_CMS_STATUS_EXPORT_FAILED") : string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path));
+#elif UNITY_ANDROID || UNITY_IOS
+			ExportSelectedNative(CustomMusicScoreManagerService.ExportSus);
+#else
+			string path = CustomMusicScoreManagerService.ExportSus(_selected.Entry);
 			SetStatus(string.IsNullOrEmpty(path) ? L("WORD_CMS_STATUS_EXPORT_FAILED") : string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path));
 #endif
 		}
@@ -3007,7 +3034,7 @@ namespace Sekai.CustomMusicScoreManager
 #endif
 
 #if UNITY_ANDROID || UNITY_IOS
-		private void ExportSelectedNative()
+		private void ExportSelectedNative(Func<CustomMusicScoreEntry, string> exportAction)
 		{
 			if (NativeFilePicker.IsFilePickerBusy())
 			{
@@ -3015,7 +3042,7 @@ namespace Sekai.CustomMusicScoreManager
 				return;
 			}
 
-			string path = CustomMusicScoreManagerService.ExportZip(_selected.Entry);
+			string path = _selected != null && exportAction != null ? exportAction(_selected.Entry) : null;
 			if (string.IsNullOrEmpty(path))
 			{
 				SetStatus(L("WORD_CMS_STATUS_EXPORT_FAILED"));
@@ -4760,6 +4787,8 @@ namespace Sekai.CustomMusicScoreManager
 			StylePillButton(_duplicateButton, CardSurface, OutlineColor, InkDark);
 			_exportButton = CreateLocalizedButton("ExportButton", grid, "WORD_CMS_EXPORT_ZIP", ExportSelected, 180f, SecondaryActionHeight);
 			StylePillButton(_exportButton, CardSurface, OutlineColor, InkDark);
+			_exportSusButton = CreateLocalizedButton("ExportSusButton", grid, "WORD_CMS_EXPORT_SUS", ExportSelectedSus, 180f, SecondaryActionHeight);
+			StylePillButton(_exportSusButton, CardSurface, OutlineColor, InkDark);
 			_deleteButton = CreateLocalizedButton("DeleteButton", grid, "WORD_CMS_DELETE", DeleteSelected, 180f, SecondaryActionHeight);
 			StylePillButton(_deleteButton, CardSurface, new Color32(236, 168, 184, 255), DangerColor);
 		}

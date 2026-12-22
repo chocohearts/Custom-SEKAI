@@ -35,6 +35,9 @@ Expected entry files:
 The manager's Score selector accepts `score.json` directly or an official SUS `.txt` / `.sus`;
 SUS files are converted to the local `score.json` format on import.
 
+The manager's **Export SUS** button exports the selected chart as a standard SUS `.sus` file
+in `CustomMusicScores/Exports/`. The export uses standard SUS lines and vanilla flick codes.
+
 `manifest.title` is the song title shown in live MusicInfo. `manifest.scoreTitle`
 is the custom score title shown in the score-info area.
 `manifest.collaborationLabel` controls the MusicInfo collaboration ribbon; leave it

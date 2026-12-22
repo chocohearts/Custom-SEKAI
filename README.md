@@ -95,9 +95,12 @@ Select a chart and select **Edit**. The chart editor opens with the notes, timin
 
 - **Import** loads a ZIP file, or a folder that contains `manifest.json`.
 - **Export ZIP** creates a ZIP of the selected chart in `CustomMusicScores/Exports/`.
+- **Export SUS** exports the selected chart as a standard SUS `.sus` file in `CustomMusicScores/Exports/`.
 - **Duplicate** makes a copy of a chart and its files.
 
 A shared ZIP keeps the same folder layout as a local chart. It includes the manifest, score, audio, jacket, and optional video.
+
+The SUS export writes standard SUS lines: time signatures, BPM, speed, SE volume, notes, long notes, and guides. Flicks use the standard SUS directions: up, up-left, and up-right.
 
 ### Fetch a song from sekai.best
 
@@ -226,7 +229,7 @@ This is useful when a song needs a fixed lead-in before the first note.
 4. Select **Build**.
 5. Keep the `.exe` file and the `<ProductName>_Data` folder together when you copy the build.
 
-The application identifier and product name are set in `ProjectSettings/ProjectSettings.asset`. The current product name is **Custom SEKAI** and the version is **1.0.21**.
+The application identifier and product name are set in `ProjectSettings/ProjectSettings.asset`. The current product name is **Custom SEKAI** and the version is **1.0.3**.
 
 For Android, install Android Build Support and the required SDK/NDK modules, then select **Android** in Build Settings.
 

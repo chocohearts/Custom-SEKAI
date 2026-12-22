@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
@@ -214,6 +215,41 @@ namespace Sekai.CustomMusicScoreManager
 			}
 
 			ZipFile.CreateFromDirectory(entry.RootDirectory, destinationPath, System.IO.Compression.CompressionLevel.Optimal, false);
+			return destinationPath;
+		}
+
+		public static string ExportSus(CustomMusicScoreEntry entry, string destinationPath = null)
+		{
+			if (entry == null || !Directory.Exists(entry.RootDirectory))
+			{
+				return null;
+			}
+
+			MusicScoreMakerData data = entry.LoadScore();
+			if (data == null)
+			{
+				return null;
+			}
+
+			string susText = SusExporter.Export(data);
+			if (string.IsNullOrEmpty(destinationPath))
+			{
+				string exportDirectory = Path.Combine(CustomMusicScoreStorage.RootDirectory, ExportDirectoryName);
+				Directory.CreateDirectory(exportDirectory);
+				string safeTitle = SanitizeFileName(entry.Manifest.scoreTitle);
+				if (string.IsNullOrEmpty(safeTitle))
+				{
+					safeTitle = WordingManager.Get("WORD_CMS_UNTITLED");
+				}
+				destinationPath = Path.Combine(exportDirectory, safeTitle + "_" + entry.Manifest.id + ".sus");
+			}
+
+			string directory = Path.GetDirectoryName(destinationPath);
+			if (!string.IsNullOrEmpty(directory))
+			{
+				Directory.CreateDirectory(directory);
+			}
+			File.WriteAllText(destinationPath, susText, new UTF8Encoding(false));
 			return destinationPath;
 		}
 
