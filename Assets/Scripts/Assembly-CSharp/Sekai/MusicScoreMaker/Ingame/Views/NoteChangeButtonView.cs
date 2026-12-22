@@ -126,6 +126,16 @@ namespace Sekai.MusicScoreMaker.Ingame.Views
 				return null;
 			}
 
+			RectTransform buttonRect = selectedNoteDataButton.GetComponent<RectTransform>();
+			if (buttonRect != null)
+			{
+				buttonRect.sizeDelta = new Vector2(86f, 86f);
+				if (selectedNoteDataButton.transform.Find("IconImage") is RectTransform iconRect)
+				{
+					iconRect.sizeDelta = new Vector2(80f, 80f);
+				}
+			}
+
 			selectedNoteDataButton.SetData(SelectedNoteDataButton.ButtonType.Change, variation.Category, variation.Direction, variation.Type, variation.LineType, variation.IsSkip, groupType);
 			return new ButtonInfo
 			{
