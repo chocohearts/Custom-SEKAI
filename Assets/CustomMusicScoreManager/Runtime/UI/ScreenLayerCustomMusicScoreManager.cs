@@ -2808,7 +2808,7 @@ namespace Sekai.CustomMusicScoreManager
 			string path = CustomMusicScoreManagerService.ExportZip(_selected.Entry, destination);
 			SetStatus(string.IsNullOrEmpty(path) ? L("WORD_CMS_STATUS_EXPORT_FAILED") : string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path));
 #elif UNITY_ANDROID || UNITY_IOS
-			ExportSelectedNative(CustomMusicScoreManagerService.ExportZip);
+			ExportSelectedNative(entry => CustomMusicScoreManagerService.ExportZip(entry));
 #else
 			string path = CustomMusicScoreManagerService.ExportZip(_selected.Entry);
 			SetStatus(string.IsNullOrEmpty(path) ? L("WORD_CMS_STATUS_EXPORT_FAILED") : string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path));
@@ -2833,7 +2833,7 @@ namespace Sekai.CustomMusicScoreManager
 			string path = CustomMusicScoreManagerService.ExportSus(_selected.Entry, destination);
 			SetStatus(string.IsNullOrEmpty(path) ? L("WORD_CMS_STATUS_EXPORT_FAILED") : string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path));
 #elif UNITY_ANDROID || UNITY_IOS
-			ExportSelectedNative(CustomMusicScoreManagerService.ExportSus);
+			ExportSelectedNative(entry => CustomMusicScoreManagerService.ExportSus(entry));
 #else
 			string path = CustomMusicScoreManagerService.ExportSus(_selected.Entry);
 			SetStatus(string.IsNullOrEmpty(path) ? L("WORD_CMS_STATUS_EXPORT_FAILED") : string.Format(L("WORD_CMS_STATUS_EXPORTED_FORMAT"), path));
