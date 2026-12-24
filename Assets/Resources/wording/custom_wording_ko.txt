@@ -112,7 +112,7 @@ WORD_CMS_STATUS_EXPORT_CANCELLED,내보내기가 취소되었거나 실패했습
 WORD_CMS_STATUS_IMPORT_FAILED,가져오기에 실패했습니다.
 WORD_CMS_STATUS_MANIFEST_SAVED,설정을 저장했습니다.
 WORD_CMS_STATUS_MANIFEST_SAVE_FAILED,설정 저장에 실패했습니다.
-WORD_CMS_STATUS_SEKAI_BEST_OPEN_FAILED,sekai.best 창을 열 수 없습니다.
+WORD_CMS_STATUS_SEKAI_BEST_OPEN_FAILED,pjsk.moe 창을 열 수 없습니다.
 WORD_CMS_STATUS_SEKAI_BEST_FETCHED_FORMAT,곡을 가져왔습니다: {0}
 WORD_CMS_STATUS_CANCELLED,취소했습니다.
 WORD_CMS_STATUS_FETCH_FAILED_FORMAT,가져오기에 실패했습니다: {0}
@@ -130,7 +130,7 @@ WORD_CMS_DIALOG_IMPORT_SCORE_FILE,악보 파일 가져오기
 WORD_CMS_FILTER_SCORE_FILE,악보 파일
 WORD_CMS_DIALOG_IMPORT_VIDEO,2DMV 영상 가져오기
 WORD_CMS_FILTER_VIDEO,MP4 영상
-WORD_CMS_SEKAI_BEST_TITLE,sekai.best에서 곡 가져오기
+WORD_CMS_SEKAI_BEST_TITLE,pjsk.moe에서 곡 가져오기
 WORD_CMS_CLOSE,닫기
 WORD_CMS_SEKAI_BEST_SEARCH_PLACEHOLDER,곡명·작곡·ID로 검색
 WORD_CMS_SEKAI_BEST_REFRESH,곡 목록 새로고침
@@ -149,7 +149,7 @@ WORD_CMS_SEKAI_BEST_STATUS_LOAD_FAILED,불러오기에 실패했습니다
 WORD_CMS_SEKAI_BEST_EMPTY_NO_SONG,사용 가능한 곡이 없습니다
 WORD_CMS_SEKAI_BEST_EMPTY_NO_MATCH,일치하는 곡이 없습니다
 WORD_CMS_SEKAI_BEST_UNKNOWN_COMPOSER,작곡 불명
-WORD_CMS_SEKAI_BEST_DETAIL_EMPTY,데이터는 sekai.best에서 가져옵니다. 곡을 선택하면 공식 악보·게임판 음원·2DMV를 다운로드할 수 있습니다.
+WORD_CMS_SEKAI_BEST_DETAIL_EMPTY,데이터는 pjsk.moe에서 가져옵니다. 곡을 선택하면 공식 악보·게임판 음원·2DMV를 다운로드할 수 있습니다.
 WORD_CMS_SEKAI_BEST_DETAIL_META_FORMAT,Music ID: {0}\n작곡: {1}\n작사: {2}\n재생 시간: {3}  ·  음원 {4}개
 WORD_CMS_SEKAI_BEST_VIDEO,2DMV
 WORD_CMS_SEKAI_BEST_VIDEO_INCLUDED,포함
@@ -174,9 +174,9 @@ WORD_CMS_SEKAI_BEST_STATUS_NO_JACKET,자켓이 없어 건너뛰었습니다.
 WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_VIDEO,2DMV를 다운로드하는 중…(파일 용량 큼)
 WORD_CMS_SEKAI_BEST_STATUS_NO_VIDEO,2DMV가 없어 건너뛰었습니다.
 WORD_CMS_SEKAI_BEST_STATUS_COMPLETED,완료했습니다.
-WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION,sekai.best에서 가져온 Project Sekai 공식 곡입니다. Music ID: {0}
-WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT,sekai.best 데이터를 불러올 수 없습니다(HTTP {0})
-WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT,sekai.best 데이터를 해석할 수 없습니다: {0}
+WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION,pjsk.moe에서 가져온 Project Sekai 공식 곡입니다. Music ID: {0}
+WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT,pjsk.moe 데이터를 불러올 수 없습니다(HTTP {0})
+WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT,pjsk.moe 데이터를 해석할 수 없습니다: {0}
 WORD_CMS_SEKAI_BEST_STATUS_DOWNLOAD_FAILED_FORMAT,다운로드에 실패했습니다(HTTP {0})
 WORD_CMS_ITEM_MISSING_MANIFEST,설정 없음
 WORD_CMS_ITEM_MISSING_SCORE,악보 없음
@@ -301,9 +301,10 @@ WORD_CMS_GUIDE_CREATE_TITLE,악보 만들기
 WORD_CMS_GUIDE_CREATE_BODY,1. 새로 만들기를 선택하면 악보 폴더가 만들어집니다.\n2. 곡명_x_COMMA_x_ 악보 제목_x_COMMA_x_ 작성자_x_COMMA_x_ 난이도_x_COMMA_x_ 레벨_x_COMMA_x_ 크레딧을 입력합니다.\n3. 음원_x_COMMA_x_ 자켓_x_COMMA_x_ 악보_x_COMMA_x_ 2DMV 옆의 선택을 눌러 파일을 바꿉니다.\n4. 음원의 첫 노트 앞에 인트로가 있으면 앞쪽 무음 초를 설정합니다.\n5. 설정 저장을 선택합니다.\n6. 플레이로 악보를 테스트하거나 자동으로 자동 플레이를 봅니다.
 WORD_CMS_GUIDE_IMPORT_TITLE,악보 가져오기와 공유
 WORD_CMS_GUIDE_IMPORT_BODY,가져오기를 선택하면 ZIP 파일이나 manifest.json이 있는 악보 폴더를 불러옵니다.\nZIP 내보내기를 선택하면 선택한 악보의 사본을 CustomMusicScores/Exports/에 저장합니다.\n복제를 선택하면 악보와 파일을 복사합니다.
-WORD_CMS_GUIDE_SEKAI_BEST_TITLE,sekai.best에서 곡 가져오기
-WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. 도구 모음에서 sekai.best를 선택합니다.\n2. 곡_x_COMMA_x_ 난이도_x_COMMA_x_ 음원을 선택하고 2DMV 포함 여부를 정합니다.\n3. 다운로드 후 가져오기를 선택합니다.\n앱이 공식 SUS 악보_x_COMMA_x_ 게임판 음원_x_COMMA_x_ 자켓_x_COMMA_x_ 가능한 경우 2DMV를 다운로드합니다.
+WORD_CMS_GUIDE_SEKAI_BEST_TITLE,pjsk.moe에서 곡 가져오기
+WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. 도구 모음에서 pjsk.moe를 선택합니다.\n2. 곡_x_COMMA_x_ 난이도_x_COMMA_x_ 음원을 선택하고 2DMV 포함 여부를 정합니다.\n3. 다운로드 후 가져오기를 선택합니다.\n앱이 공식 SUS 악보_x_COMMA_x_ 게임판 음원_x_COMMA_x_ 자켓_x_COMMA_x_ 가능한 경우 2DMV를 다운로드합니다.
 WORD_CMS_GUIDE_EDIT_TITLE,악보 편집하기
 WORD_CMS_GUIDE_EDIT_BODY,악보를 선택하고 편집을 선택합니다. 악보 편집기에서 노트_x_COMMA_x_ 타이밍_x_COMMA_x_ BPM_x_COMMA_x_ 기타 이벤트를 편집할 수 있습니다.\n작업이 끝나면 뒤로 버튼으로 관리자 화면으로 돌아갑니다.
 WORD_CMS_GUIDE_DATA_TITLE,데이터 저장 위치
 WORD_CMS_GUIDE_DATA_BODY,악보는 영구 데이터 폴더 아래의 CustomMusicScores에 저장됩니다.\nWindows에서는 %USERPROFILE%\AppData\LocalLow\Cube\Custom SEKAI\입니다.\n설정을 선택하면 언어_x_COMMA_x_ 게임플레이_x_COMMA_x_ 모양_x_COMMA_x_ 음량을 바꿀 수 있습니다.
+WORD_CMS_SEKAI_BEST_SERVER,서버

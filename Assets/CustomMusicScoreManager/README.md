@@ -3,7 +3,7 @@
 This folder contains the local-only custom music score manager.
 
 - `Runtime/Models`: manifest and custom score entry data types.
-- `Runtime/Services`: filesystem scanning, import/export, sekai.best, and entry loading.
+- `Runtime/Services`: filesystem scanning, import/export, pjsk.moe, and entry loading.
 - `Runtime/UI`: UGUI screens and widgets.
 - `Resources/Prefabs`: prefabs loaded through Unity `Resources`.
 - `Resources/Screen/Prefabs`: screen-layer prefabs loaded by Sekai's `ScreenLayerData`.
@@ -43,13 +43,13 @@ is the custom score title shown in the score-info area.
 `manifest.collaborationLabel` controls the MusicInfo collaboration ribbon; leave it
 empty to hide the ribbon.
 
-## Fetch from sekai.best
+## Fetch from pjsk.moe
 
-The toolbar `sekai.best` button fetches official songs from the same public data and
-asset hosts that https://sekai.best/music uses:
+The toolbar `pjsk.moe` button fetches official songs from the same public data and
+asset hosts that https://pjsk.moe uses. You can select the server: JP, EN, CN, TW, or KR.
 
-- song, difficulty and vocal data: `https://sekai-world.github.io/sekai-master-db-diff/*.json`
-- chart: `https://storage.sekai.best/sekai-jp-assets/music/music_score/<id>_01/<difficulty>.txt` (SUS)
+- song, difficulty and vocal data: `https://metadata.pjsk.moe/<server>/master/*.json`
+- chart: `https://storage.pjsk.moe/sekai-<server>-assets/music/music_score/<id>_01/<difficulty>.txt` (SUS)
 - audio: `.../music/long/<vocalBundle>/<vocalBundle>.mp3` (game-size audio)
 - jacket: `.../music/jacket/<jacketBundle>/<jacketBundle>.png`
 - 2DMV: `.../live/2dmode/sekai_mv/<mvBundle>/<mvBundle>.mp4`, then `original_mv`

@@ -112,7 +112,7 @@ WORD_CMS_STATUS_EXPORT_CANCELLED,Exportación cancelada o fallida.
 WORD_CMS_STATUS_IMPORT_FAILED,Error al importar.
 WORD_CMS_STATUS_MANIFEST_SAVED,Ajustes guardados.
 WORD_CMS_STATUS_MANIFEST_SAVE_FAILED,No se pudieron guardar los ajustes.
-WORD_CMS_STATUS_SEKAI_BEST_OPEN_FAILED,No se pudo abrir la ventana de sekai.best.
+WORD_CMS_STATUS_SEKAI_BEST_OPEN_FAILED,No se pudo abrir la ventana de pjsk.moe.
 WORD_CMS_STATUS_SEKAI_BEST_FETCHED_FORMAT,Canción obtenida: {0}
 WORD_CMS_STATUS_CANCELLED,Cancelado.
 WORD_CMS_STATUS_FETCH_FAILED_FORMAT,Error al obtener: {0}
@@ -130,7 +130,7 @@ WORD_CMS_DIALOG_IMPORT_SCORE_FILE,Importar archivo de partitura
 WORD_CMS_FILTER_SCORE_FILE,Archivo de partitura
 WORD_CMS_DIALOG_IMPORT_VIDEO,Importar vídeo 2DMV
 WORD_CMS_FILTER_VIDEO,Vídeo MP4
-WORD_CMS_SEKAI_BEST_TITLE,Obtener canciones de sekai.best
+WORD_CMS_SEKAI_BEST_TITLE,Obtener canciones de pjsk.moe
 WORD_CMS_CLOSE,Cerrar
 WORD_CMS_SEKAI_BEST_SEARCH_PLACEHOLDER,Buscar título · compositor · ID
 WORD_CMS_SEKAI_BEST_REFRESH,Actualizar la lista
@@ -149,7 +149,7 @@ WORD_CMS_SEKAI_BEST_STATUS_LOAD_FAILED,Error al cargar
 WORD_CMS_SEKAI_BEST_EMPTY_NO_SONG,No hay canciones disponibles
 WORD_CMS_SEKAI_BEST_EMPTY_NO_MATCH,No hay canciones que coincidan
 WORD_CMS_SEKAI_BEST_UNKNOWN_COMPOSER,Composición desconocida
-WORD_CMS_SEKAI_BEST_DETAIL_EMPTY,Los datos vienen de sekai.best. Al elegir una canción puedes descargar la partitura oficial y el audio del juego. El 2DMV se descarga si existe.
+WORD_CMS_SEKAI_BEST_DETAIL_EMPTY,Los datos vienen de pjsk.moe. Al elegir una canción puedes descargar la partitura oficial y el audio del juego. El 2DMV se descarga si existe.
 WORD_CMS_SEKAI_BEST_DETAIL_META_FORMAT,Music ID: {0}\nComposición: {1}\nLetra: {2}\nDuración: {3}  ·  {4} pistas
 WORD_CMS_SEKAI_BEST_VIDEO,2DMV
 WORD_CMS_SEKAI_BEST_VIDEO_INCLUDED,Incluido
@@ -174,9 +174,9 @@ WORD_CMS_SEKAI_BEST_STATUS_NO_JACKET,No hay portada. Se omitió.
 WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_VIDEO,Descargando el 2DMV... (archivo grande)
 WORD_CMS_SEKAI_BEST_STATUS_NO_VIDEO,No hay 2DMV. Se omitió.
 WORD_CMS_SEKAI_BEST_STATUS_COMPLETED,Completado.
-WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION,Canción oficial de Project Sekai obtenida de sekai.best. Music ID: {0}
-WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT,No se pudieron cargar los datos de sekai.best (HTTP {0})
-WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT,No se pudieron leer los datos de sekai.best: {0}
+WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION,Canción oficial de Project Sekai obtenida de pjsk.moe. Music ID: {0}
+WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT,No se pudieron cargar los datos de pjsk.moe (HTTP {0})
+WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT,No se pudieron leer los datos de pjsk.moe: {0}
 WORD_CMS_SEKAI_BEST_STATUS_DOWNLOAD_FAILED_FORMAT,Error de descarga (HTTP {0})
 WORD_CMS_ITEM_MISSING_MANIFEST,Falta el archivo de ajustes
 WORD_CMS_ITEM_MISSING_SCORE,Falta la partitura
@@ -301,9 +301,10 @@ WORD_CMS_GUIDE_CREATE_TITLE,Crear una partitura
 WORD_CMS_GUIDE_CREATE_BODY,1. Selecciona Nuevo para crear una carpeta de partitura.\n2. Rellena el título_x_COMMA_x_ el título de la partitura_x_COMMA_x_ el autor_x_COMMA_x_ la dificultad_x_COMMA_x_ el nivel y los créditos.\n3. Selecciona Elegir junto a Audio_x_COMMA_x_ Portada_x_COMMA_x_ Partitura o 2DMV para cambiar un archivo.\n4. Ajusta Silencio inicial si el audio tiene una introducción antes de la primera nota.\n5. Selecciona Guardar ajustes.\n6. Selecciona Jugar para probar la partitura o Auto para ver la reproducción automática.
 WORD_CMS_GUIDE_IMPORT_TITLE,Importar y compartir partituras
 WORD_CMS_GUIDE_IMPORT_BODY,Selecciona Importar para cargar un archivo ZIP o una carpeta de partitura con manifest.json.\nSelecciona Exportar ZIP para guardar una copia de la partitura seleccionada en CustomMusicScores/Exports/.\nSelecciona Duplicar para copiar una partitura y sus archivos.
-WORD_CMS_GUIDE_SEKAI_BEST_TITLE,Obtener una canción de sekai.best
-WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. Selecciona sekai.best en la barra de herramientas.\n2. Elige una canción_x_COMMA_x_ una dificultad y una versión vocal. Activa o desactiva el 2DMV.\n3. Selecciona Descargar e importar.\nLa app descarga la partitura SUS oficial_x_COMMA_x_ el audio del juego_x_COMMA_x_ la portada y el 2DMV si está disponible.
+WORD_CMS_GUIDE_SEKAI_BEST_TITLE,Obtener una canción de pjsk.moe
+WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. Selecciona pjsk.moe en la barra de herramientas.\n2. Elige una canción_x_COMMA_x_ una dificultad y una versión vocal. Activa o desactiva el 2DMV.\n3. Selecciona Descargar e importar.\nLa app descarga la partitura SUS oficial_x_COMMA_x_ el audio del juego_x_COMMA_x_ la portada y el 2DMV si está disponible.
 WORD_CMS_GUIDE_EDIT_TITLE,Editar una partitura
 WORD_CMS_GUIDE_EDIT_BODY,Selecciona una partitura y selecciona Editar. El editor se abre con las notas_x_COMMA_x_ el ritmo_x_COMMA_x_ los BPM y otros eventos.\nUsa el botón Volver para regresar al administrador cuando termines.
 WORD_CMS_GUIDE_DATA_TITLE,Dónde se guardan tus datos
 WORD_CMS_GUIDE_DATA_BODY,Las partituras se guardan en CustomMusicScores dentro de la carpeta de datos persistentes.\nEn Windows_x_COMMA_x_ es %USERPROFILE%\AppData\LocalLow\Cube\Custom SEKAI\.\nSelecciona Ajustes para cambiar el idioma_x_COMMA_x_ la jugabilidad_x_COMMA_x_ la apariencia y el volumen.
+WORD_CMS_SEKAI_BEST_SERVER,Servidor

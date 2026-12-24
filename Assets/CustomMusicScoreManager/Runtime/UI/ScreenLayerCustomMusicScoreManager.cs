@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -56,9 +56,13 @@ namespace Sekai.CustomMusicScoreManager
 
 		private const float DifficultyCardHeight = 84f;
 
+		private const float DifficultyCardDefaultWidth = 112f;
+
 		private const float DifficultyCardSpacing = 10f;
 
 		private const float SecondaryActionHeight = 44f;
+
+		private const int ButtonCornerRadius = 5;
 
 		private const int SekaiBestMaxListCount = 120;
 
@@ -98,97 +102,115 @@ namespace Sekai.CustomMusicScoreManager
 
 		private const float SettingsColumnWidth = 543f;
 
-		private static readonly Color32 BgLavender = new Color32(236, 236, 247, 255);
+		private static readonly Color32 BgLavender = new Color32(13, 20, 44, 255);
 
-		private static readonly Color32 BgLightShape = new Color32(246, 246, 252, 220);
+		private static readonly Color32 CardSurface = new Color32(16, 21, 40, 238);
 
-		private static readonly Color32 CardSurface = new Color32(250, 250, 254, 255);
+		private static readonly Color32 DialogSurface = new Color32(16, 21, 40, 246);
 
-		private static readonly Color32 CardShadowColor = new Color32(75, 79, 132, 36);
+		private static readonly Color32 ClearButtonFill = new Color32(255, 255, 255, 51);
 
-		private static readonly Color32 InkDark = new Color32(52, 58, 86, 255);
+		private static readonly Color32 ClearButtonSelectedFill = new Color32(255, 255, 255, 90);
 
-		private static readonly Color32 InkMuted = new Color32(122, 128, 154, 255);
+		private static readonly Color32 ClearButtonText = new Color32(255, 255, 255, 250);
 
-		private static readonly Color32 InkSoft = new Color32(154, 160, 182, 255);
+		private static readonly Color32 ClearButtonTextMuted = new Color32(232, 239, 255, 218);
 
-		private static readonly Color32 Slate = new Color32(76, 71, 102, 255);
+		private static readonly Color32 HeaderColor = new Color32(24, 38, 82, 255);
 
-		private static readonly Color32 SlateLight = new Color32(97, 92, 124, 255);
+		private static readonly Color32 OverlayDimColor = new Color32(5, 9, 24, 182);
 
-		private static readonly Color32 AccentCyan = new Color32(69, 182, 218, 255);
+		private static readonly Color32 InkDark = new Color32(244, 247, 255, 255);
 
-		private static readonly Color32 AccentCyanDark = new Color32(32, 142, 180, 255);
+		private static readonly Color32 InkMuted = new Color32(191, 204, 233, 255);
 
-		private static readonly Color32 AccentCyanSoft = new Color32(228, 245, 251, 255);
+		private static readonly Color32 InkSoft = new Color32(148, 164, 204, 255);
 
-		private static readonly Color32 InputBackground = new Color32(236, 236, 247, 255);
+		private static readonly Color32 Slate = new Color32(56, 73, 148, 235);
 
-		private static readonly Color32 OutlineColor = new Color32(216, 220, 236, 255);
+		private static readonly Color32 SlateLight = new Color32(211, 221, 245, 255);
 
-		private static readonly Color32 DividerColor = new Color32(230, 232, 242, 255);
+		private static readonly Color32 AccentCyan = new Color32(76, 205, 240, 255);
 
-		private static readonly Color32 RowSelectedColor = new Color32(232, 244, 251, 255);
+		private static readonly Color32 AccentCyanDark = new Color32(132, 226, 255, 255);
 
-		private static readonly Color32 DangerColor = new Color32(211, 75, 103, 255);
+		private static readonly Color32 AccentCyanSoft = new Color32(23, 58, 92, 255);
 
-		private static readonly Color32 SuccessColor = new Color32(43, 170, 138, 255);
+		private static readonly Color32 InputBackground = new Color32(8, 13, 28, 235);
 
-		private static readonly Color32 WarningColor = new Color32(224, 146, 66, 255);
+		private static readonly Color32 OutlineColor = new Color32(255, 255, 255, 140);
 
-		private static readonly Color32 WarningSurfaceColor = new Color32(255, 245, 230, 255);
+		private static readonly Color32 DividerColor = new Color32(255, 255, 255, 58);
 
-		private static readonly Color32 WarningOutlineColor = new Color32(232, 175, 104, 255);
+		private static readonly Color32 RowSelectedColor = new Color32(38, 62, 110, 255);
 
-		private static readonly Color32 WarningTextColor = new Color32(143, 80, 22, 255);
+		private static readonly Color32 DangerColor = new Color32(255, 120, 146, 255);
 
-		private static readonly Color32 JacketFallbackColor = new Color32(112, 108, 142, 255);
+		private static readonly Color32 SuccessColor = new Color32(78, 220, 178, 255);
 
-		private static readonly Color32 SettingsTabActiveColor = new Color32(76, 71, 102, 255);
+		private static readonly Color32 WarningColor = new Color32(255, 184, 96, 255);
 
-		private static readonly Color32 SettingsTabInactiveColor = new Color32(236, 236, 247, 255);
+		private static readonly Color32 WarningSurfaceColor = new Color32(88, 54, 16, 198);
+
+		private static readonly Color32 WarningOutlineColor = new Color32(255, 198, 124, 232);
+
+		private static readonly Color32 WarningTextColor = new Color32(255, 229, 188, 255);
+
+		private static readonly Color32 JacketFallbackColor = new Color32(44, 62, 116, 255);
+
+		private static readonly Color32 SettingsTabActiveColor = new Color32(255, 255, 255, 36);
+
+		private static readonly Color32 SettingsTabInactiveColor = new Color32(255, 255, 255, 12);
 
 		private static readonly Color32 SettingsTabActiveTextColor = new Color32(255, 255, 255, 255);
 
-		private static readonly Color32 SettingsTabInactiveTextColor = new Color32(110, 116, 142, 255);
+		private static readonly Color32 SettingsTabInactiveTextColor = new Color32(191, 204, 233, 255);
 
-		private static readonly Color32 SettingsAccentColor = new Color32(69, 182, 218, 255);
+		private static readonly Color32 SettingsAccentColor = new Color32(76, 205, 240, 255);
 
-		private static readonly Color32 SettingsRowDividerColor = new Color32(230, 232, 242, 255);
+		private static readonly Color32 SettingsRowDividerColor = new Color32(255, 255, 255, 44);
 
-		private static readonly Color32 SettingsNavSelectedFill = new Color32(228, 244, 251, 255);
+		private static readonly Color32 SettingsNavSelectedFill = new Color32(255, 255, 255, 90);
 
-		private static readonly Color32 SettingsNavSelectedOutline = new Color32(88, 189, 223, 255);
+		private static readonly Color32 SettingsNavSelectedOutline = new Color32(255, 255, 255, 110);
 
-		private static readonly Color32 SettingsNavText = new Color32(122, 128, 154, 255);
+		private static readonly Color32 SettingsNavText = new Color32(192, 205, 235, 255);
 
-		private static readonly Color32 SettingsPillOutline = new Color32(207, 205, 228, 255);
+		private static readonly Color32 SettingsPillOutline = new Color32(255, 255, 255, 170);
 
-		private static readonly Color32 SettingsTrough = new Color32(241, 240, 248, 255);
+		private static readonly Color32 SettingsTrough = new Color32(8, 13, 28, 255);
 
-		private static readonly Color32 SettingsHairline = new Color32(216, 214, 236, 255);
+		private static readonly Color32 SettingsHairline = new Color32(255, 255, 255, 140);
 
-		private static readonly Color32 SettingsValueChip = new Color32(239, 239, 247, 255);
+		private static readonly Color32 SettingsValueChip = new Color32(8, 13, 28, 255);
 
-		private static readonly Color32 SettingsMutedText = new Color32(134, 132, 166, 255);
+		private static readonly Color32 SettingsMutedText = new Color32(174, 189, 222, 255);
 
-		private static readonly Color32 SettingsPreviewBg = new Color32(61, 59, 89, 255);
+		private static readonly Color32 SettingsPreviewBg = new Color32(7, 11, 24, 255);
 
-		private static readonly Color32 SettingsSwitchOff = new Color32(207, 205, 228, 255);
+		private static readonly Color32 SettingsSwitchOff = new Color32(105, 126, 170, 190);
 
 		private static readonly Color32[] DifficultyColors =
 		{
-			new Color32(34, 166, 110, 255),
-			new Color32(38, 139, 200, 255),
-			new Color32(206, 156, 34, 255),
-			new Color32(224, 73, 108, 255),
-			new Color32(177, 77, 224, 255),
-			new Color32(203, 67, 165, 255)
+			new Color32(17, 221, 119, 255),
+			new Color32(51, 204, 255, 255),
+			new Color32(255, 204, 0, 255),
+			new Color32(255, 68, 119, 255),
+			new Color32(204, 51, 255, 255),
+			new Color32(255, 124, 218, 255)
 		};
+
+		private static readonly Color32 AppendGradientStart = new Color32(172, 147, 255, 255);
+
+		private static readonly Color32 AppendGradientEnd = new Color32(255, 124, 218, 255);
 
 		private static readonly Dictionary<string, Sprite> RoundedSpriteCache = new Dictionary<string, Sprite>();
 
+		private static readonly Dictionary<int, Sprite> AppendGradientSpriteCache = new Dictionary<int, Sprite>();
+
 		private static Sprite _circleSprite;
+
+		private static Sprite _backdropPhotoSprite;
 
 		private static readonly (string TitleKey, string BodyKey)[] GuideSectionKeys =
 		{
@@ -363,6 +385,9 @@ namespace Sekai.CustomMusicScoreManager
 		private TextMeshProUGUI _sekaiBestVideoLabel;
 		private Button _sekaiBestFetchButton;
 		private Button _sekaiBestRefreshButton;
+		private Button _sekaiBestServerButton;
+		private TextMeshProUGUI _sekaiBestServerLabel;
+		private int _sekaiBestServerIndex;
 		private readonly List<SekaiBestRowView> _sekaiBestRowViews = new List<SekaiBestRowView>();
 		private SekaiBestCatalog _sekaiBestCatalog;
 		private SekaiBestMusic _sekaiBestSelectedMusic;
@@ -375,6 +400,7 @@ namespace Sekai.CustomMusicScoreManager
 		private bool _sekaiBestLoading;
 		private bool _sekaiBestImporting;
 		private int _sekaiBestVideoCheckGeneration;
+		private int _sekaiBestLoadGeneration;
 		private CancellationTokenSource _sekaiBestCts;
 
 		protected override void Awake()
@@ -426,7 +452,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			RectTransform brandHolder = CreateRect("BrandCard", topBar);
 			SetAnchor(brandHolder, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(364f, 0f));
-			RectTransform brand = CreateCardSurface(brandHolder, CardSurface, 24, 8f);
+			RectTransform brand = CreateCardSurface(brandHolder, CardSurface, 10);
 
 			Image logo = CreateRoundedImage("Logo", brand, AccentCyan, 14);
 			SetAnchor(logo.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(48f, 48f));
@@ -455,7 +481,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			RectTransform toolbarHolder = CreateRect("ToolbarCard", topBar);
 			SetAnchor(toolbarHolder, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(868f, 0f));
-			RectTransform toolbarCard = CreateCardSurface(toolbarHolder, CardSurface, 24, 8f);
+			RectTransform toolbarCard = CreateCardSurface(toolbarHolder, CardSurface, 10);
 			RectTransform toolbar = CreateRect("Toolbar", toolbarCard);
 			SetStretchOffsets(toolbar, 10f, 10f, 10f, 10f);
 			HorizontalLayoutGroup toolbarLayout = toolbar.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -466,26 +492,26 @@ namespace Sekai.CustomMusicScoreManager
 			toolbarLayout.childForceExpandHeight = false;
 			toolbarLayout.spacing = 8f;
 			Button settingsButton = CreateLocalizedButton("SettingsButton", toolbar, "WORD_CMS_SETTINGS", OpenSettings, 138f, 50f);
-			StylePillButton(settingsButton, InputBackground, Color.clear, InkDark);
+			StylePillButton(settingsButton, InputBackground, OutlineColor, InkDark);
 			Button guideButton = CreateLocalizedButton("GuideButton", toolbar, "WORD_CMS_GUIDE", OpenGuide, 112f, 50f);
 			StylePillButton(guideButton, CardSurface, AccentCyan, AccentCyanDark);
 			Button refreshButton = CreateLocalizedButton("RefreshButton", toolbar, "WORD_CMS_REFRESH", RefreshList, 138f, 50f);
-			StylePillButton(refreshButton, InputBackground, Color.clear, InkDark);
+			StylePillButton(refreshButton, InputBackground, OutlineColor, InkDark);
 			Button newButton = CreateLocalizedButton("NewButton", toolbar, "WORD_CMS_NEW", CreateEntry, 120f, 50f);
-			StylePillButton(newButton, Slate, Color.clear, Color.white);
+			StylePillButton(newButton, Slate, new Color32(255, 255, 255, 150), Color.white);
 			Button importButton = CreateLocalizedButton("ImportButton", toolbar, "WORD_CMS_IMPORT", ImportEntry, 136f, 50f);
-			StylePillButton(importButton, InputBackground, Color.clear, InkDark);
-			Button sekaiBestButton = CreateButton("SekaiBestButton", toolbar, "sekai.best", OpenSekaiBestDialog, 156f, 50f);
-			StylePillButton(sekaiBestButton, AccentCyanSoft, Color.clear, AccentCyanDark);
+			StylePillButton(importButton, InputBackground, OutlineColor, InkDark);
+			Button sekaiBestButton = CreateButton("SekaiBestButton", toolbar, "pjsk.moe", OpenSekaiBestDialog, 156f, 50f);
+			StylePillButton(sekaiBestButton, AccentCyanSoft, OutlineColor, AccentCyanDark);
 
 			RectTransform body = CreateRect("Body", root);
 			SetStretchOffsets(body, 32f, 28f, 32f, 122f);
 
 			RectTransform listHolder = CreateRect("ListPanel", body);
 			SetAnchor(listHolder, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(ListPanelWidth, 0f));
-			RectTransform listPanel = CreateCardSurface(listHolder, CardSurface, 26, 8f);
+			RectTransform listPanel = CreateCardSurface(listHolder, CardSurface, 12);
 
-			Image activeTab = CreateRoundedImage("ActiveTab", listPanel, AccentCyan, 21);
+			Image activeTab = CreateRoundedImage("ActiveTab", listPanel, ClearButtonSelectedFill, 6);
 			SetAnchor(activeTab.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -22f), new Vector2(232f, 44f));
 			TextMeshProUGUI listTitle = CreateLocalizedText("ListTitle", activeTab.rectTransform, "WORD_CMS_LOCAL_SCORES", 21, FontStyles.Bold, TextAlignmentOptions.Center);
 			listTitle.color = Color.white;
@@ -513,19 +539,12 @@ namespace Sekai.CustomMusicScoreManager
 
 			RectTransform detailHolder = CreateRect("DetailPanel", body);
 			SetStretchOffsets(detailHolder, ListPanelWidth + PanelGap, 0f, 0f, 0f);
-			RectTransform detailPanel = CreateCardSurface(detailHolder, CardSurface, 26, 8f);
+			RectTransform detailPanel = CreateCardSurface(detailHolder, CardSurface, 12);
 			_detailPanel = detailPanel;
 
-			Image header = CreateRoundedImage("Header", detailPanel, Slate, 22, true, false);
+			Image header = CreateRoundedImage("Header", detailPanel, HeaderColor, 12, true, false);
 			SetStretchTop(header.rectTransform, 0f, 0f, 0f, DetailHeaderHeight);
 			RectTransform headerRect = header.rectTransform;
-
-			RectTransform decor = CreateRect("Decoration", headerRect);
-			Stretch(decor);
-			decor.gameObject.AddComponent<RectMask2D>();
-			CreateHeaderStripe(decor, "StripeA", -250f, 120f, 18);
-			CreateHeaderStripe(decor, "StripeB", -150f, 84f, 12);
-			CreateHeaderStripe(decor, "StripeC", -396f, 44f, 10);
 
 			Image jacketFrame = CreateRoundedImage("JacketFrame", headerRect, new Color32(255, 255, 255, 44), 24);
 			jacketFrame.raycastTarget = false;
@@ -641,6 +660,8 @@ namespace Sekai.CustomMusicScoreManager
 			_scoreTitleInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_SCORE_TITLE");
 			_userInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_AUTHOR");
 			_levelInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_LEVEL");
+			_levelInput.contentType = TMP_InputField.ContentType.Standard;
+			_levelInput.characterValidation = TMP_InputField.CharacterValidation.None;
 			_durationInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_DURATION");
 			_fillerInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_FILLER");
 			_composerInput = CreateInputField(_manifestFieldGrid, "WORD_CMS_FIELD_COMPOSER");
@@ -683,7 +704,7 @@ namespace Sekai.CustomMusicScoreManager
 			_editButton = CreateLocalizedButton("EditButton", bottomBar, "WORD_CMS_EDIT", OpenEditor, 98f, 50f);
 			StylePillButton(_editButton, CardSurface, OutlineColor, InkDark);
 			_playButton = CreateLocalizedButton("PlayButton", bottomBar, "WORD_CMS_PLAY", PlaySelected, 124f, 50f);
-			StylePillButton(_playButton, AccentCyan, Color.clear, Color.white);
+			StylePillButton(_playButton, AccentCyan, new Color32(255, 255, 255, 190), Color.white);
 
 			BuildSettingsOverlay(root);
 			UpdateSelection(null);
@@ -693,13 +714,13 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void BuildSettingsOverlay(RectTransform root)
 		{
-			_settingsOverlay = CreatePanel("SettingsOverlay", root, new Color32(46, 49, 82, 150));
+			_settingsOverlay = CreatePanel("SettingsOverlay", root, OverlayDimColor);
 			Stretch(_settingsOverlay);
 			_settingsOverlay.gameObject.SetActive(false);
 
 			RectTransform dialogHolder = CreateRect("SettingsDialog", _settingsOverlay);
 			SetAnchor(dialogHolder, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(SettingsDialogWidth, SettingsDialogHeight));
-			RectTransform dialog = CreateCardSurface(dialogHolder, Color.white, 30, 10f);
+			RectTransform dialog = CreateCardSurface(dialogHolder, DialogSurface, 14);
 
 			LoadSettingsPreviewSprites();
 			BuildSettingsSidebar(dialog);
@@ -766,11 +787,8 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				RectTransform holder = CreateTopLeftRect("Nav" + i, sidebar, 22f, navY, 204f, 44f);
 				Image background = holder.gameObject.AddComponent<Image>();
-				background.color = new Color(0f, 0f, 0f, 0f);
-				ApplyRoundedSprite(background, 14);
-				Image outline = CreateRoundedOutline("Outline", holder, SettingsNavSelectedOutline, 14, 2f);
-				outline.raycastTarget = false;
-				Stretch(outline.rectTransform);
+				background.color = ClearButtonFill;
+				ApplyRoundedSprite(background, ButtonCornerRadius);
 				Button button = holder.gameObject.AddComponent<Button>();
 				button.targetGraphic = background;
 				button.transition = Selectable.Transition.ColorTint;
@@ -789,7 +807,7 @@ namespace Sekai.CustomMusicScoreManager
 				label.color = SettingsNavText;
 				label.raycastTarget = false;
 				SetStretchOffsets(label.rectTransform, 18f, 0f, 8f, 0f);
-				_settingsNavItems.Add(new SettingsNavView(button, background, outline, label));
+				_settingsNavItems.Add(new SettingsNavView(button, background, null, label));
 				navY += 48f;
 			}
 
@@ -985,38 +1003,24 @@ namespace Sekai.CustomMusicScoreManager
 		private static Button CreateSettingsPill(Transform parent, string name, string label, UnityEngine.Events.UnityAction onClick, float x, float y, float width, float height, bool accent = false, int fontSize = 20, bool bold = true)
 		{
 			RectTransform holder = CreateTopLeftRect(name, parent, x, y, width, height);
-			int radius = Mathf.RoundToInt(height * 0.5f);
-
-			Image shadow = CreateRoundedImage("Shadow", holder, new Color32(75, 79, 132, 34), radius);
-			shadow.raycastTarget = false;
-			Stretch(shadow.rectTransform);
-			shadow.rectTransform.offsetMin = new Vector2(0f, -3f);
-			shadow.rectTransform.offsetMax = new Vector2(0f, -1f);
+			int radius = ButtonCornerRadius;
 
 			GameObject surfaceObject = new GameObject("Surface", typeof(RectTransform), typeof(Image), typeof(Button));
 			surfaceObject.transform.SetParent(holder, false);
 			RectTransform surfaceRect = surfaceObject.GetComponent<RectTransform>();
 			Stretch(surfaceRect);
 			Image surface = surfaceObject.GetComponent<Image>();
-			surface.color = accent ? AccentCyan : Color.white;
+			surface.color = ClearButtonFill;
 			ApplyRoundedSprite(surface, radius);
-			if (!accent)
-			{
-				Image outline = CreateImage("Outline", surfaceRect, SettingsPillOutline);
-				outline.raycastTarget = false;
-				Stretch(outline.rectTransform);
-				ApplyRoundedOutlineSprite(outline, radius, 2f);
-			}
-
 			Button button = surfaceObject.GetComponent<Button>();
 			button.targetGraphic = surface;
 			button.transition = Selectable.Transition.ColorTint;
 			ColorBlock colors = button.colors;
 			colors.normalColor = Color.white;
-			colors.highlightedColor = new Color(0.95f, 0.97f, 1f, 1f);
-			colors.pressedColor = new Color(0.86f, 0.92f, 0.98f, 1f);
+			colors.highlightedColor = new Color(0.86f, 0.94f, 1f, 1f);
+			colors.pressedColor = new Color(0.7f, 0.82f, 0.95f, 1f);
 			colors.selectedColor = Color.white;
-			colors.disabledColor = new Color(0.76f, 0.77f, 0.84f, 0.6f);
+			colors.disabledColor = new Color(0.6f, 0.64f, 0.72f, 0.35f);
 			colors.fadeDuration = 0.08f;
 			button.colors = colors;
 			if (onClick != null)
@@ -1025,7 +1029,7 @@ namespace Sekai.CustomMusicScoreManager
 			}
 
 			TextMeshProUGUI text = CreateText("Label", surfaceRect, label, fontSize, bold ? FontStyles.Bold : FontStyles.Normal, TextAlignmentOptions.Center);
-			text.color = accent ? Color.white : InkDark;
+			text.color = ClearButtonText;
 			text.raycastTarget = false;
 			Stretch(text.rectTransform);
 			text.rectTransform.offsetMin = new Vector2(8f, 0f);
@@ -1038,7 +1042,7 @@ namespace Sekai.CustomMusicScoreManager
 			RectTransform holder = CreateTopLeftRect(name, parent, x, y, width, height);
 			Image trough = holder.gameObject.AddComponent<Image>();
 			trough.color = SettingsTrough;
-			int radius = Mathf.RoundToInt(height * 0.5f);
+			int radius = ButtonCornerRadius + 4;
 			ApplyRoundedSprite(trough, radius);
 			Image outline = CreateImage("Outline", holder, SettingsHairline);
 			outline.raycastTarget = false;
@@ -1061,7 +1065,7 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				RectTransform segRect = CreateTopLeftRect("Segment" + i, holder, pad + i * (segmentWidth + gap), pad, segmentWidth, segmentHeight);
 				Image fill = segRect.gameObject.AddComponent<Image>();
-				ApplyRoundedSprite(fill, Mathf.RoundToInt(segmentHeight * 0.5f));
+				ApplyRoundedSprite(fill, ButtonCornerRadius);
 				Button button = segRect.gameObject.AddComponent<Button>();
 				button.targetGraphic = fill;
 				button.transition = Selectable.Transition.None;
@@ -1095,12 +1099,12 @@ namespace Sekai.CustomMusicScoreManager
 				bool on = i == view.Selected;
 				if (view.Fills[i] != null)
 				{
-					view.Fills[i].color = on ? AccentCyan : new Color(0f, 0f, 0f, 0f);
+					view.Fills[i].color = on ? ClearButtonSelectedFill : ClearButtonFill;
 				}
 				if (view.Labels[i] != null)
 				{
 					view.Labels[i].fontStyle = on ? FontStyles.Bold : FontStyles.Normal;
-					view.Labels[i].color = on ? Color.white : InkDark;
+					view.Labels[i].color = on ? ClearButtonText : ClearButtonTextMuted;
 				}
 			}
 		}
@@ -1437,7 +1441,7 @@ namespace Sekai.CustomMusicScoreManager
 			sliderRect.offsetMin = new Vector2(124f, -14f);
 			sliderRect.offsetMax = new Vector2(-64f, 14f);
 
-			Image track = CreateRoundedImage("Track", sliderRect, new Color32(226, 224, 239, 255), 3);
+			Image track = CreateRoundedImage("Track", sliderRect, new Color32(255, 255, 255, 38), 3);
 			track.raycastTarget = false;
 			SetAnchor(track.rectTransform, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(0f, 6f));
 
@@ -1463,7 +1467,7 @@ namespace Sekai.CustomMusicScoreManager
 			Image handleRing = CreateImage("Ring", handle.rectTransform, SettingsPillOutline);
 			handleRing.raycastTarget = false;
 			Stretch(handleRing.rectTransform);
-			ApplyRoundedOutlineSprite(handleRing, 11, 2f);
+			ApplyRoundedOutlineSprite(handleRing, 11, 1f);
 			RectTransform handleRect = handle.rectTransform;
 			handleRect.anchorMin = new Vector2(0f, 0.5f);
 			handleRect.anchorMax = new Vector2(0f, 0.5f);
@@ -1804,15 +1808,16 @@ namespace Sekai.CustomMusicScoreManager
 				bool selected = i == _settingUiAspectRatioIndex;
 				if (_settingAspectRatioFills[i] != null)
 				{
-					_settingAspectRatioFills[i].color = selected ? AccentCyan : Color.white;
+					_settingAspectRatioFills[i].color = selected ? ClearButtonSelectedFill : ClearButtonFill;
 				}
 				if (i < _settingAspectRatioOutlines.Count && _settingAspectRatioOutlines[i] != null)
 				{
-					_settingAspectRatioOutlines[i].gameObject.SetActive(!selected);
+					_settingAspectRatioOutlines[i].gameObject.SetActive(true);
+					_settingAspectRatioOutlines[i].color = selected ? new Color32(255, 255, 255, 235) : new Color32(255, 255, 255, 150);
 				}
 				if (i < _settingAspectRatioLabels.Count && _settingAspectRatioLabels[i] != null)
 				{
-					_settingAspectRatioLabels[i].color = selected ? Color.white : InkDark;
+					_settingAspectRatioLabels[i].color = selected ? ClearButtonText : ClearButtonTextMuted;
 				}
 			}
 		}
@@ -1837,7 +1842,7 @@ namespace Sekai.CustomMusicScoreManager
 				bool selected = i == index;
 				if (nav.Background != null)
 				{
-					nav.Background.color = selected ? SettingsNavSelectedFill : new Color(0f, 0f, 0f, 0f);
+					nav.Background.color = selected ? SettingsNavSelectedFill : ClearButtonFill;
 				}
 				if (nav.Outline != null)
 				{
@@ -2105,6 +2110,10 @@ namespace Sekai.CustomMusicScoreManager
 				if (Mathf.Abs(_difficultyGridLayout.cellSize.x - cellWidth) > 0.5f)
 				{
 					_difficultyGridLayout.cellSize = new Vector2(cellWidth, DifficultyCardHeight);
+					if (_difficultyCardFills.Count > DifficultyTypes.Length - 1 && _difficultyCardFills[DifficultyTypes.Length - 1] != null)
+					{
+						_difficultyCardFills[DifficultyTypes.Length - 1].sprite = GetAppendGradientSprite(cellWidth, DifficultyCardHeight);
+					}
 					LayoutRebuilder.MarkLayoutForRebuild(_difficultyGridLayout.GetComponent<RectTransform>());
 				}
 			}
@@ -2125,7 +2134,7 @@ namespace Sekai.CustomMusicScoreManager
 			_manifestWarningPanel = CreateRoundedPanel("OverlapWarning", parent, WarningSurfaceColor, 16);
 			SetStretchTop(_manifestWarningPanel, 0f, 48f, 0f, ManifestWarningHeight);
 
-			Image outline = CreateRoundedOutline("Outline", _manifestWarningPanel, WarningOutlineColor, 16, 2f);
+			Image outline = CreateRoundedOutline("Outline", _manifestWarningPanel, WarningOutlineColor, 16, 1f);
 			outline.raycastTarget = false;
 			Stretch(outline.rectTransform);
 
@@ -2264,7 +2273,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			Image image = root.GetComponent<Image>();
 			image.color = CardSurface;
-			ApplyRoundedSprite(image, 16);
+			ApplyRoundedSprite(image, ButtonCornerRadius);
 			Button button = root.GetComponent<Button>();
 			button.targetGraphic = image;
 			button.transition = Selectable.Transition.ColorTint;
@@ -2283,7 +2292,7 @@ namespace Sekai.CustomMusicScoreManager
 			indexText.raycastTarget = false;
 			SetAnchor(indexText.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(42f, 0f));
 
-			Image thumb = CreateImage("Thumbnail", rect, new Color32(220, 236, 248, 255));
+			Image thumb = CreateImage("Thumbnail", rect, JacketFallbackColor);
 			ApplyRoundedSprite(thumb, 14);
 			thumb.raycastTarget = false;
 			SetAnchor(thumb.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(58f, 0f), new Vector2(62f, 62f));
@@ -2322,7 +2331,7 @@ namespace Sekai.CustomMusicScoreManager
 			string difficultyText = DifficultyDisplayNames[difficultyIndex];
 			if (manifest.playLevel > 0)
 			{
-				difficultyText += " " + manifest.playLevel.ToString(CultureInfo.InvariantCulture);
+				difficultyText += " " + FormatLevelText(manifest.playLevel, manifest.playLevelPlus);
 			}
 			TextMeshProUGUI difficulty = CreateText("Difficulty", rect, difficultyText, 17, FontStyles.Bold, TextAlignmentOptions.Right);
 			difficulty.color = DifficultyColors[difficultyIndex];
@@ -2332,7 +2341,7 @@ namespace Sekai.CustomMusicScoreManager
 			bool[] readyFlags = { item.HasManifest, item.HasScore, item.HasAudio, item.HasJacket };
 			for (int i = 0; i < readyFlags.Length; i++)
 			{
-				Image dot = CreateImage("Dot", rect, readyFlags[i] ? AccentCyan : new Color32(214, 218, 232, 255));
+				Image dot = CreateImage("Dot", rect, readyFlags[i] ? AccentCyan : new Color32(130, 146, 180, 255));
 				dot.sprite = GetCircleSprite();
 				dot.type = Image.Type.Simple;
 				dot.raycastTarget = false;
@@ -3209,9 +3218,14 @@ namespace Sekai.CustomMusicScoreManager
 			manifest.jacketFileName = Path.GetFileName(_jacketInput.text);
 			manifest.scoreFileName = Path.GetFileName(_scoreInput.text);
 			manifest.videoFileName = Path.GetFileName(_videoInput.text);
-			if (int.TryParse(_levelInput.text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int level))
+			if (TryParseLevelText(_levelInput.text, out int level, out bool levelPlus))
 			{
 				manifest.playLevel = level;
+				manifest.playLevelPlus = levelPlus;
+			}
+			else if (string.IsNullOrWhiteSpace(_levelInput.text))
+			{
+				manifest.playLevelPlus = false;
 			}
 			if (int.TryParse(_durationInput.text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int duration))
 			{
@@ -3251,7 +3265,7 @@ namespace Sekai.CustomMusicScoreManager
 			_singerInput.SetTextWithoutNotify(manifest.singer);
 			_collaborationLabelInput.SetTextWithoutNotify(manifest.collaborationLabel);
 			_descriptionInput.SetTextWithoutNotify(manifest.description);
-			_levelInput.SetTextWithoutNotify(manifest.playLevel.ToString(CultureInfo.InvariantCulture));
+			_levelInput.SetTextWithoutNotify(FormatLevelText(manifest.playLevel, manifest.playLevelPlus));
 			SetDifficultyDropdownValue(manifest.musicDifficultyType);
 			_durationInput.SetTextWithoutNotify(manifest.secForMusicScoreMaker.ToString(CultureInfo.InvariantCulture));
 			_fillerInput.SetTextWithoutNotify(manifest.fillerSec.ToString(CultureInfo.InvariantCulture));
@@ -3316,9 +3330,21 @@ namespace Sekai.CustomMusicScoreManager
 			GameObject root = new GameObject("Difficulty_" + DifficultyDisplayNames[index], typeof(RectTransform), typeof(Image), typeof(Button));
 			root.transform.SetParent(parent, false);
 
+			bool initiallySelected = index == _difficultyIndex;
 			Image fill = root.GetComponent<Image>();
-			fill.color = CardSurface;
-			ApplyRoundedSprite(fill, 16);
+			if (index == DifficultyTypes.Length - 1)
+			{
+				fill.sprite = GetAppendGradientSprite(DifficultyCardDefaultWidth, DifficultyCardHeight);
+				fill.type = Image.Type.Simple;
+				fill.color = new Color(1f, 1f, 1f, initiallySelected ? 1f : 0f);
+			}
+			else
+			{
+				Color startColor = difficultyColor;
+				startColor.a = initiallySelected ? 1f : 0f;
+				fill.color = startColor;
+				ApplyRoundedSprite(fill, ButtonCornerRadius);
+			}
 
 			Button button = root.GetComponent<Button>();
 			button.targetGraphic = fill;
@@ -3333,17 +3359,17 @@ namespace Sekai.CustomMusicScoreManager
 			button.colors = colors;
 			button.onClick.AddListener(() => SetDifficultySelection(cardIndex));
 
-			Image outline = CreateRoundedOutline("Outline", root.transform, difficultyColor, 16, 2f);
+			Image outline = CreateRoundedOutline("Outline", root.transform, initiallySelected ? Color.white : (Color)difficultyColor, ButtonCornerRadius, 2f);
 			outline.raycastTarget = false;
 			Stretch(outline.rectTransform);
 
 			TextMeshProUGUI name = CreateText("Name", root.transform, DifficultyDisplayNames[index], 16, FontStyles.Bold, TextAlignmentOptions.Center);
-			name.color = difficultyColor;
+			name.color = Color.white;
 			name.raycastTarget = false;
 			SetStretchTop(name.rectTransform, 4f, 9f, 4f, 24f);
 
 			TextMeshProUGUI level = CreateText("Level", root.transform, "--", 28, FontStyles.Bold, TextAlignmentOptions.Center);
-			level.color = InkMuted;
+			level.color = new Color32(255, 255, 255, 214);
 			level.raycastTarget = false;
 			SetStretchTop(level.rectTransform, 4f, 34f, 4f, 38f);
 
@@ -3372,6 +3398,31 @@ namespace Sekai.CustomMusicScoreManager
 			return _levelInput == null ? string.Empty : (_levelInput.text ?? string.Empty).Trim();
 		}
 
+		private static string FormatLevelText(int level, bool plus)
+		{
+			string text = level.ToString(CultureInfo.InvariantCulture);
+			return plus ? text + "+" : text;
+		}
+
+		private static bool TryParseLevelText(string text, out int level, out bool plus)
+		{
+			level = 0;
+			plus = false;
+			if (string.IsNullOrWhiteSpace(text))
+			{
+				return false;
+			}
+
+			string trimmed = text.Trim();
+			if (trimmed.EndsWith("+", StringComparison.Ordinal))
+			{
+				plus = true;
+				trimmed = trimmed.Substring(0, trimmed.Length - 1).Trim();
+			}
+
+			return int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out level);
+		}
+
 		private void RefreshDifficultyCards()
 		{
 			string levelText = GetLevelInputText();
@@ -3379,11 +3430,13 @@ namespace Sekai.CustomMusicScoreManager
 			{
 				bool selected = i == _difficultyIndex;
 				Color32 difficultyColor = DifficultyColors[i];
-				_difficultyCardFills[i].color = selected ? difficultyColor : CardSurface;
-				_difficultyCardOutlines[i].gameObject.SetActive(!selected);
-				_difficultyCardOutlines[i].color = difficultyColor;
-				_difficultyCardNames[i].color = selected ? Color.white : difficultyColor;
-				_difficultyCardLevels[i].color = selected ? Color.white : InkSoft;
+				Color fillColor = i == DifficultyTypes.Length - 1 ? Color.white : (Color)difficultyColor;
+				fillColor.a = selected ? 1f : 0f;
+				_difficultyCardFills[i].color = fillColor;
+				_difficultyCardOutlines[i].gameObject.SetActive(true);
+				_difficultyCardOutlines[i].color = selected ? Color.white : (Color)difficultyColor;
+				_difficultyCardNames[i].color = Color.white;
+				_difficultyCardLevels[i].color = selected ? Color.white : new Color32(255, 255, 255, 196);
 				_difficultyCardLevels[i].text = selected ? (string.IsNullOrEmpty(levelText) ? "--" : levelText) : "--";
 			}
 		}
@@ -3466,8 +3519,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			if (_jacketImage != null)
 			{
-				_jacketImage.sprite = GetRoundedSprite(20);
-				_jacketImage.type = Image.Type.Sliced;
+				ApplyRoundedSprite(_jacketImage, 20);
 				_jacketImage.color = JacketFallbackColor;
 				if (_jacketNoteText != null)
 				{
@@ -3612,13 +3664,13 @@ namespace Sekai.CustomMusicScoreManager
 				return;
 			}
 
-			RectTransform overlay = CreatePanel("GuideOverlay", root, new Color32(46, 49, 82, 150));
+			RectTransform overlay = CreatePanel("GuideOverlay", root, OverlayDimColor);
 			Stretch(overlay);
 			_guideOverlay = overlay;
 
 			RectTransform dialogHolder = CreateRect("GuideDialog", overlay);
 			SetAnchor(dialogHolder, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(GuideDialogWidth, GuideDialogHeight));
-			RectTransform dialog = CreateCardSurface(dialogHolder, CardSurface, 28, 12f);
+			RectTransform dialog = CreateCardSurface(dialogHolder, DialogSurface, 14);
 
 			TextMeshProUGUI title = CreateLocalizedText("Title", dialog, "WORD_CMS_GUIDE", 36, FontStyles.Bold, TextAlignmentOptions.Left);
 			SetStretchTop(title.rectTransform, 32f, 24f, 240f, 52f);
@@ -3656,8 +3708,8 @@ namespace Sekai.CustomMusicScoreManager
 
 		private static void CreateGuideSection(RectTransform content, string titleKey, string bodyKey)
 		{
-			RectTransform section = CreateRoundedPanel("Section_" + titleKey, content, new Color32(242, 243, 251, 255), 20);
-			Image outline = CreateRoundedOutline("Outline", section, OutlineColor, 20, 2f);
+			RectTransform section = CreateRoundedPanel("Section_" + titleKey, content, new Color32(255, 255, 255, 14), 10);
+			Image outline = CreateRoundedOutline("Outline", section, OutlineColor, 10, 1f);
 			outline.raycastTarget = false;
 			Stretch(outline.rectTransform);
 			LayoutElement outlineLayout = outline.gameObject.AddComponent<LayoutElement>();
@@ -3707,6 +3759,12 @@ namespace Sekai.CustomMusicScoreManager
 			_sekaiBestCts?.Cancel();
 			_sekaiBestCts?.Dispose();
 			_sekaiBestCts = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
+			RefreshSekaiBestServerLabel();
+			SekaiBestCatalog cachedCatalog = SekaiBestService.GetCachedCatalog(GetSekaiBestServer());
+			if (cachedCatalog != null)
+			{
+				_sekaiBestCatalog = cachedCatalog;
+			}
 			if (_sekaiBestCatalog == null)
 			{
 				LoadSekaiBestCatalogAsync(false, _sekaiBestCts.Token).Forget();
@@ -3714,7 +3772,7 @@ namespace Sekai.CustomMusicScoreManager
 			else
 			{
 				RefreshSekaiBestSongList();
-				SetSekaiBestStatus(string.Format(L("WORD_CMS_SEKAI_BEST_STATUS_COUNT_SEARCH_FORMAT"), _sekaiBestCatalog.Musics.Count(x => x != null && (x.isAvailableForMusicScoreMaker || x.secForMusicScoreMaker > 0))));
+				SetSekaiBestStatus(string.Format(L("WORD_CMS_SEKAI_BEST_STATUS_COUNT_SEARCH_FORMAT"), _sekaiBestCatalog.Musics.Count(x => SekaiBestService.IsMusicPlayable(_sekaiBestCatalog, x))));
 			}
 			UpdateSekaiBestButtons();
 		}
@@ -3744,24 +3802,34 @@ namespace Sekai.CustomMusicScoreManager
 				return;
 			}
 
-			RectTransform overlay = CreatePanel("SekaiBestOverlay", root, new Color32(46, 49, 82, 150));
+			RectTransform overlay = CreatePanel("SekaiBestOverlay", root, OverlayDimColor);
 			Stretch(overlay);
 			_sekaiBestOverlay = overlay;
 
 			RectTransform dialogHolder = CreateRect("SekaiBestDialog", overlay);
 			SetAnchor(dialogHolder, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1320f, 860f));
-			RectTransform dialog = CreateCardSurface(dialogHolder, CardSurface, 28, 12f);
+			RectTransform dialog = CreateCardSurface(dialogHolder, DialogSurface, 14);
 
 			TextMeshProUGUI title = CreateLocalizedText("Title", dialog, "WORD_CMS_SEKAI_BEST_TITLE", 36, FontStyles.Bold, TextAlignmentOptions.Left);
-			SetStretchTop(title.rectTransform, 32f, 24f, 240f, 52f);
+			SetStretchTop(title.rectTransform, 32f, 24f, 390f, 52f);
 
 			Button closeButton = CreateLocalizedButton("CloseButton", dialog, "WORD_CMS_CLOSE", CloseSekaiBestDialog, 130f, 52f);
 			SetAnchor(closeButton.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-28f, -24f), new Vector2(130f, 52f));
 			StylePillButton(closeButton, CardSurface, OutlineColor, InkDark);
 
+			Button serverButton = CreateLocalizedButton("ServerButton", dialog, "WORD_CMS_SEKAI_BEST_SERVER", CycleSekaiBestServer, 210f, 52f);
+			SetAnchor(serverButton.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-170f, -24f), new Vector2(210f, 52f));
+			StylePillButton(serverButton, AccentCyanSoft, OutlineColor, AccentCyanDark);
+			_sekaiBestServerButton = serverButton;
+			_sekaiBestServerLabel = serverButton.GetComponentInChildren<TextMeshProUGUI>();
+			RefreshSekaiBestServerLabel();
+
 			Image searchBox = CreateImage("SearchBox", dialog, InputBackground);
-			ApplyRoundedSprite(searchBox, 18);
+			ApplyRoundedSprite(searchBox, 14);
 			SetStretchTop(searchBox.rectTransform, 32f, 96f, 270f, 60f);
+			Image searchOutline = CreateRoundedOutline("Outline", searchBox.rectTransform, OutlineColor, 14, 1f);
+			searchOutline.raycastTarget = false;
+			Stretch(searchOutline.rectTransform);
 			RectTransform searchTextArea = CreateRect("TextArea", searchBox.rectTransform);
 			searchTextArea.gameObject.AddComponent<RectMask2D>();
 			SetStretchOffsets(searchTextArea, 16f, 6f, 16f, 6f);
@@ -3783,7 +3851,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			_sekaiBestRefreshButton = CreateLocalizedButton("RefreshButton", dialog, "WORD_CMS_SEKAI_BEST_REFRESH", RefreshSekaiBestCatalog, 220f, 60f);
 			SetAnchor(_sekaiBestRefreshButton.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-32f, -96f), new Vector2(220f, 60f));
-			StylePillButton(_sekaiBestRefreshButton, AccentCyanSoft, Color.clear, AccentCyanDark);
+			StylePillButton(_sekaiBestRefreshButton, AccentCyanSoft, OutlineColor, AccentCyanDark);
 
 			ScrollRect listScroll = CreateScrollRect("SekaiBestSongScroll", dialog, out _sekaiBestListContent);
 			SetStretchOffsets(listScroll.GetComponent<RectTransform>(), 32f, 96f, 540f, 178f);
@@ -3793,11 +3861,12 @@ namespace Sekai.CustomMusicScoreManager
 			_sekaiBestEmptyText.raycastTarget = false;
 			SetStretchOffsets(_sekaiBestEmptyText.rectTransform, 32f, 96f, 540f, 178f);
 
-			RectTransform detail = CreateRoundedPanel("SekaiBestDetail", dialog, new Color32(242, 243, 251, 255), 20);
+			RectTransform detail = CreateRoundedPanel("SekaiBestDetail", dialog, new Color32(255, 255, 255, 14), 10);
 			SetStretchOffsets(detail, 800f, 96f, 32f, 178f);
-			Image detailOutline = CreateRoundedOutline("Outline", detail, OutlineColor, 20, 2f);
+			Image detailOutline = CreateRoundedOutline("Outline", detail, OutlineColor, 10, 1f);
 			detailOutline.raycastTarget = false;
 			Stretch(detailOutline.rectTransform);
+			detailOutline.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
 			VerticalLayoutGroup detailLayout = detail.gameObject.AddComponent<VerticalLayoutGroup>();
 			detailLayout.padding = new RectOffset(24, 24, 22, 22);
 			detailLayout.spacing = 12f;
@@ -3846,7 +3915,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			_sekaiBestFetchButton = CreateLocalizedButton("FetchButton", dialog, "WORD_CMS_SEKAI_BEST_DOWNLOAD", StartSekaiBestImport, 360f, 60f);
 			SetAnchor(_sekaiBestFetchButton.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-32f, 24f), new Vector2(360f, 60f));
-			StylePillButton(_sekaiBestFetchButton, AccentCyan, Color.clear, Color.white);
+			StylePillButton(_sekaiBestFetchButton, AccentCyan, new Color32(255, 255, 255, 190), Color.white);
 
 			_sekaiBestOverlay.gameObject.SetActive(false);
 		}
@@ -3890,21 +3959,81 @@ namespace Sekai.CustomMusicScoreManager
 			LoadSekaiBestCatalogAsync(true, token).Forget();
 		}
 
+		private string GetSekaiBestServer()
+		{
+			string[] servers = SekaiBestService.Servers;
+			int index = Mathf.Clamp(_sekaiBestServerIndex, 0, servers.Length - 1);
+			return SekaiBestService.NormalizeServer(servers[index]);
+		}
+
+		private void RefreshSekaiBestServerLabel()
+		{
+			if (_sekaiBestServerLabel != null)
+			{
+				_sekaiBestServerLabel.text = L("WORD_CMS_SEKAI_BEST_SERVER") + ": " + GetSekaiBestServer().ToUpperInvariant();
+			}
+		}
+
+		private void CycleSekaiBestServer()
+		{
+			if (_sekaiBestLoading || _sekaiBestImporting)
+			{
+				return;
+			}
+			int serverCount = SekaiBestService.Servers.Length;
+			if (serverCount <= 1)
+			{
+				return;
+			}
+
+			_sekaiBestServerIndex = (_sekaiBestServerIndex + 1) % serverCount;
+			RefreshSekaiBestServerLabel();
+			_sekaiBestVideoCheckGeneration++;
+			_sekaiBestSelectedMusic = null;
+			_sekaiBestDifficulties = Array.Empty<SekaiBestDifficulty>();
+			_sekaiBestDifficultyIndex = 0;
+			_sekaiBestVocals = Array.Empty<SekaiBestVocal>();
+			_sekaiBestVocalIndex = 0;
+			_sekaiBestHasVideo = false;
+			_sekaiBestIncludeVideo = true;
+			_sekaiBestCatalog = SekaiBestService.GetCachedCatalog(GetSekaiBestServer());
+			_sekaiBestCts?.Cancel();
+			_sekaiBestCts?.Dispose();
+			_sekaiBestCts = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
+			UpdateSekaiBestDetail();
+			if (_sekaiBestCatalog == null)
+			{
+				LoadSekaiBestCatalogAsync(false, _sekaiBestCts.Token).Forget();
+			}
+			else
+			{
+				RefreshSekaiBestSongList();
+				SetSekaiBestStatus(string.Format(L("WORD_CMS_SEKAI_BEST_STATUS_COUNT_SEARCH_FORMAT"), _sekaiBestCatalog.Musics.Count(x => SekaiBestService.IsMusicPlayable(_sekaiBestCatalog, x))));
+			}
+			UpdateSekaiBestButtons();
+		}
+
 		private async UniTask LoadSekaiBestCatalogAsync(bool forceReload, CancellationToken token)
 		{
+			int generation = ++_sekaiBestLoadGeneration;
+			string server = GetSekaiBestServer();
 			_sekaiBestLoading = true;
 			UpdateSekaiBestButtons();
 			SetSekaiBestStatus(forceReload ? L("WORD_CMS_SEKAI_BEST_STATUS_REFRESHING") : L("WORD_CMS_SEKAI_BEST_STATUS_LOADING"));
 			try
 			{
-				SekaiBestCatalog catalog = await SekaiBestService.LoadCatalogAsync(forceReload, token);
+				SekaiBestCatalog catalog = await SekaiBestService.LoadCatalogAsync(server, forceReload, token);
+				if (generation != _sekaiBestLoadGeneration)
+				{
+					return;
+				}
 				if (catalog == null)
 				{
 					throw new InvalidOperationException(L("WORD_CMS_SEKAI_BEST_STATUS_EMPTY_LIST"));
 				}
 				_sekaiBestCatalog = catalog;
 				RefreshSekaiBestSongList();
-				int playableCount = catalog.Musics.Count(x => x != null && (x.isAvailableForMusicScoreMaker || x.secForMusicScoreMaker > 0));
+				int playableCount = catalog.Musics.Count(x => SekaiBestService.IsMusicPlayable(catalog, x));
 				SetSekaiBestStatus(string.Format(L("WORD_CMS_SEKAI_BEST_STATUS_COUNT_FORMAT"), playableCount, Math.Min(playableCount, SekaiBestMaxListCount)));
 			}
 			catch (OperationCanceledException)
@@ -3912,6 +4041,10 @@ namespace Sekai.CustomMusicScoreManager
 			}
 			catch (Exception exception)
 			{
+				if (generation != _sekaiBestLoadGeneration)
+				{
+					return;
+				}
 				SetSekaiBestStatus(string.Format(L("WORD_CMS_SEKAI_BEST_STATUS_LOAD_FAILED_FORMAT"), exception.Message));
 				if (_sekaiBestEmptyText != null)
 				{
@@ -3921,8 +4054,11 @@ namespace Sekai.CustomMusicScoreManager
 			}
 			finally
 			{
-				_sekaiBestLoading = false;
-				UpdateSekaiBestButtons();
+				if (generation == _sekaiBestLoadGeneration)
+				{
+					_sekaiBestLoading = false;
+					UpdateSekaiBestButtons();
+				}
 			}
 		}
 
@@ -3949,7 +4085,7 @@ namespace Sekai.CustomMusicScoreManager
 			}
 
 			string query = _sekaiBestSearchInput != null ? (_sekaiBestSearchInput.text ?? string.Empty).Trim() : string.Empty;
-			IEnumerable<SekaiBestMusic> source = _sekaiBestCatalog.Musics.Where(x => x != null && (x.isAvailableForMusicScoreMaker || x.secForMusicScoreMaker > 0));
+			IEnumerable<SekaiBestMusic> source = _sekaiBestCatalog.Musics.Where(x => SekaiBestService.IsMusicPlayable(_sekaiBestCatalog, x));
 			if (!string.IsNullOrEmpty(query))
 			{
 				source = source.Where(x => MatchesSekaiBestQuery(x, query));
@@ -4001,7 +4137,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			Image image = root.GetComponent<Image>();
 			image.color = CardSurface;
-			ApplyRoundedSprite(image, 16);
+			ApplyRoundedSprite(image, ButtonCornerRadius);
 			Button button = root.GetComponent<Button>();
 			button.targetGraphic = image;
 			button.transition = Selectable.Transition.ColorTint;
@@ -4266,7 +4402,7 @@ namespace Sekai.CustomMusicScoreManager
 			try
 			{
 				CancellationToken token = _sekaiBestCts?.Token ?? this.GetCancellationTokenOnDestroy();
-				string url = await SekaiBestService.FindVideoUrlAsync(_sekaiBestCatalog, musicId, vocalId, token);
+				string url = await SekaiBestService.FindVideoUrlAsync(GetSekaiBestServer(), _sekaiBestCatalog, musicId, vocalId, token);
 				if (generation != _sekaiBestVideoCheckGeneration)
 				{
 					return;
@@ -4308,6 +4444,10 @@ namespace Sekai.CustomMusicScoreManager
 			if (_sekaiBestVideoButton != null)
 			{
 				_sekaiBestVideoButton.interactable = hasSelection && !busy && _sekaiBestHasVideo;
+			}
+			if (_sekaiBestServerButton != null)
+			{
+				_sekaiBestServerButton.interactable = !busy && SekaiBestService.Servers.Length > 1;
 			}
 			if (_sekaiBestRefreshButton != null)
 			{
@@ -4362,7 +4502,7 @@ namespace Sekai.CustomMusicScoreManager
 			try
 			{
 				CancellationToken token = _sekaiBestCts?.Token ?? this.GetCancellationTokenOnDestroy();
-				CustomMusicScoreEntry entry = await SekaiBestService.ImportFromSekaiBestAsync(music, difficulty, vocal, includeVideo, SetSekaiBestStatus, token);
+				CustomMusicScoreEntry entry = await SekaiBestService.ImportFromSekaiBestAsync(GetSekaiBestServer(), music, difficulty, vocal, includeVideo, SetSekaiBestStatus, token);
 				CloseSekaiBestDialog();
 				_selected = new CustomMusicScoreManagerItem(entry, DateTime.Now, File.Exists(entry.ManifestPath), File.Exists(entry.ScorePath), File.Exists(entry.AudioPath), File.Exists(entry.JacketPath));
 				RefreshList();
@@ -4413,23 +4553,17 @@ namespace Sekai.CustomMusicScoreManager
 			labelText.raycastTarget = false;
 			labelText.rectTransform.sizeDelta = new Vector2(0f, 26f);
 
-			GameObject outlineObject = new GameObject("Outline", typeof(RectTransform), typeof(LayoutElement), typeof(Image));
-			outlineObject.transform.SetParent(root.transform, false);
-			outlineObject.GetComponent<LayoutElement>().ignoreLayout = true;
-
 			GameObject fieldObject = new GameObject("Field", typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
 			fieldObject.transform.SetParent(root.transform, false);
 			RectTransform fieldRect = fieldObject.GetComponent<RectTransform>();
 			fieldRect.sizeDelta = new Vector2(0f, ManifestFieldControlHeight);
 			Image fieldImage = fieldObject.GetComponent<Image>();
 			fieldImage.color = InputBackground;
-			ApplyRoundedSprite(fieldImage, 12);
+			ApplyRoundedSprite(fieldImage, 10);
 
-			Image fieldOutline = outlineObject.GetComponent<Image>();
-			fieldOutline.color = new Color32(226, 230, 242, 255);
+			Image fieldOutline = CreateRoundedOutline("Outline", fieldRect, OutlineColor, 10, 1f);
 			fieldOutline.raycastTarget = false;
-			ApplyRoundedSprite(fieldOutline, 12);
-			SetAnchor(fieldOutline.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -33f), new Vector2(0f, ManifestFieldControlHeight));
+			Stretch(fieldOutline.rectTransform);
 
 			RectTransform textArea = CreateRect("Text Area", fieldRect);
 			textArea.gameObject.AddComponent<RectMask2D>();
@@ -4453,11 +4587,8 @@ namespace Sekai.CustomMusicScoreManager
 				SetAnchor(actionRect, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-5f, 0f), new Vector2(94f, -10f));
 
 				Image actionImage = actionObject.GetComponent<Image>();
-				actionImage.color = AccentCyanSoft;
-				ApplyRoundedSprite(actionImage, 12);
-				Image actionOutline = CreateImage("Outline", actionRect, Color.clear);
-				Stretch(actionOutline.rectTransform);
-				actionOutline.gameObject.SetActive(false);
+				actionImage.color = ClearButtonFill;
+				ApplyRoundedSprite(actionImage, ButtonCornerRadius);
 				actionButton = actionObject.GetComponent<Button>();
 				actionButton.targetGraphic = actionImage;
 				actionButton.transition = Selectable.Transition.ColorTint;
@@ -4466,13 +4597,13 @@ namespace Sekai.CustomMusicScoreManager
 				colors.highlightedColor = new Color(0.86f, 0.94f, 0.98f, 1f);
 				colors.pressedColor = new Color(0.74f, 0.87f, 0.95f, 1f);
 				colors.selectedColor = Color.white;
-				colors.disabledColor = new Color(0.77f, 0.79f, 0.86f, 0.55f);
+				colors.disabledColor = new Color(0.6f, 0.64f, 0.72f, 0.35f);
 				colors.fadeDuration = 0.08f;
 				actionButton.colors = colors;
 				actionButton.onClick.AddListener(onClick);
 
 				TextMeshProUGUI actionLabel = CreateLocalizedText("Label", actionRect, "WORD_CMS_IMPORT_FILE", 16, FontStyles.Bold, TextAlignmentOptions.Center);
-				actionLabel.color = AccentCyanDark;
+				actionLabel.color = ClearButtonText;
 				actionLabel.enableWordWrapping = false;
 				actionLabel.overflowMode = TextOverflowModes.Ellipsis;
 				Stretch(actionLabel.rectTransform);
@@ -4501,7 +4632,7 @@ namespace Sekai.CustomMusicScoreManager
 
 			Image image = buttonObject.GetComponent<Image>();
 			image.color = CardSurface;
-			ApplyRoundedSprite(image, 16);
+			ApplyRoundedSprite(image, ButtonCornerRadius);
 			Button button = buttonObject.GetComponent<Button>();
 			button.targetGraphic = image;
 			button.transition = Selectable.Transition.ColorTint;
@@ -4535,9 +4666,8 @@ namespace Sekai.CustomMusicScoreManager
 			layout.preferredHeight = height;
 
 			Image image = root.GetComponent<Image>();
-			Color32 fill = color ?? CardSurface;
-			image.color = fill;
-			ApplyRoundedSprite(image, Mathf.RoundToInt(Mathf.Clamp(height * 0.5f, 14f, 32f)));
+			image.color = ClearButtonFill;
+			ApplyRoundedSprite(image, ButtonCornerRadius);
 			Button button = root.GetComponent<Button>();
 			button.targetGraphic = image;
 			button.transition = Selectable.Transition.ColorTint;
@@ -4557,8 +4687,7 @@ namespace Sekai.CustomMusicScoreManager
 			text.raycastTarget = false;
 			Stretch(text.rectTransform);
 
-			bool lightFill = fill.r > 180 && fill.g > 180 && fill.b > 180;
-			StylePillButton(button, fill, lightFill ? OutlineColor : new Color32(0, 0, 0, 0), lightFill ? InkDark : Color.white);
+			StylePillButton(button, ClearButtonFill, OutlineColor, ClearButtonText);
 			return button;
 		}
 
@@ -4663,28 +4792,39 @@ namespace Sekai.CustomMusicScoreManager
 			backdrop.SetAsFirstSibling();
 			backdrop.gameObject.AddComponent<RectMask2D>();
 
-			Image topShape = CreateRoundedImage("ShapeTopRight", backdrop, BgLightShape, 160);
-			topShape.raycastTarget = false;
-			SetAnchor(topShape.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-140f, -20f), new Vector2(860f, 520f));
-			topShape.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -14f);
+			Sprite photo = GetBackdropPhotoSprite();
+			if (photo != null)
+			{
+				Image photoImage = CreateImage("BackdropPhoto", backdrop, Color.white);
+				photoImage.sprite = photo;
+				photoImage.type = Image.Type.Simple;
+				photoImage.preserveAspect = false;
+				photoImage.raycastTarget = false;
+				Stretch(photoImage.rectTransform);
+				return;
+			}
 
-			Image bottomShape = CreateRoundedImage("ShapeBottomLeft", backdrop, new Color32(242, 240, 251, 255), 160);
-			bottomShape.raycastTarget = false;
-			SetAnchor(bottomShape.rectTransform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0.5f, 0.5f), new Vector2(200f, -150f), new Vector2(1000f, 520f));
-			bottomShape.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -8f);
-
-			Image rightShape = CreateRoundedImage("ShapeRight", backdrop, new Color32(238, 237, 250, 255), 180);
-			rightShape.raycastTarget = false;
-			SetAnchor(rightShape.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(150f, -20f), new Vector2(640f, 760f));
-			rightShape.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 10f);
+			Image fallback = CreateImage("Fallback", backdrop, BgLavender);
+			fallback.raycastTarget = false;
+			Stretch(fallback.rectTransform);
 		}
 
-		private static void CreateHeaderStripe(Transform parent, string name, float anchoredX, float width, float rotation)
+		private static Sprite GetBackdropPhotoSprite()
 		{
-			Image stripe = CreateImage(name, parent, new Color32(255, 255, 255, 12));
-			stripe.raycastTarget = false;
-			SetAnchor(stripe.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(anchoredX, 0f), new Vector2(width, DetailHeaderHeight + 170f));
-			stripe.rectTransform.localRotation = Quaternion.Euler(0f, 0f, rotation);
+			if (_backdropPhotoSprite != null)
+			{
+				return _backdropPhotoSprite;
+			}
+
+			Texture2D texture = Resources.Load<Texture2D>("cms_background");
+			if (texture == null)
+			{
+				return null;
+			}
+			_backdropPhotoSprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+			_backdropPhotoSprite.name = "CMSBackground";
+			_backdropPhotoSprite.hideFlags = HideFlags.HideAndDontSave;
+			return _backdropPhotoSprite;
 		}
 
 		private static RectTransform CreateSectionHeader(Transform parent, string key, float rightPadding)
@@ -4712,7 +4852,7 @@ namespace Sekai.CustomMusicScoreManager
 		{
 			RectTransform grid = CreateRect("DifficultyGrid", parent);
 			GridLayoutGroup layout = grid.gameObject.AddComponent<GridLayoutGroup>();
-			layout.cellSize = new Vector2(112f, DifficultyCardHeight);
+			layout.cellSize = new Vector2(DifficultyCardDefaultWidth, DifficultyCardHeight);
 			layout.spacing = new Vector2(DifficultyCardSpacing, DifficultyCardSpacing);
 			layout.startAxis = GridLayoutGroup.Axis.Horizontal;
 			layout.startCorner = GridLayoutGroup.Corner.UpperLeft;
@@ -4726,14 +4866,15 @@ namespace Sekai.CustomMusicScoreManager
 
 		private void CreateBestResultPanel(Transform parent)
 		{
-			_bestResultPanel = CreateRoundedPanel("BestResult", parent, AccentCyanSoft, 18);
+			_bestResultPanel = CreateRoundedPanel("BestResult", parent, AccentCyanSoft, 8);
 			_bestResultPanel.sizeDelta = new Vector2(0f, 114f);
 			LayoutElement panelLayout = _bestResultPanel.gameObject.AddComponent<LayoutElement>();
 			panelLayout.minHeight = 114f;
 			panelLayout.preferredHeight = 114f;
-			Image outline = CreateRoundedOutline("Outline", _bestResultPanel, new Color32(190, 228, 241, 255), 18, 2f);
+			Image outline = CreateRoundedOutline("Outline", _bestResultPanel, OutlineColor, 8, 1f);
 			outline.raycastTarget = false;
 			Stretch(outline.rectTransform);
+			outline.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
 			VerticalLayoutGroup layout = _bestResultPanel.gameObject.AddComponent<VerticalLayoutGroup>();
 			layout.padding = new RectOffset(16, 16, 10, 12);
 			layout.spacing = 4f;
@@ -4809,13 +4950,8 @@ namespace Sekai.CustomMusicScoreManager
 			layout.preferredHeight = height;
 		}
 
-		private static RectTransform CreateCardSurface(RectTransform holder, Color32 surfaceColor, int radius, float shadowDrop)
+		private static RectTransform CreateCardSurface(RectTransform holder, Color32 surfaceColor, int radius)
 		{
-			Image shadow = CreateRoundedImage("Shadow", holder, CardShadowColor, radius);
-			shadow.raycastTarget = false;
-			Stretch(shadow.rectTransform);
-			shadow.rectTransform.offsetMin = new Vector2(4f, -shadowDrop);
-			shadow.rectTransform.offsetMax = new Vector2(-4f, -shadowDrop + 2f);
 			Image surface = CreateRoundedImage("Surface", holder, surfaceColor, radius);
 			Stretch(surface.rectTransform);
 			return surface.rectTransform;
@@ -4849,6 +4985,7 @@ namespace Sekai.CustomMusicScoreManager
 			}
 			image.sprite = GetRoundedSprite(radius, roundTop, roundBottom);
 			image.type = Image.Type.Sliced;
+			ApplyRoundedPixelsPerUnit(image);
 		}
 
 		private static void ApplyRoundedOutlineSprite(Image image, int radius, float thickness, bool roundTop = true, bool roundBottom = true)
@@ -4859,6 +4996,21 @@ namespace Sekai.CustomMusicScoreManager
 			}
 			image.sprite = GetRoundedOutlineSprite(radius, Mathf.Max(1, Mathf.RoundToInt(thickness)), roundTop, roundBottom);
 			image.type = Image.Type.Sliced;
+			ApplyRoundedPixelsPerUnit(image);
+		}
+
+		private static void ApplyRoundedPixelsPerUnit(Image image)
+		{
+			if (image == null)
+			{
+				return;
+			}
+
+			// Generated sprites use 100 pixels per unit. The game canvas uses a different
+			// reference value, so sliced corners must be rescaled to keep their pixel size.
+			Canvas canvas = image.canvas;
+			float referencePixelsPerUnit = canvas != null ? canvas.referencePixelsPerUnit : 100f;
+			image.pixelsPerUnitMultiplier = Mathf.Clamp(referencePixelsPerUnit / 100f, 0.01f, 100f);
 		}
 
 		private static void StylePillButton(Button button, Color32 fill, Color32 outline, Color32 labelColor)
@@ -4868,50 +5020,27 @@ namespace Sekai.CustomMusicScoreManager
 				return;
 			}
 
+			// Every standard button is white with 20% opacity. Difficulty cards keep their own colors.
+			fill = ClearButtonFill;
+			labelColor = ClearButtonText;
+
 			Image image = button.GetComponent<Image>();
 			if (image != null)
 			{
 				image.color = fill;
+				ApplyRoundedSprite(image, ButtonCornerRadius);
 			}
 
-			Transform existingOutline = button.transform.Find("Outline");
-			if (outline.a == 0)
-			{
-				if (existingOutline != null)
-				{
-					existingOutline.gameObject.SetActive(false);
-				}
-			}
-			else
-			{
-				Image outlineImage;
-				if (existingOutline == null)
-				{
-					outlineImage = CreateImage("Outline", button.transform, outline);
-					outlineImage.raycastTarget = false;
-					Stretch(outlineImage.rectTransform);
-				}
-				else
-				{
-					outlineImage = existingOutline.GetComponent<Image>();
-					if (outlineImage == null)
-					{
-						return;
-					}
-					outlineImage.gameObject.SetActive(true);
-				}
-
-				float height = button.GetComponent<RectTransform>().rect.height;
-				if (height <= 0f)
-				{
-					LayoutElement layout = button.GetComponent<LayoutElement>();
-					height = layout != null ? layout.preferredHeight : 50f;
-				}
-				int radius = Mathf.RoundToInt(Mathf.Clamp(height * 0.5f, 12f, 32f));
-				outlineImage.color = outline;
-				ApplyRoundedOutlineSprite(outlineImage, radius, 2f);
-				outlineImage.rectTransform.SetAsLastSibling();
-			}
+			// Tint the fill so hover, press and disabled states stay visible without a border.
+			button.targetGraphic = image;
+			ColorBlock colors = button.colors;
+			colors.normalColor = Color.white;
+			colors.highlightedColor = new Color(0.86f, 0.94f, 1f, 1f);
+			colors.pressedColor = new Color(0.7f, 0.82f, 0.95f, 1f);
+			colors.selectedColor = Color.white;
+			colors.disabledColor = new Color(0.6f, 0.64f, 0.72f, 0.35f);
+			colors.fadeDuration = 0.08f;
+			button.colors = colors;
 
 			TextMeshProUGUI[] labels = button.GetComponentsInChildren<TextMeshProUGUI>(true);
 			foreach (TextMeshProUGUI label in labels)
@@ -4991,6 +5120,43 @@ namespace Sekai.CustomMusicScoreManager
 			sprite.name = key;
 			sprite.hideFlags = HideFlags.HideAndDontSave;
 			RoundedSpriteCache[key] = sprite;
+			return sprite;
+		}
+
+		private static Sprite GetAppendGradientSprite(float width, float height)
+		{
+			const int scale = 2;
+			int pixelWidth = Mathf.Max(8, Mathf.RoundToInt(width * scale));
+			int pixelHeight = Mathf.Max(8, Mathf.RoundToInt(height * scale));
+			if (AppendGradientSpriteCache.TryGetValue(pixelWidth, out Sprite cached) && cached != null)
+			{
+				return cached;
+			}
+
+			Texture2D texture = new Texture2D(pixelWidth, pixelHeight, TextureFormat.RGBA32, false);
+			texture.name = "AppendGradient";
+			texture.wrapMode = TextureWrapMode.Clamp;
+			texture.filterMode = FilterMode.Bilinear;
+			texture.hideFlags = HideFlags.HideAndDontSave;
+			Color32[] pixels = new Color32[pixelWidth * pixelHeight];
+			float cornerRadius = ButtonCornerRadius * scale;
+			float gradientDivisor = Mathf.Max(1f, pixelWidth + pixelHeight - 2f);
+			for (int y = 0; y < pixelHeight; y++)
+			{
+				for (int x = 0; x < pixelWidth; x++)
+				{
+					float t = Mathf.Clamp01((x + (pixelHeight - 1 - y)) / gradientDivisor);
+					Color32 color = Color32.Lerp(AppendGradientStart, AppendGradientEnd, t);
+					float alpha = ComputeRoundedRectAlpha(x + 0.5f, y + 0.5f, pixelWidth, pixelHeight, cornerRadius, true, true);
+					pixels[y * pixelWidth + x] = new Color32(color.r, color.g, color.b, (byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255f));
+				}
+			}
+			texture.SetPixels32(pixels);
+			texture.Apply(false, false);
+			Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, pixelWidth, pixelHeight), new Vector2(0.5f, 0.5f), 100f);
+			sprite.name = "AppendGradient";
+			sprite.hideFlags = HideFlags.HideAndDontSave;
+			AppendGradientSpriteCache[pixelWidth] = sprite;
 			return sprite;
 		}
 

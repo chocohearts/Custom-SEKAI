@@ -112,7 +112,7 @@ WORD_CMS_STATUS_EXPORT_CANCELLED,Export cancelled or failed.
 WORD_CMS_STATUS_IMPORT_FAILED,Import failed.
 WORD_CMS_STATUS_MANIFEST_SAVED,Manifest saved.
 WORD_CMS_STATUS_MANIFEST_SAVE_FAILED,Could not save the manifest.
-WORD_CMS_STATUS_SEKAI_BEST_OPEN_FAILED,Could not open the sekai.best window.
+WORD_CMS_STATUS_SEKAI_BEST_OPEN_FAILED,Could not open the pjsk.moe window.
 WORD_CMS_STATUS_SEKAI_BEST_FETCHED_FORMAT,Fetched song: {0}
 WORD_CMS_STATUS_CANCELLED,Cancelled.
 WORD_CMS_STATUS_FETCH_FAILED_FORMAT,Fetch failed: {0}
@@ -130,7 +130,7 @@ WORD_CMS_DIALOG_IMPORT_SCORE_FILE,Import Chart File
 WORD_CMS_FILTER_SCORE_FILE,Score file
 WORD_CMS_DIALOG_IMPORT_VIDEO,Import 2DMV Video
 WORD_CMS_FILTER_VIDEO,MP4 video
-WORD_CMS_SEKAI_BEST_TITLE,Fetch songs from sekai.best
+WORD_CMS_SEKAI_BEST_TITLE,Fetch songs from pjsk.moe
 WORD_CMS_CLOSE,Close
 WORD_CMS_SEKAI_BEST_SEARCH_PLACEHOLDER,Search title / composer / ID
 WORD_CMS_SEKAI_BEST_REFRESH,Refresh Song List
@@ -149,7 +149,7 @@ WORD_CMS_SEKAI_BEST_STATUS_LOAD_FAILED,Load failed
 WORD_CMS_SEKAI_BEST_EMPTY_NO_SONG,No songs available
 WORD_CMS_SEKAI_BEST_EMPTY_NO_MATCH,No matching songs
 WORD_CMS_SEKAI_BEST_UNKNOWN_COMPOSER,Unknown composer
-WORD_CMS_SEKAI_BEST_DETAIL_EMPTY,Data comes from sekai.best. Select a song to download the official chart / game audio / 2DMV.
+WORD_CMS_SEKAI_BEST_DETAIL_EMPTY,Data comes from pjsk.moe. Select a song to download the official chart / game audio / 2DMV.
 WORD_CMS_SEKAI_BEST_DETAIL_META_FORMAT,Music ID: {0}\nComposer: {1}\nLyricist: {2}\nDuration: {3}  ·  {4} vocals
 WORD_CMS_SEKAI_BEST_VIDEO,2DMV
 WORD_CMS_SEKAI_BEST_VIDEO_INCLUDED,Included
@@ -174,9 +174,9 @@ WORD_CMS_SEKAI_BEST_STATUS_NO_JACKET,No jacket. Skipped.
 WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_VIDEO,Downloading the 2DMV… (large file)
 WORD_CMS_SEKAI_BEST_STATUS_NO_VIDEO,No 2DMV. Skipped.
 WORD_CMS_SEKAI_BEST_STATUS_COMPLETED,Done.
-WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION,Official Project Sekai song fetched from sekai.best. Music ID: {0}
-WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT,Could not load sekai.best data (HTTP {0})
-WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT,Could not parse sekai.best data: {0}
+WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION,Official Project Sekai song fetched from pjsk.moe. Music ID: {0}
+WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT,Could not load pjsk.moe data (HTTP {0})
+WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT,Could not parse pjsk.moe data: {0}
 WORD_CMS_SEKAI_BEST_STATUS_DOWNLOAD_FAILED_FORMAT,Download failed (HTTP {0})
 WORD_CMS_ITEM_MISSING_MANIFEST,Missing manifest
 WORD_CMS_ITEM_MISSING_SCORE,Missing score
@@ -301,9 +301,10 @@ WORD_CMS_GUIDE_CREATE_TITLE,Create a chart
 WORD_CMS_GUIDE_CREATE_BODY,1. Select New to create a chart folder.\n2. Fill in the title_x_COMMA_x_ chart title_x_COMMA_x_ author_x_COMMA_x_ difficulty_x_COMMA_x_ level_x_COMMA_x_ and credits.\n3. Select Import next to Audio_x_COMMA_x_ Jacket_x_COMMA_x_ Score_x_COMMA_x_ or 2DMV to replace a file.\n4. Set Lead-In Silence when the audio has an intro before the first note.\n5. Select Save.\n6. Select Play to test the chart_x_COMMA_x_ or Auto to watch auto play.
 WORD_CMS_GUIDE_IMPORT_TITLE,Import and share charts
 WORD_CMS_GUIDE_IMPORT_BODY,Select Import to load a ZIP file or a chart folder that contains manifest.json.\nSelect Export ZIP to save a copy of the selected chart in CustomMusicScores/Exports/.\nSelect Duplicate to make a copy of a chart and its files.
-WORD_CMS_GUIDE_SEKAI_BEST_TITLE,Fetch a song from sekai.best
-WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. Select sekai.best in the toolbar.\n2. Select a song_x_COMMA_x_ a difficulty_x_COMMA_x_ and a vocal version. Turn the 2DMV on or off.\n3. Select Download and import.\nThe app downloads the official SUS chart_x_COMMA_x_ the game audio_x_COMMA_x_ the jacket_x_COMMA_x_ and the 2DMV when it is available.
+WORD_CMS_GUIDE_SEKAI_BEST_TITLE,Fetch a song from pjsk.moe
+WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. Select pjsk.moe in the toolbar.\n2. Select a song_x_COMMA_x_ a difficulty_x_COMMA_x_ and a vocal version. Turn the 2DMV on or off.\n3. Select Download and import.\nThe app downloads the official SUS chart_x_COMMA_x_ the game audio_x_COMMA_x_ the jacket_x_COMMA_x_ and the 2DMV when it is available.
 WORD_CMS_GUIDE_EDIT_TITLE,Edit a chart
 WORD_CMS_GUIDE_EDIT_BODY,Select a chart and select Edit. The chart editor opens with the notes_x_COMMA_x_ timing_x_COMMA_x_ BPM_x_COMMA_x_ and other events.\nUse the back button to return to the manager when you are done.
 WORD_CMS_GUIDE_DATA_TITLE,Where your data lives
 WORD_CMS_GUIDE_DATA_BODY,Charts are stored in CustomMusicScores under the persistent data folder.\nOn Windows_x_COMMA_x_ this is %USERPROFILE%\AppData\LocalLow\Cube\Custom SEKAI\.\nSelect Settings to change the language_x_COMMA_x_ gameplay_x_COMMA_x_ appearance_x_COMMA_x_ and volume.
+WORD_CMS_SEKAI_BEST_SERVER,Server

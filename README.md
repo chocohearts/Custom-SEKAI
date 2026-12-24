@@ -25,8 +25,9 @@ Custom SEKAI is a Unity project based on [OpenSekai](https://github.com/cubeww/O
 - **Chart editor.** Change notes, timing, BPM, time signatures, and other chart events.
 - **Live play.** Play custom charts with notes, long notes, flicks, judgments, combo, score, and the result screen.
 - **Auto play.** Watch a chart play itself with PERFECT judgments and the ALL PERFECT result animation.
-- **Import from sekai.best.** Download an official chart, its audio, jacket, and optional 2DMV.
+- **Import from pjsk.moe.** Download an official chart, its audio, jacket, and optional 2DMV.
 - **Screen recording.** Set **UI Aspect Ratio** in Settings to frame auto play for a screen recorder.
+- **Thumbnail maker.** Use `thumbnailmaker.html` to make a 1600×900 PNG thumbnail from a chart manifest and jacket.
 - **Localization.** English, Japanese, Korean, Spanish, Simplified Chinese, and Traditional Chinese.
 - **Live settings.** Note speed, timing offset, note skins, sound effects, effects, note opacity, stage cover, background brightness (0–100%), music info display, background mode, and team power.
 
@@ -36,7 +37,7 @@ Custom SEKAI is a Unity project based on [OpenSekai](https://github.com/cubeww/O
 - **Git**. Unity downloads some packages from Git URLs on first open.
 - **Windows 10 or 11 (64-bit)** for the desktop workflow in this README.
 - **Your own song files and charts.** No playable songs are included. Add your own audio, charts, and jacket images.
-- **Internet access** for sekai.best import and the first package download.
+- **Internet access** for pjsk.moe import and the first package download.
 
 > This project uses game-derived code, fonts, images, and sounds. They belong to their original owners and are not covered by the MIT license. Use only content that you have the right to use, and do not redistribute copyrighted game data.
 
@@ -102,12 +103,13 @@ A shared ZIP keeps the same folder layout as a local chart. It includes the mani
 
 The SUS export writes standard SUS lines: time signatures, BPM, speed, SE volume, notes, long notes, and guides. Flicks use the standard SUS directions: up, up-left, and up-right.
 
-### Fetch a song from sekai.best
+### Fetch a song from pjsk.moe
 
-1. Select **sekai.best** in the toolbar.
-2. Select a song, a difficulty, and a vocal version.
-3. Select whether to download the 2DMV.
-4. Select **Download and import**.
+1. Select **pjsk.moe** in the toolbar.
+2. Select the server: JP, EN, CN, TW, or KR.
+3. Select a song, a difficulty, and a vocal version.
+4. Select whether to download the 2DMV.
+5. Select **Download and import**.
 
 The app downloads the official SUS chart, game-size audio, jacket, and the 2DMV when available. It converts the chart and creates a new local entry.
 
@@ -156,6 +158,7 @@ The folder name is `<title>_<shortId>`. The manager updates the folder name when
 | `collaborationLabel` | Collaboration ribbon text; leave empty to hide it |
 | `musicDifficultyType` | `easy`, `normal`, `hard`, `expert`, `master`, or `append` |
 | `playLevel` | Difficulty number |
+| `playLevelPlus` | Show `+` after the difficulty number |
 | `fillerSec` | Lead-in silence in seconds |
 | `secForMusicScoreMaker` | Chart length used by the editor, in seconds |
 | `previewStartTimeSec` | Preview start time |
@@ -183,9 +186,9 @@ The built AssetBundles go to `Assets/StreamingAssets/data/`. This folder is gene
 
 ```text
 Assets/
-├─ CustomMusicScoreManager/       Local manager and sekai.best client
+├─ CustomMusicScoreManager/       Local manager and pjsk.moe client
 │  ├─ Runtime/Models/             Manifest and entry models
-│  ├─ Runtime/Services/           File import, export, and sekai.best
+│  ├─ Runtime/Services/           File import, export, and pjsk.moe
 │  ├─ Runtime/UI/                 Manager screens
 │  └─ Resources/Screen/Prefabs/   Manager screen prefab
 ├─ Editor/                        AssetBundle build pipeline
@@ -195,6 +198,9 @@ Assets/
 ├─ Sekai/assetbundle/resources/   AssetBundle source assets with bundle labels
 └─ StreamingAssets/               ACB audio files and built AssetBundle output
 audiofiller.html                  Optional browser tool for lead-in silence and OGG/WAV export
+thumbnailmaker.html               Optional browser tool for 1600×900 chart thumbnails
+rodin-fonts.js                    FOT-RodinNTLG Pro font data for thumbnailmaker.html
+achievement-images.js             Achievement result images for thumbnailmaker.html
 ```
 
 The local manager has its own notes in [`Assets/CustomMusicScoreManager/README.md`](Assets/CustomMusicScoreManager/README.md).
@@ -217,6 +223,18 @@ The standard Unity **Build** button runs the bundle build first. For a scripted 
 - Export OGG or WAV.
 
 This is useful when a song needs a fixed lead-in before the first note.
+
+### Thumbnail maker
+
+`thumbnailmaker.html` is a standalone web page. Open it in a browser to:
+
+- Load a chart folder (or `manifest.json`) and its jacket image.
+- Edit the title, credits, difficulty, level, badge text, and achievement.
+- Preview the 1600×900 thumbnail and save it as a PNG.
+
+You can also drop a manifest or an image onto the preview. The text uses the project FOT-RodinNTLG Pro fonts (Medium, Demi Bold, Extra Bold) from `rodin-fonts.js`. The achievement images (ALL PERFECT, FULL COMBO, LIVE CLEAR, LIVE FINISH, FAILED) come from `achievement-images.js`. Keep both files next to `thumbnailmaker.html`.
+
+The achievement image shows next to the badge pill, or above the title when the badge text is empty.
 
 ## Build a player
 
@@ -241,7 +259,7 @@ Select **New** to create a chart, or **Import** to load a ZIP. The `CustomMusicS
 **No note sounds, or asset loading errors.**
 Build the AssetBundles first: **OpenSekai > AssetBundles > Build AssetBundles And Info**. Confirm that `Assets/StreamingAssets/data/AssetBundleInfo.bytes` exists.
 
-**The sekai.best list does not load.**
+**The pjsk.moe list does not load.**
 Check your internet connection. This feature uses a public service and can fail when the service is offline or rate-limits requests.
 
 **Unity cannot resolve a package.**
@@ -250,7 +268,7 @@ Install Git, check your network, and reopen the project. The package list uses G
 ## Credits
 
 - [OpenSekai](https://github.com/cubeww/OpenSekai) by cubeww and contributors — base project and MIT-licensed code.
-- [sekai.best](https://sekai.best) — public song and asset data used by the import feature.
+- [pjsk.moe](https://pjsk.moe) — public song and asset data used by the import feature.
 - CRIWARE, UniTask, MessagePack, uPalette, ParticleEffectForUGUI, SoftMaskForUGUI, StandaloneFileBrowser, Native File Picker, DOTween, and other packages keep their own licenses. See the package files and `Assets/` folders for details.
 - Project SEKAI COLORFUL STAGE! and its characters, music, art, and other assets belong to SEGA, Colorful Palette, Crypton Future Media, and their respective owners. This project is not affiliated with or endorsed by them.
 

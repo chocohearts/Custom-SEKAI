@@ -802,12 +802,21 @@ namespace Sekai.CustomMusicScoreManager
 
 		public SekaiBestAssetVariant[] Variants { get; }
 
-		public SekaiBestCatalog(SekaiBestMusic[] musics, SekaiBestDifficulty[] difficulties, SekaiBestVocal[] vocals, SekaiBestAssetVariant[] variants)
+		public SekaiBestCharacter[] GameCharacters { get; }
+
+		public SekaiBestOutsideCharacter[] OutsideCharacters { get; }
+
+		public bool HasMusicScoreMakerFlags { get; }
+
+		public SekaiBestCatalog(SekaiBestMusic[] musics, SekaiBestDifficulty[] difficulties, SekaiBestVocal[] vocals, SekaiBestAssetVariant[] variants, SekaiBestCharacter[] gameCharacters, SekaiBestOutsideCharacter[] outsideCharacters)
 		{
 			Musics = musics ?? Array.Empty<SekaiBestMusic>();
 			Difficulties = difficulties ?? Array.Empty<SekaiBestDifficulty>();
 			Vocals = vocals ?? Array.Empty<SekaiBestVocal>();
 			Variants = variants ?? Array.Empty<SekaiBestAssetVariant>();
+			GameCharacters = gameCharacters ?? Array.Empty<SekaiBestCharacter>();
+			OutsideCharacters = outsideCharacters ?? Array.Empty<SekaiBestOutsideCharacter>();
+			HasMusicScoreMakerFlags = Musics.Any(x => x != null && (x.isAvailableForMusicScoreMaker || x.secForMusicScoreMaker > 0));
 		}
 	}
 
@@ -857,6 +866,44 @@ namespace Sekai.CustomMusicScoreManager
 		public string caption;
 
 		public string assetbundleName;
+
+		public SekaiBestVocalCharacter[] characters;
+	}
+
+	[Serializable]
+	public sealed class SekaiBestVocalCharacter
+	{
+		public int id;
+
+		public int musicVocalId;
+
+		public string characterType;
+
+		public int characterId;
+
+		public int seq;
+	}
+
+	[Serializable]
+	public sealed class SekaiBestCharacter
+	{
+		public int id;
+
+		public string firstName;
+
+		public string givenName;
+
+		public string firstNameEnglish;
+
+		public string givenNameEnglish;
+	}
+
+	[Serializable]
+	public sealed class SekaiBestOutsideCharacter
+	{
+		public int id;
+
+		public string name;
 	}
 
 	[Serializable]
@@ -871,9 +918,11 @@ namespace Sekai.CustomMusicScoreManager
 
 	public static class SekaiBestService
 	{
-		public const string MasterBaseUrl = "https://sekai-world.github.io/sekai-master-db-diff";
+		public const string MasterHost = "https://metadata.pjsk.moe";
 
-		public const string AssetBaseUrl = "https://storage.sekai.best/sekai-jp-assets";
+		public const string AssetHost = "https://storage.pjsk.moe";
+
+		public static readonly string[] Servers = { "jp", "en", "cn", "tw", "kr" };
 
 		private const int JsonTimeoutSeconds = 60;
 
@@ -881,76 +930,116 @@ namespace Sekai.CustomMusicScoreManager
 
 		private static readonly Dictionary<string, string> VideoUrlCache = new Dictionary<string, string>(StringComparer.Ordinal);
 
-		private static SekaiBestCatalog _catalog;
+		private static readonly Dictionary<string, SekaiBestCatalog> Catalogs = new Dictionary<string, SekaiBestCatalog>(StringComparer.Ordinal);
 
-		public static SekaiBestCatalog CachedCatalog => _catalog;
+		public static string NormalizeServer(string server)
+		{
+			string normalized = (server ?? string.Empty).Trim().ToLowerInvariant();
+			return Array.IndexOf(Servers, normalized) >= 0 ? normalized : "jp";
+		}
+
+		public static string BuildMasterBaseUrl(string server)
+		{
+			return MasterHost + "/" + NormalizeServer(server) + "/master";
+		}
+
+		public static string BuildAssetBaseUrl(string server)
+		{
+			return AssetHost + "/sekai-" + NormalizeServer(server) + "-assets";
+		}
+
+		public static SekaiBestCatalog GetCachedCatalog(string server)
+		{
+			Catalogs.TryGetValue(NormalizeServer(server), out SekaiBestCatalog catalog);
+			return catalog;
+		}
 
 		public static void ClearCache()
 		{
-			_catalog = null;
+			Catalogs.Clear();
 			VideoUrlCache.Clear();
 		}
 
-		public static async UniTask<SekaiBestCatalog> LoadCatalogAsync(bool forceReload, CancellationToken token)
+		public static async UniTask<SekaiBestCatalog> LoadCatalogAsync(string server, bool forceReload, CancellationToken token)
 		{
-			if (!forceReload && _catalog != null)
+			string normalizedServer = NormalizeServer(server);
+			if (!forceReload && Catalogs.TryGetValue(normalizedServer, out SekaiBestCatalog cached) && cached != null)
 			{
-				return _catalog;
+				return cached;
 			}
 
-			SekaiBestMusic[] musics = await GetJsonAsync<SekaiBestMusic[]>(MasterBaseUrl + "/musics.json", token);
-			SekaiBestDifficulty[] difficulties = await GetJsonAsync<SekaiBestDifficulty[]>(MasterBaseUrl + "/musicDifficulties.json", token);
-			SekaiBestVocal[] vocals = await GetJsonAsync<SekaiBestVocal[]>(MasterBaseUrl + "/musicVocals.json", token);
-			SekaiBestAssetVariant[] variants = await GetJsonAsync<SekaiBestAssetVariant[]>(MasterBaseUrl + "/musicAssetVariants.json", token);
-			_catalog = new SekaiBestCatalog(musics, difficulties, vocals, variants);
-			return _catalog;
+			string masterBaseUrl = BuildMasterBaseUrl(normalizedServer);
+			SekaiBestMusic[] musics = await GetJsonAsync<SekaiBestMusic[]>(masterBaseUrl + "/musics.json", token);
+			SekaiBestDifficulty[] difficulties = await GetJsonAsync<SekaiBestDifficulty[]>(masterBaseUrl + "/musicDifficulties.json", token);
+			SekaiBestVocal[] vocals = await GetJsonAsync<SekaiBestVocal[]>(masterBaseUrl + "/musicVocals.json", token);
+			SekaiBestAssetVariant[] variants = await GetJsonAsync<SekaiBestAssetVariant[]>(masterBaseUrl + "/musicAssetVariants.json", token);
+			SekaiBestCharacter[] gameCharacters = await GetOptionalJsonAsync<SekaiBestCharacter[]>(masterBaseUrl + "/gameCharacters.json", token);
+			SekaiBestOutsideCharacter[] outsideCharacters = await GetOptionalJsonAsync<SekaiBestOutsideCharacter[]>(masterBaseUrl + "/outsideCharacters.json", token);
+			SekaiBestCatalog catalog = new SekaiBestCatalog(musics, difficulties, vocals, variants, gameCharacters, outsideCharacters);
+			Catalogs[normalizedServer] = catalog;
+			return catalog;
 		}
 
-		public static string BuildChartUrl(int musicId, string difficulty)
+		public static bool IsMusicPlayable(SekaiBestCatalog catalog, SekaiBestMusic music)
+		{
+			if (music == null)
+			{
+				return false;
+			}
+			if (catalog != null && !catalog.HasMusicScoreMakerFlags)
+			{
+				return true;
+			}
+			return music.isAvailableForMusicScoreMaker || music.secForMusicScoreMaker > 0;
+		}
+
+		public static string BuildChartUrl(string server, int musicId, string difficulty)
 		{
 			string id = musicId.ToString("D4", CultureInfo.InvariantCulture);
 			string normalizedDifficulty = string.IsNullOrWhiteSpace(difficulty) ? "master" : difficulty.ToLowerInvariant();
-			return AssetBaseUrl + "/music/music_score/" + id + "_01/" + normalizedDifficulty + ".txt";
+			return BuildAssetBaseUrl(server) + "/music/music_score/" + id + "_01/" + normalizedDifficulty + ".txt";
 		}
 
-		public static string BuildAudioUrl(SekaiBestVocal vocal)
+		public static string BuildAudioUrl(string server, SekaiBestVocal vocal)
 		{
 			if (vocal == null || string.IsNullOrEmpty(vocal.assetbundleName))
 			{
 				return string.Empty;
 			}
 
-			return AssetBaseUrl + "/music/long/" + vocal.assetbundleName + "/" + vocal.assetbundleName + ".mp3";
+			return BuildAssetBaseUrl(server) + "/music/long/" + vocal.assetbundleName + "/" + vocal.assetbundleName + ".mp3";
 		}
 
-		public static string BuildJacketUrl(SekaiBestMusic music)
+		public static string BuildJacketUrl(string server, SekaiBestMusic music)
 		{
 			if (music == null || string.IsNullOrEmpty(music.assetbundleName))
 			{
 				return string.Empty;
 			}
 
-			return AssetBaseUrl + "/music/jacket/" + music.assetbundleName + "/" + music.assetbundleName + ".png";
+			return BuildAssetBaseUrl(server) + "/music/jacket/" + music.assetbundleName + "/" + music.assetbundleName + ".png";
 		}
 
-		public static async UniTask<string> FindVideoUrlAsync(SekaiBestCatalog catalog, int musicId, int musicVocalId, CancellationToken token)
+		public static async UniTask<string> FindVideoUrlAsync(string server, SekaiBestCatalog catalog, int musicId, int musicVocalId, CancellationToken token)
 		{
-			string cacheKey = musicId.ToString(CultureInfo.InvariantCulture) + ":" + musicVocalId.ToString(CultureInfo.InvariantCulture);
+			string normalizedServer = NormalizeServer(server);
+			string cacheKey = normalizedServer + ":" + musicId.ToString(CultureInfo.InvariantCulture) + ":" + musicVocalId.ToString(CultureInfo.InvariantCulture);
 			if (VideoUrlCache.TryGetValue(cacheKey, out string cachedUrl))
 			{
 				return string.IsNullOrEmpty(cachedUrl) ? null : cachedUrl;
 			}
 
+			string assetBaseUrl = BuildAssetBaseUrl(normalizedServer);
 			HashSet<string> candidates = new HashSet<string>(StringComparer.Ordinal);
 			SekaiBestAssetVariant variant = catalog?.Variants?.FirstOrDefault(x => x != null && x.musicVocalId == musicVocalId && string.Equals(x.musicAssetType, "mv", StringComparison.Ordinal));
 			if (variant != null && !string.IsNullOrEmpty(variant.assetbundleName))
 			{
-				candidates.Add(AssetBaseUrl + "/live/2dmode/sekai_mv/" + variant.assetbundleName + "/" + variant.assetbundleName + ".mp4");
+				candidates.Add(assetBaseUrl + "/live/2dmode/sekai_mv/" + variant.assetbundleName + "/" + variant.assetbundleName + ".mp4");
 			}
 
 			string id = musicId.ToString("D4", CultureInfo.InvariantCulture);
-			candidates.Add(AssetBaseUrl + "/live/2dmode/sekai_mv/" + id + "/" + id + ".mp4");
-			candidates.Add(AssetBaseUrl + "/live/2dmode/original_mv/" + id + "/" + id + ".mp4");
+			candidates.Add(assetBaseUrl + "/live/2dmode/sekai_mv/" + id + "/" + id + ".mp4");
+			candidates.Add(assetBaseUrl + "/live/2dmode/original_mv/" + id + "/" + id + ".mp4");
 
 			foreach (string url in candidates)
 			{
@@ -966,6 +1055,7 @@ namespace Sekai.CustomMusicScoreManager
 		}
 
 		public static async UniTask<CustomMusicScoreEntry> ImportFromSekaiBestAsync(
+			string server,
 			SekaiBestMusic music,
 			SekaiBestDifficulty difficulty,
 			SekaiBestVocal vocal,
@@ -982,10 +1072,11 @@ namespace Sekai.CustomMusicScoreManager
 				throw new InvalidOperationException(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_NO_VOCAL"));
 			}
 
+			string normalizedServer = NormalizeServer(server);
 			string difficultyType = string.IsNullOrWhiteSpace(difficulty?.musicDifficulty) ? "master" : difficulty.musicDifficulty;
-			string chartUrl = BuildChartUrl(music.id, difficultyType);
-			string audioUrl = BuildAudioUrl(vocal);
-			string jacketUrl = BuildJacketUrl(music);
+			string chartUrl = BuildChartUrl(normalizedServer, music.id, difficultyType);
+			string audioUrl = BuildAudioUrl(normalizedServer, vocal);
+			string jacketUrl = BuildJacketUrl(normalizedServer, music);
 
 			progress?.Invoke(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_CHECKING_SCORE"));
 			if (!await ExistsAsync(chartUrl, token))
@@ -999,7 +1090,9 @@ namespace Sekai.CustomMusicScoreManager
 				throw new InvalidOperationException(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_NO_VOCAL"));
 			}
 
-			string videoUrl = includeVideo ? await FindVideoUrlAsync(_catalog, music.id, vocal.id, token) : null;
+			SekaiBestCatalog catalog = GetCachedCatalog(normalizedServer);
+			string singerName = BuildSingerName(normalizedServer, catalog, vocal);
+			string videoUrl = includeVideo ? await FindVideoUrlAsync(normalizedServer, catalog, music.id, vocal.id, token) : null;
 			string chartTemp = CreateTempPath(".sus");
 			string audioTemp = CreateTempPath(".mp3");
 			string jacketTemp = CreateTempPath(".png");
@@ -1021,7 +1114,7 @@ namespace Sekai.CustomMusicScoreManager
 				manifest.composer = music.composer ?? string.Empty;
 				manifest.lyricist = music.lyricist ?? string.Empty;
 				manifest.arranger = music.arranger ?? string.Empty;
-				manifest.singer = string.IsNullOrWhiteSpace(vocal.caption) ? vocal.musicVocalType : vocal.caption;
+				manifest.singer = singerName;
 				manifest.description = string.Format(WordingManager.Get("WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION"), music.id);
 				manifest.collaborationLabel = string.Empty;
 				manifest.musicDifficultyType = difficultyType;
@@ -1093,6 +1186,88 @@ namespace Sekai.CustomMusicScoreManager
 				DeleteTempFile(audioTemp);
 				DeleteTempFile(jacketTemp);
 				DeleteTempFile(videoTemp);
+			}
+		}
+
+		public static string BuildSingerName(string server, SekaiBestCatalog catalog, SekaiBestVocal vocal)
+		{
+			if (vocal == null)
+			{
+				return string.Empty;
+			}
+
+			List<string> names = new List<string>();
+			SekaiBestVocalCharacter[] characters = vocal.characters ?? Array.Empty<SekaiBestVocalCharacter>();
+			foreach (SekaiBestVocalCharacter character in characters.Where(x => x != null).OrderBy(x => x.seq))
+			{
+				string name = null;
+				if (string.Equals(character.characterType, "outside_character", StringComparison.Ordinal))
+				{
+					SekaiBestOutsideCharacter outside = catalog?.OutsideCharacters?.FirstOrDefault(x => x != null && x.id == character.characterId);
+					name = outside?.name;
+				}
+				else
+				{
+					SekaiBestCharacter gameCharacter = catalog?.GameCharacters?.FirstOrDefault(x => x != null && x.id == character.characterId);
+					name = GetGameCharacterName(server, gameCharacter);
+				}
+
+				if (!string.IsNullOrWhiteSpace(name) && !names.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
+				{
+					names.Add(name.Trim());
+				}
+			}
+
+			if (names.Count == 0)
+			{
+				return string.IsNullOrWhiteSpace(vocal.caption) ? vocal.musicVocalType : vocal.caption;
+			}
+
+			return string.Join(", ", names);
+		}
+
+		private static string GetGameCharacterName(string server, SekaiBestCharacter character)
+		{
+			if (character == null)
+			{
+				return null;
+			}
+
+			string firstName = character.firstName;
+			string givenName = character.givenName;
+			if (string.IsNullOrWhiteSpace(firstName) && string.IsNullOrWhiteSpace(givenName))
+			{
+				firstName = character.firstNameEnglish;
+				givenName = character.givenNameEnglish;
+			}
+			firstName = (firstName ?? string.Empty).Trim();
+			givenName = (givenName ?? string.Empty).Trim();
+			if (string.IsNullOrEmpty(firstName))
+			{
+				return givenName;
+			}
+			if (string.IsNullOrEmpty(givenName))
+			{
+				return firstName;
+			}
+			return string.Equals(NormalizeServer(server), "en", StringComparison.Ordinal)
+				? firstName + " " + givenName
+				: firstName + givenName;
+		}
+
+		private static async UniTask<T> GetOptionalJsonAsync<T>(string url, CancellationToken token) where T : class
+		{
+			try
+			{
+				return await GetJsonAsync<T>(url, token);
+			}
+			catch (OperationCanceledException)
+			{
+				throw;
+			}
+			catch
+			{
+				return null;
 			}
 		}
 

@@ -112,7 +112,7 @@ WORD_CMS_STATUS_EXPORT_CANCELLED,書き出しはキャンセルされたか失�
 WORD_CMS_STATUS_IMPORT_FAILED,インポートに失敗しました。
 WORD_CMS_STATUS_MANIFEST_SAVED,設定を保存しました。
 WORD_CMS_STATUS_MANIFEST_SAVE_FAILED,設定の保存に失敗しました。
-WORD_CMS_STATUS_SEKAI_BEST_OPEN_FAILED,sekai.best画面を開けません。
+WORD_CMS_STATUS_SEKAI_BEST_OPEN_FAILED,pjsk.moe画面を開けません。
 WORD_CMS_STATUS_SEKAI_BEST_FETCHED_FORMAT,曲を取得しました：{0}
 WORD_CMS_STATUS_CANCELLED,キャンセルしました。
 WORD_CMS_STATUS_FETCH_FAILED_FORMAT,取得に失敗しました：{0}
@@ -130,7 +130,7 @@ WORD_CMS_DIALOG_IMPORT_SCORE_FILE,譜面ファイルのインポート
 WORD_CMS_FILTER_SCORE_FILE,譜面ファイル
 WORD_CMS_DIALOG_IMPORT_VIDEO,2DMV動画のインポート
 WORD_CMS_FILTER_VIDEO,MP4動画
-WORD_CMS_SEKAI_BEST_TITLE,sekai.bestから曲を取得
+WORD_CMS_SEKAI_BEST_TITLE,pjsk.moeから曲を取得
 WORD_CMS_CLOSE,閉じる
 WORD_CMS_SEKAI_BEST_SEARCH_PLACEHOLDER,曲名・作曲・IDで検索
 WORD_CMS_SEKAI_BEST_REFRESH,曲一覧を更新
@@ -149,7 +149,7 @@ WORD_CMS_SEKAI_BEST_STATUS_LOAD_FAILED,読み込みに失敗しました
 WORD_CMS_SEKAI_BEST_EMPTY_NO_SONG,利用可能な曲がありません
 WORD_CMS_SEKAI_BEST_EMPTY_NO_MATCH,一致する曲がありません
 WORD_CMS_SEKAI_BEST_UNKNOWN_COMPOSER,作曲不明
-WORD_CMS_SEKAI_BEST_DETAIL_EMPTY,データは sekai.best から取得しています。曲を選ぶと公式譜面・ゲーム版音源・2DMVをダウンロードできます。
+WORD_CMS_SEKAI_BEST_DETAIL_EMPTY,データは pjsk.moe から取得しています。曲を選ぶと公式譜面・ゲーム版音源・2DMVをダウンロードできます。
 WORD_CMS_SEKAI_BEST_DETAIL_META_FORMAT,Music ID：{0}\n作曲：{1}\n作詞：{2}\n再生時間：{3}  ·  音源 {4}件
 WORD_CMS_SEKAI_BEST_VIDEO,2DMV
 WORD_CMS_SEKAI_BEST_VIDEO_INCLUDED,含む
@@ -174,9 +174,9 @@ WORD_CMS_SEKAI_BEST_STATUS_NO_JACKET,ジャケットなし。スキップしま�
 WORD_CMS_SEKAI_BEST_STATUS_DOWNLOADING_VIDEO,2DMVをダウンロード中…（ファイルサイズ大）
 WORD_CMS_SEKAI_BEST_STATUS_NO_VIDEO,2DMVなし。スキップしました。
 WORD_CMS_SEKAI_BEST_STATUS_COMPLETED,完了しました。
-WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION,sekai.bestから取得したProject Sekai公式曲です。Music ID: {0}
-WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT,sekai.bestのデータを読み込めません（HTTP {0}）
-WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT,sekai.bestのデータを解析できません：{0}
+WORD_CMS_SEKAI_BEST_STATUS_DESCRIPTION,pjsk.moeから取得したProject Sekai公式曲です。Music ID: {0}
+WORD_CMS_SEKAI_BEST_STATUS_LOAD_DATA_FAILED_FORMAT,pjsk.moeのデータを読み込めません（HTTP {0}）
+WORD_CMS_SEKAI_BEST_STATUS_PARSE_FAILED_FORMAT,pjsk.moeのデータを解析できません：{0}
 WORD_CMS_SEKAI_BEST_STATUS_DOWNLOAD_FAILED_FORMAT,ダウンロードに失敗しました（HTTP {0}）
 WORD_CMS_ITEM_MISSING_MANIFEST,設定がありません
 WORD_CMS_ITEM_MISSING_SCORE,譜面がありません
@@ -291,9 +291,10 @@ WORD_CMS_GUIDE_CREATE_TITLE,譜面を作成する
 WORD_CMS_GUIDE_CREATE_BODY,1. 「新規作成」を選ぶと譜面フォルダを作成します。\n2. 曲名、譜面タイトル、作者、難易度、レベル、クレジットを入力します。\n3. 音源、ジャケット、譜面、2DMV の横にある「選択」を選んでファイルを変更します。\n4. 音源の最初のノーツより前にイントロがある場合は「前置無音秒」を設定します。\n5. 「設定を保存」を選びます。\n6. 「プレイ」で譜面を試すか、「オート」でオートプレイを確認します。
 WORD_CMS_GUIDE_IMPORT_TITLE,譜面のインポートと共有
 WORD_CMS_GUIDE_IMPORT_BODY,「インポート」を選ぶと ZIP ファイルまたは manifest.json を含む譜面フォルダを読み込めます。\n「ZIP書き出し」を選ぶと選択中の譜面のコピーを CustomMusicScores/Exports/ に保存します。\n「複製」を選ぶと譜面とそのファイルをコピーします。
-WORD_CMS_GUIDE_SEKAI_BEST_TITLE,sekai.best から曲を取得する
-WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. ツールバーの「sekai.best」を選びます。\n2. 曲、難易度、音源を選び、2DMV を含めるかを切り替えます。\n3. 「ダウンロードしてインポート」を選びます。\nアプリは公式 SUS 譜面、ゲーム版音源、ジャケット、利用可能な場合は 2DMV をダウンロードします。
+WORD_CMS_GUIDE_SEKAI_BEST_TITLE,pjsk.moe から曲を取得する
+WORD_CMS_GUIDE_SEKAI_BEST_BODY,1. ツールバーの「pjsk.moe」を選びます。\n2. 曲、難易度、音源を選び、2DMV を含めるかを切り替えます。\n3. 「ダウンロードしてインポート」を選びます。\nアプリは公式 SUS 譜面、ゲーム版音源、ジャケット、利用可能な場合は 2DMV をダウンロードします。
 WORD_CMS_GUIDE_EDIT_TITLE,譜面を編集する
 WORD_CMS_GUIDE_EDIT_BODY,譜面を選択して「編集」を選びます。譜面エディターにノーツ、タイミング、BPM、その他のイベントが表示されます。\n終わったら戻るボタンでマネージャーに戻ります。
 WORD_CMS_GUIDE_DATA_TITLE,データの保存場所
 WORD_CMS_GUIDE_DATA_BODY,譜面は永続データフォルダーの CustomMusicScores に保存されます。\nWindows では %USERPROFILE%\AppData\LocalLow\Cube\Custom SEKAI\ です。\n「設定」を選ぶと言語、ゲームプレイ、表示、音量を変更できます。
+WORD_CMS_SEKAI_BEST_SERVER,サーバー

@@ -44,6 +44,8 @@ namespace Sekai.MusicScoreMaker.Common
 
 		public int playLevel;
 
+		public bool playLevelPlus;
+
 		[JsonIgnore]
 		public bool HasScoreFileName => !string.IsNullOrEmpty(scoreFileName);
 

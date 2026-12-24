@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom SEKAI Thumbnail Maker</title>
+<style>
+  :root {
+    --bg: #101217;
+    --panel: #191c24;
+    --panel-2: #222632;
+    --line: #2e3442;
+    --text: #eef1f7;
+    --muted: #9aa3b5;
+    --accent: #45c7be;
+    --accent-ink: #0c2523;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'FOT-RodinNTLG Pro', "Segoe UI", "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "Malgun Gothic", "Microsoft YaHei", sans-serif;
+  }
+  .app {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 22px 24px 40px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  main {
+    display: grid;
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 1000px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .panel h2 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .field {
+    margin-bottom: 10px;
+  }
+  .field label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .field input,
+  .field select {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 10px;
+    outline: none;
+  }
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--accent);
+  }
+  .checkbox-field label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .checkbox-field input {
+    width: auto;
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  button, .file-button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 9px 14px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  button:hover, .file-button:hover {
+    border-color: var(--accent);
+  }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  button.primary:hover {
+    background: #5ed4cb;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .file-button input {
+    display: none;
+  }
+  .hint {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .preview-wrap {
+    background: #0a0c10;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    background: #000;
+  }
+  .preview-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .preview-actions .status {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .drag-over .preview-wrap {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(69, 199, 190, 0.25);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Custom SEKAI Thumbnail Maker</h1>
+      <p>Make a 1600×900 thumbnail for your custom chart. Load a chart folder or type the details.</p>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>Chart</h2>
+      <div class="buttons" style="margin-bottom: 14px;">
+        <label class="file-button">
+          Load chart folder
+          <input id="folderInput" type="file" webkitdirectory multiple>
+        </label>
+        <label class="file-button">
+          Manifest JSON
+          <input id="manifestInput" type="file" accept=".json,application/json">
+        </label>
+        <label class="file-button">
+          Jacket image
+          <input id="jacketInput" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+      </div>
+      <div class="field">
+        <label for="title">Title</label>
+        <input id="title" type="text" placeholder="Song title">
+      </div>
+      <div class="field">
+        <label for="badge">Badge text (leave empty to hide)</label>
+        <input id="badge" type="text" value="CUSTOM CHART">
+      </div>
+      <div class="field">
+        <label for="achievement">Achievement (next to the badge, or above the title if the badge is empty)</label>
+        <select id="achievement">
+          <option value="">None</option>
+          <option value="all_perfect">ALL PERFECT</option>
+          <option value="full_combo">FULL COMBO</option>
+          <option value="live_clear">LIVE CLEAR</option>
+          <option value="live_finish">LIVE FINISH</option>
+          <option value="failed">FAILED…</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="composer">Composer</label>
+        <input id="composer" type="text">
+      </div>
+      <div class="field">
+        <label for="lyricist">Lyricist</label>
+        <input id="lyricist" type="text">
+      </div>
+      <div class="field">
+        <label for="arranger">Arranger</label>
+        <input id="arranger" type="text">
+      </div>
+      <div class="field">
+        <label for="chartAuthor">Chart Author (譜面作者)</label>
+        <input id="chartAuthor" type="text">
+      </div>
+      <div class="field checkbox-field">
+        <label for="showChartAuthor">
+          <input id="showChartAuthor" type="checkbox">
+          Show 譜面作者 credit
+        </label>
+      </div>
+      <div class="field">
+        <label for="singer">Vocals</label>
+        <input id="singer" type="text">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty">
+            <option value="easy">EASY</option>
+            <option value="normal">NORMAL</option>
+            <option value="hard">HARD</option>
+            <option value="expert">EXPERT</option>
+            <option value="master">MASTER</option>
+            <option value="append" selected>APPEND</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="level">Level</label>
+          <input id="level" type="text" inputmode="numeric" placeholder="e.g. 32">
+        </div>
+      </div>
+      <p class="hint">Load chart folder reads <code>manifest.json</code> and the jacket image inside one chart folder from <code>CustomMusicScores</code>. You can also drop a manifest or an image onto the preview. Achievement images come from <code>achievement-images.js</code>; keep this file next to <code>thumbnailmaker.html</code>.</p>
+    </section>
+    <section class="preview-wrap">
+      <canvas id="canvas" width="1600" height="900"></canvas>
+      <div class="preview-actions">
+        <span class="status" id="status">No jacket image loaded</span>
+        <button class="primary" id="exportButton">Save PNG</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="rodin-fonts.js"></script>
+<script src="achievement-images.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var W = 1600;
+  var H = 900;
+  var FONT = '"FOT-RodinNTLG Pro", "Segoe UI", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", "Malgun Gothic", "Microsoft YaHei", sans-serif';
+  var rodinReady = false;
+  var BADGE_HEIGHT = 46;
+  var ACHIEVEMENT_HEIGHT = 58;
+  var ACHIEVEMENT_GAP = 16;
+
+  var DIFF_COLORS = {
+    easy: '#11dd77',
+    normal: '#33ccff',
+    hard: '#ffcc00',
+    expert: '#ff4477',
+    master: '#cc33ff',
+    append: '#e79ce7'
+  };
+
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d');
+  var statusEl = document.getElementById('status');
+
+  var inputs = {
+    title: document.getElementById('title'),
+    badge: document.getElementById('badge'),
+    achievement: document.getElementById('achievement'),
+    composer: document.getElementById('composer'),
+    lyricist: document.getElementById('lyricist'),
+    arranger: document.getElementById('arranger'),
+    chartAuthor: document.getElementById('chartAuthor'),
+    singer: document.getElementById('singer'),
+    difficulty: document.getElementById('difficulty'),
+    level: document.getElementById('level')
+  };
+
+  var jacket = null;
+  var jacketName = '';
+
+  var achievementImages = {};
+  (function loadAchievementImages() {
+    var sources = window.ACHIEVEMENT_IMAGES || {};
+    Object.keys(sources).forEach(function (key) {
+      if (typeof sources[key] !== 'string') return;
+      var img = new Image();
+      img.onload = function () { render(); };
+      img.src = sources[key];
+      achievementImages[key] = img;
+    });
+  })();
+
+  function getAchievementImage(key) {
+    var img = key ? achievementImages[key] : null;
+    if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return null;
+    return img;
+  }
+
+  function state() {
+    return {
+      title: inputs.title.value.trim(),
+      badge: inputs.badge.value.trim(),
+      achievement: inputs.achievement.value,
+      composer: inputs.composer.value.trim(),
+      lyricist: inputs.lyricist.value.trim(),
+      arranger: inputs.arranger.value.trim(),
+      chartAuthor: inputs.chartAuthor.value.trim(),
+      showChartAuthor: document.getElementById('showChartAuthor').checked,
+      singer: inputs.singer.value.trim(),
+      difficulty: inputs.difficulty.value,
+      level: inputs.level.value.trim()
+    };
+  }
+
+  function roundRectPath(c, x, y, w, h, r) {
+    var radius = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + radius, y);
+    c.lineTo(x + w - radius, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + radius);
+    c.lineTo(x + w, y + h - radius);
+    c.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    c.lineTo(x + radius, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - radius);
+    c.lineTo(x, y + radius);
+    c.quadraticCurveTo(x, y, x + radius, y);
+    c.closePath();
+  }
+
+  function fitFontSize(text, weight, maxSize, minSize, maxWidth) {
+    var size = maxSize;
+    while (size > minSize) {
+      ctx.font = weight + ' ' + size + 'px ' + FONT;
+      if (ctx.measureText(text).width <= maxWidth) break;
+      size -= 2;
+    }
+    return size;
+  }
+
+  function wrapText(text, maxWidth) {
+    var lines = [];
+    var paragraphs = text.split('\n');
+    for (var p = 0; p < paragraphs.length; p++) {
+      var line = '';
+      var words = paragraphs[p].split(' ');
+      for (var i = 0; i < words.length; i++) {
+        var word = words[i];
+        var candidate = line ? line + ' ' + word : word;
+        if (ctx.measureText(candidate).width <= maxWidth) {
+          line = candidate;
+          continue;
+        }
+        if (line) lines.push(line);
+        line = '';
+        if (ctx.measureText(word).width <= maxWidth) {
+          line = word;
+        } else {
+          var chars = Array.from(word);
+          for (var k = 0; k < chars.length; k++) {
+            var next = line + chars[k];
+            if (ctx.measureText(next).width > maxWidth && line) {
+              lines.push(line);
+              line = chars[k];
+            } else {
+              line = next;
+            }
+          }
+        }
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  function drawCover(img, x, y, w, h) {
+    var iw = img.naturalWidth || img.width;
+    var ih = img.naturalHeight || img.height;
+    var scale = Math.max(w / iw, h / ih);
+    var dw = iw * scale;
+    var dh = ih * scale;
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+
+  function drawBackground(s) {
+    ctx.save();
+    if (jacket) {
+      // Blurred, zoomed cover of the jacket.
+      ctx.filter = 'blur(42px)';
+      var zoom = 1.28;
+      var iw = jacket.naturalWidth || jacket.width;
+      var ih = jacket.naturalHeight || jacket.height;
+      var scale = Math.max(W / iw, H / ih) * zoom;
+      var dw = iw * scale;
+      var dh = ih * scale;
+      ctx.drawImage(jacket, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      ctx.filter = 'none';
+    } else {
+      var grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#3a4a58');
+      grad.addColorStop(1, '#7c3a3a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
+
+    // Dim the background so the text stays readable.
+    ctx.fillStyle = 'rgba(28, 30, 36, 0.56)';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawJacketCard() {
+    var x = 160;
+    var y = 204;
+    var size = 468;
+    var radius = 30;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 18;
+    ctx.fillStyle = '#ffffff';
+    roundRectPath(ctx, x, y, size, size, radius);
+    ctx.fill();
+    ctx.restore();
+
+    if (jacket) {
+      ctx.save();
+      roundRectPath(ctx, x, y, size, size, radius);
+      ctx.clip();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y, size, size);
+      drawCover(jacket, x, y, size, size);
+      ctx.restore();
+    } else {
+      ctx.save();
+      roundRectPath(ctx, x, y, size, size, radius);
+      ctx.clip();
+      ctx.fillStyle = '#eef0f4';
+      ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = '#aab0bc';
+      ctx.font = '600 30px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Jacket', x + size / 2, y + size / 2);
+      ctx.restore();
+    }
+  }
+
+  function measureBadge(text) {
+    ctx.save();
+    ctx.font = '800 21px ' + FONT;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1.5px';
+    var textWidth = ctx.measureText(text).width;
+    ctx.restore();
+    var padX = 24;
+    return textWidth + padX * 2 + 2;
+  }
+
+  function drawBadge(text, x, yTop) {
+    if (!text) return 0;
+    ctx.save();
+    ctx.font = '800 21px ' + FONT;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1.5px';
+    var padX = 24;
+    var h = BADGE_HEIGHT;
+    var w = ctx.measureText(text).width + padX * 2 + 2;
+    ctx.fillStyle = '#45c7be';
+    roundRectPath(ctx, x, yTop, w, h, h / 2);
+    ctx.fill();
+    ctx.fillStyle = '#0c2523';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + padX + 1, yTop + h / 2 + 1);
+    ctx.restore();
+    return w;
+  }
+
+  function drawAchievement(img, x, yTop, height) {
+    var w = height * (img.naturalWidth / img.naturalHeight);
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 3;
+    ctx.drawImage(img, x, yTop, w, height);
+    ctx.restore();
+    return w;
+  }
+
+  function drawTextColumn(s) {
+    var x = 718;
+    var maxWidth = 800;
+
+    // Badge pill and achievement image. The achievement sits to the right of the
+    // badge, or in the same row above the title when there is no badge.
+    var rowY = 250;
+    var badgeW = s.badge ? measureBadge(s.badge) : 0;
+    var achievementImg = getAchievementImage(s.achievement);
+    var achievementH = 0;
+    if (achievementImg) {
+      var ratio = achievementImg.naturalWidth / achievementImg.naturalHeight;
+      var available = maxWidth - (s.badge ? badgeW + ACHIEVEMENT_GAP : 0);
+      achievementH = Math.max(24, Math.min(ACHIEVEMENT_HEIGHT, available / ratio));
+    }
+    if (s.badge) drawBadge(s.badge, x, rowY);
+    if (achievementH) {
+      var achievementX = s.badge ? x + badgeW + ACHIEVEMENT_GAP : x;
+      drawAchievement(achievementImg, achievementX, rowY + (BADGE_HEIGHT - achievementH) / 2, achievementH);
+    }
+    var hasHeader = !!(s.badge || achievementH);
+
+    // Title.
+    var title = s.title || 'Untitled';
+    var titleSize = fitFontSize(title, '800', 88, 44, maxWidth);
+    ctx.save();
+    ctx.font = '800 ' + titleSize + 'px ' + FONT;
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 3;
+    var titleBaseline = hasHeader ? 398 : 330;
+    ctx.fillText(title, x, titleBaseline);
+    ctx.restore();
+
+    // Accent bar under the title.
+    var barY = titleBaseline + 26;
+    ctx.save();
+    ctx.fillStyle = '#45c7be';
+    roundRectPath(ctx, x + 2, barY, 112, 7, 3.5);
+    ctx.fill();
+    ctx.restore();
+
+    // Credits. Each entry stays together. The font shrinks to fit the first line.
+    var creditParts = [];
+    if (s.lyricist) creditParts.push('作詞：' + s.lyricist);
+    if (s.composer) creditParts.push('作曲：' + s.composer);
+    if (s.arranger) creditParts.push('編曲：' + s.arranger);
+    if (s.showChartAuthor && s.chartAuthor) creditParts.push('譜面作者：' + s.chartAuthor);
+    var creditLines = [];
+    if (creditParts.length) creditLines.push(creditParts);
+    if (s.singer) creditLines.push(['Vo. ' + s.singer]);
+
+    var separator = '   ';
+    var creditSize = 29;
+    if (creditParts.length) {
+      while (creditSize > 20) {
+        ctx.font = '700 ' + creditSize + 'px ' + FONT;
+        if (ctx.measureText(creditParts.join(separator)).width <= maxWidth) break;
+        creditSize -= 1;
+      }
+    }
+    var lineHeight = creditSize + 17;
+    var baseline = barY + 62;
+    ctx.save();
+    ctx.font = '700 ' + creditSize + 'px ' + FONT;
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 2;
+    for (var i = 0; i < creditLines.length; i++) {
+      var groups = creditLines[i];
+      var current = '';
+      for (var g = 0; g < groups.length; g++) {
+        var group = groups[g];
+        var candidate = current ? current + separator + group : group;
+        if (!current || ctx.measureText(candidate).width <= maxWidth) {
+          current = candidate;
+        } else {
+          ctx.fillText(current, x, baseline);
+          baseline += lineHeight;
+          current = group;
+        }
+      }
+      var wrapped = wrapText(current, maxWidth);
+      for (var j = 0; j < wrapped.length; j++) {
+        ctx.fillText(wrapped[j], x, baseline);
+        baseline += lineHeight;
+      }
+    }
+    ctx.restore();
+
+    // Difficulty pill.
+    var diff = s.difficulty in DIFF_COLORS ? s.difficulty : 'append';
+    var diffLabel = diff.toUpperCase();
+    var pillText = s.level ? diffLabel + '  Lv.' + s.level : diffLabel;
+    ctx.save();
+    ctx.font = '800 31px ' + FONT;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '0.5px';
+    var pillTextWidth = ctx.measureText(pillText).width;
+    var pillH = 56;
+    var pillPadX = 24;
+    var pillW = pillTextWidth + pillPadX * 2 + 2;
+    var pillY = Math.max(baseline - lineHeight + 44, 560);
+    if (diff === 'append') {
+      // 45deg gradient: purple at the top-left, pink at the bottom-right.
+      var diag = Math.SQRT1_2;
+      var halfLen = (pillW + pillH) * diag / 2;
+      var cx = x + pillW / 2;
+      var cy = pillY + pillH / 2;
+      var pillGrad = ctx.createLinearGradient(cx - diag * halfLen, cy - diag * halfLen, cx + diag * halfLen, cy + diag * halfLen);
+      pillGrad.addColorStop(0, '#ac93ff');
+      pillGrad.addColorStop(1, '#ff7cda');
+      ctx.fillStyle = pillGrad;
+    } else {
+      ctx.fillStyle = DIFF_COLORS[diff];
+    }
+    roundRectPath(ctx, x, pillY, pillW, pillH, 12);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+    ctx.fillText(pillText, x + pillPadX + 1, pillY + pillH / 2 + 2);
+    ctx.restore();
+  }
+
+  function render() {
+    var s = state();
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    drawBackground(s);
+    drawJacketCard();
+    drawTextColumn(s);
+    ctx.restore();
+  }
+
+  function setStatus(text) {
+    statusEl.textContent = text;
+  }
+
+  function loadJacketFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type) && !/\.(png|jpe?g|webp)$/i.test(file.name)) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      jacket = img;
+      jacketName = file.name;
+      setStatus('Jacket: ' + file.name);
+      render();
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      setStatus('Could not read the jacket image.');
+    };
+    img.src = url;
+  }
+
+  function applyManifest(m) {
+    if (!m || typeof m !== 'object') return;
+    if (typeof m.title === 'string') inputs.title.value = m.title;
+    if (typeof m.composer === 'string') inputs.composer.value = m.composer;
+    if (typeof m.lyricist === 'string') inputs.lyricist.value = m.lyricist;
+    if (typeof m.arranger === 'string') inputs.arranger.value = m.arranger;
+    if (typeof m.userName === 'string') inputs.chartAuthor.value = m.userName;
+    if (typeof m.singer === 'string') inputs.singer.value = m.singer;
+    var diff = typeof m.musicDifficultyType === 'string' ? m.musicDifficultyType.toLowerCase() : '';
+    if (diff in DIFF_COLORS) inputs.difficulty.value = diff;
+    if (m.playLevel !== undefined && m.playLevel !== null) {
+      var level = String(m.playLevel).trim();
+      if (m.playLevelPlus === true) level += '+';
+      inputs.level.value = level;
+    }
+    render();
+  }
+
+  function readManifestFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        applyManifest(JSON.parse(String(reader.result)));
+        setStatus('Manifest: ' + file.name);
+      } catch (err) {
+        setStatus('Could not parse manifest.json');
+      }
+    };
+    reader.onerror = function () {
+      setStatus('Could not read manifest.json');
+    };
+    reader.readAsText(file);
+  }
+
+  function handleFiles(fileList) {
+    var files = Array.from(fileList || []);
+    if (!files.length) return;
+
+    var manifestFile = null;
+    var jacketFile = null;
+    var imageFiles = [];
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      if (!manifestFile && /(^|[\\/])manifest\.json$/i.test(f.name)) manifestFile = f;
+      if (/\.(png|jpe?g|webp)$/i.test(f.name)) imageFiles.push(f);
+    }
+
+    if (manifestFile) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var manifest = null;
+        try {
+          manifest = JSON.parse(String(reader.result));
+          applyManifest(manifest);
+          setStatus('Manifest: ' + manifestFile.name);
+        } catch (err) {
+          setStatus('Could not parse manifest.json');
+        }
+        if (manifest && imageFiles.length && typeof manifest.jacketFileName === 'string') {
+          var wanted = manifest.jacketFileName.toLowerCase();
+          for (var k = 0; k < imageFiles.length; k++) {
+            if (imageFiles[k].name.toLowerCase() === wanted) {
+              jacketFile = imageFiles[k];
+              break;
+            }
+          }
+        }
+        if (!jacketFile && imageFiles.length) jacketFile = imageFiles[0];
+        if (jacketFile) loadJacketFile(jacketFile);
+      };
+      reader.onerror = function () {
+        setStatus('Could not read manifest.json');
+      };
+      reader.readAsText(manifestFile);
+    } else if (imageFiles.length) {
+      loadJacketFile(imageFiles[0]);
+    }
+  }
+
+  document.getElementById('folderInput').addEventListener('change', function (e) {
+    handleFiles(e.target.files);
+    e.target.value = '';
+  });
+  document.getElementById('manifestInput').addEventListener('change', function (e) {
+    if (e.target.files && e.target.files[0]) readManifestFile(e.target.files[0]);
+    e.target.value = '';
+  });
+  document.getElementById('jacketInput').addEventListener('change', function (e) {
+    if (e.target.files && e.target.files[0]) loadJacketFile(e.target.files[0]);
+    e.target.value = '';
+  });
+
+  Object.keys(inputs).forEach(function (key) {
+    inputs[key].addEventListener('input', render);
+    inputs[key].addEventListener('change', render);
+  });
+  document.getElementById('showChartAuthor').addEventListener('change', render);
+
+  document.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    document.body.classList.add('drag-over');
+  });
+  document.addEventListener('dragleave', function (e) {
+    if (e.target === document.documentElement || e.target === document.body) {
+      document.body.classList.remove('drag-over');
+    }
+  });
+  document.addEventListener('drop', function (e) {
+    e.preventDefault();
+    document.body.classList.remove('drag-over');
+    if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+  });
+
+  function loadRodinFonts() {
+    if (!document.fonts || !window.FontFace || !window.RODIN_FONTS) return Promise.resolve(false);
+    var specs = [
+      { weight: '500', data: window.RODIN_FONTS.M },
+      { weight: '700', data: window.RODIN_FONTS.DB },
+      { weight: '800', data: window.RODIN_FONTS.EB }
+    ];
+    var faces = [];
+    for (var i = 0; i < specs.length; i++) {
+      if (!specs[i].data) continue;
+      try {
+        faces.push(new FontFace('FOT-RodinNTLG Pro', 'url(' + specs[i].data + ')', {
+          weight: specs[i].weight,
+          style: 'normal',
+          display: 'swap'
+        }));
+      } catch (err) { /* skip this face */ }
+    }
+    if (!faces.length) return Promise.resolve(false);
+    var loaded = faces.map(function (face) {
+      document.fonts.add(face);
+      return face.load().catch(function () { return null; });
+    });
+    return Promise.all(loaded).then(function () {
+      return document.fonts.ready.then(function () {
+        return document.fonts.check('800 40px "FOT-RodinNTLG Pro"');
+      });
+    }).catch(function () {
+      return false;
+    });
+  }
+
+  document.getElementById('exportButton').addEventListener('click', function () {
+    var s = state();
+    var base = (s.title || 'thumbnail').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'thumbnail';
+    render();
+    function save() {
+      render();
+      canvas.toBlob(function (blob) {
+        if (!blob) {
+          setStatus('Could not create the PNG.');
+          return;
+        }
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = base + '_thumbnail.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        setStatus('Saved ' + base + '_thumbnail.png');
+      }, 'image/png');
+    }
+    if (rodinReady) save(); else loadRodinFonts().then(save);
+  });
+
+  render();
+  loadRodinFonts().then(function (ok) {
+    rodinReady = ok;
+    if (ok) render();
+  });
+})();
+</script>
+</body>
+</html>
